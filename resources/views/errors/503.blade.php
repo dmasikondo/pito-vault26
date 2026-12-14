@@ -2,7 +2,7 @@
 
 @section('code', '503')
 @section('headline', 'Down for maintenance')
-@section('message', 'SafeReport is briefly unavailable while we carry out maintenance. Please check back soon.')
+@section('message', 'PitoVault is briefly unavailable while we carry out maintenance. Please check back soon.')
 
 @section('illustration')
     <g transform="rotate(-35 120 196)">

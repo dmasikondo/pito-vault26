@@ -1,7 +1,7 @@
 {{--
     <x-staff.status-age :report="$report" />
     How long the case has been in its current status, with a warning badge when
-    an open case has had no status change for safereport.stale_case_days days.
+    an open case has had no status change for pitovault.stale_case_days days.
     Expects the report to come from a query using withStatusChangedAt().
 --}}
 @props(['report'])

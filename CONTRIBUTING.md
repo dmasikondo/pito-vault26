@@ -1,4 +1,4 @@
-# Contributing to Safe Report26
+# Contributing to PitoVault
 
 Thank you for helping. This platform protects people who report wrongdoing, so please take extra care with anything that touches privacy, encryption or access control.
 

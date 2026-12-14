@@ -14,7 +14,7 @@
             <span class="flex size-8 items-center justify-center rounded-lg bg-brand-600 text-white">
                 <x-app-logo-icon class="size-5" />
             </span>
-            SafeReport
+            PitoVault
         </a>
 
         <nav aria-label="Main" class="flex items-center gap-1 sm:gap-2">

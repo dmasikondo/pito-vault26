@@ -20,7 +20,7 @@ Questions about the platform itself (not about a report): **[[TO FILL IN: a gene
 
 Our whistleblower policy explains what can be reported, how reports are handled and how reporters are protected: **[[TO FILL IN: link to the policy]]**.
 
-> **Platform setting:** set `SAFEREPORT_POLICY_URL` to the same link, and the report form will show it. See [Settings](operations.md#settings).
+> **Platform setting:** set `PITOVAULT_POLICY_URL` to the same link, and the report form will show it. See [Settings](operations.md#settings).
 
 ## Your legal protections
 
@@ -41,7 +41,7 @@ If you don't trust the organisation's own channels, you can contact an independe
 | [[TO FILL IN: e.g. ombudsman / public protector]] | [[TO FILL IN]] | [[TO FILL IN]] |
 | [[TO FILL IN: e.g. police, for crimes]] | [[TO FILL IN]] | [[TO FILL IN]] |
 
-> **Platform setting:** set `SAFEREPORT_OUTSIDE_CONTACT` to a short line, e.g. "National Anti-Corruption Commission hotline 0800 000 000". It is shown on the report form and the tracking page, so reporters always know there is another route.
+> **Platform setting:** set `PITOVAULT_OUTSIDE_CONTACT` to a short line, e.g. "National Anti-Corruption Commission hotline 0800 000 000". It is shown on the report form and the tracking page, so reporters always know there is another route.
 
 ## If you face retaliation
 

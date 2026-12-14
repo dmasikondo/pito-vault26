@@ -243,7 +243,7 @@ new #[Title('Reports')] class extends Component {
             <flux:select.option value="">{{ __('Any status') }}</flux:select.option>
             <flux:select.option value="open">{{ __('Open cases') }}</flux:select.option>
             <flux:select.option value="finished">{{ __('Resolved or closed') }}</flux:select.option>
-            <flux:select.option value="stale">{{ __('Stale (no update in :days days)', ['days' => (int) config('safereport.stale_case_days')]) }}</flux:select.option>
+            <flux:select.option value="stale">{{ __('Stale (no update in :days days)', ['days' => (int) config('pitovault.stale_case_days')]) }}</flux:select.option>
             @foreach (App\Enums\ReportStatusEnum::cases() as $statusOption)
                 <flux:select.option wire:key="status-{{ $statusOption->value }}" :value="$statusOption->value">{{ $statusOption->label() }}</flux:select.option>
             @endforeach

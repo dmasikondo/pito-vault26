@@ -35,7 +35,7 @@ class VerifyIntegrityTest extends TestCase
         $latest = IntegritySeal::query()->orderByDesc('sequence')->first();
         Notification::fake();
 
-        $this->artisan('safereport:verify-integrity --notify')
+        $this->artisan('pitovault:verify-integrity --notify')
             ->expectsOutput('All 2 seals check out. Every sealed record is unchanged.')
             ->expectsOutput("Latest seal: #2 {$latest->hash}")
             ->assertSuccessful();
@@ -53,7 +53,7 @@ class VerifyIntegrityTest extends TestCase
         DB::table('reports')->where('id', $report->id)->update(['subject' => app(ReportEncrypter::class)->encryptString('Nothing to see')]);
         Notification::fake();
 
-        $this->artisan('safereport:verify-integrity --notify')
+        $this->artisan('pitovault:verify-integrity --notify')
             ->expectsOutput('1 integrity problem(s) found:')
             ->expectsOutput(" - Case {$report->reference}: The report submission sealed in #1 has been changed since it was sealed.")
             ->assertFailed();
@@ -67,7 +67,7 @@ class VerifyIntegrityTest extends TestCase
         User::factory()->withRole(RoleEnum::ADMIN)->create();
         Notification::fake();
 
-        $this->artisan('safereport:verify-integrity')->assertSuccessful();
+        $this->artisan('pitovault:verify-integrity')->assertSuccessful();
 
         Notification::assertNothingSent();
     }
@@ -90,7 +90,7 @@ class VerifyIntegrityTest extends TestCase
     public function test_the_check_is_scheduled_daily_with_admin_emails(): void
     {
         $events = collect(app(Schedule::class)->events())
-            ->filter(fn (Event $event): bool => str_contains($event->command, 'safereport:verify-integrity --notify'));
+            ->filter(fn (Event $event): bool => str_contains($event->command, 'pitovault:verify-integrity --notify'));
 
         $this->assertCount(1, $events);
         $this->assertSame('0 6 * * *', $events->first()->expression);

@@ -23,7 +23,7 @@ class SuperAdminSeederTest extends TestCase
 
     public function test_creates_superadmin_with_configured_email_and_password(): void
     {
-        config(['safereport.super_admin' => [
+        config(['pitovault.super_admin' => [
             'email' => 'owner@institution.test',
             'password' => 'configured-secret-123',
         ]]);
@@ -37,7 +37,7 @@ class SuperAdminSeederTest extends TestCase
 
     public function test_prints_a_generated_password_that_works_when_none_is_configured(): void
     {
-        config(['safereport.super_admin' => [
+        config(['pitovault.super_admin' => [
             'email' => 'owner@institution.test',
             'password' => null,
         ]]);
@@ -58,7 +58,7 @@ class SuperAdminSeederTest extends TestCase
             'email' => 'owner@institution.test',
             'password' => 'changed-after-login',
         ]);
-        config(['safereport.super_admin' => [
+        config(['pitovault.super_admin' => [
             'email' => 'owner@institution.test',
             'password' => 'configured-secret-123',
         ]]);

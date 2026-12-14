@@ -14,7 +14,7 @@ class HomepageTest extends TestCase
     {
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('SafeReport')
+            ->assertSee('PitoVault')
             ->assertSee('href="'.route('report.create').'"', escape: false)
             ->assertSee('href="'.route('report.track').'"', escape: false)
             ->assertSee('href="'.route('login').'"', escape: false)
@@ -23,7 +23,7 @@ class HomepageTest extends TestCase
 
     public function test_footer_links_to_the_configured_help_site(): void
     {
-        config(['safereport.docs_url' => 'https://help.example.org/']);
+        config(['pitovault.docs_url' => 'https://help.example.org/']);
 
         $this->get(route('home'))
             ->assertOk()
@@ -32,16 +32,16 @@ class HomepageTest extends TestCase
 
     public function test_homepage_shows_the_configured_onion_address(): void
     {
-        config(['safereport.onion_url' => 'http://safereportexampleonionaddress.onion']);
+        config(['pitovault.onion_url' => 'http://pitovaultexampleonionaddress.onion']);
 
         $this->get(route('home'))
             ->assertOk()
-            ->assertSee('http://safereportexampleonionaddress.onion');
+            ->assertSee('http://pitovaultexampleonionaddress.onion');
     }
 
     public function test_homepage_falls_back_to_generic_tor_instructions_without_an_onion_address(): void
     {
-        config(['safereport.onion_url' => null]);
+        config(['pitovault.onion_url' => null]);
 
         $this->get(route('home'))
             ->assertOk()

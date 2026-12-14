@@ -14,7 +14,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>@yield('code') · @yield('headline') — SafeReport</title>
+    <title>@yield('code') · @yield('headline') — PitoVault</title>
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
     <style>
@@ -89,7 +89,7 @@
     <header class="top">
         <a href="{{ route('home') }}" class="brand">
             <span class="brand-mark"><x-app-logo-icon /></span>
-            SafeReport
+            PitoVault
         </a>
     </header>
 
@@ -123,6 +123,6 @@
         </div>
     </main>
 
-    <footer>SafeReport · Anonymous whistleblowing</footer>
+    <footer>PitoVault · Anonymous whistleblowing</footer>
 </body>
 </html>

@@ -1,7 +1,7 @@
-title: Safe Report26 Help
+title: PitoVault Help
 description: Guides and answers for reporters, case handlers, administrators and IT staff.
 theme: jekyll-theme-cayman
-baseurl: /safe-report26
+baseurl: /pito-vault26
 markdown: kramdown
 kramdown:
   auto_ids: true

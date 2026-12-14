@@ -33,10 +33,10 @@ class StoreReportRequest extends FormRequest
             'incident_location' => ['nullable', 'string', 'max:200'],
             'organisation_involved' => ['nullable', 'string', 'max:200'],
             'contact_hint' => ['nullable', 'string', 'max:200'],
-            'attachments' => ['nullable', 'array', 'max:'.config('safereport.attachments.max_files')],
+            'attachments' => ['nullable', 'array', 'max:'.config('pitovault.attachments.max_files')],
             'attachments.*' => [
                 File::types(['jpg', 'jpeg', 'png', 'webp', 'pdf'])
-                    ->max(config('safereport.attachments.max_kilobytes')),
+                    ->max(config('pitovault.attachments.max_kilobytes')),
             ],
         ];
     }

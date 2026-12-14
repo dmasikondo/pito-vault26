@@ -250,7 +250,7 @@ new #[Title('Teams')] class extends Component {
                         'open' => __('Open'),
                         'open_per_investigator' => __('Open per investigator'),
                         'high' => __('High priority'),
-                        'stale' => __('No update in :days days', ['days' => (int) config('safereport.stale_case_days')]),
+                        'stale' => __('No update in :days days', ['days' => (int) config('pitovault.stale_case_days')]),
                         'finished' => __('Resolved or closed'),
                         'finish_rate' => __('Resolution rate'),
                     ] as $column => $heading)
@@ -382,7 +382,7 @@ new #[Title('Teams')] class extends Component {
                     @foreach ([
                         'total' => __('Total cases'),
                         'open' => __('Open'),
-                        'stale' => __('No update in :days days', ['days' => (int) config('safereport.stale_case_days')]),
+                        'stale' => __('No update in :days days', ['days' => (int) config('pitovault.stale_case_days')]),
                         'finish_rate' => __('Resolution rate'),
                     ] as $metric => $metricLabel)
                         <div wire:key="team-{{ $supervisor->id }}-{{ $metric }}">

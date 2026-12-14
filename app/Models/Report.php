@@ -222,7 +222,7 @@ class Report extends Model
     public function isStale(): bool
     {
         return $this->isOpen()
-            && $this->statusChangedAt()->lte(now()->subDays((int) config('safereport.stale_case_days')));
+            && $this->statusChangedAt()->lte(now()->subDays((int) config('pitovault.stale_case_days')));
     }
 
     public function isAssignedTo(User $user): bool
@@ -466,7 +466,7 @@ class Report extends Model
             ->open()
             ->whereRaw(
                 'COALESCE(('.$lastStatusChange->toSql().'), reports.created_at) <= ?',
-                [...$lastStatusChange->getBindings(), now()->subDays((int) config('safereport.stale_case_days'))],
+                [...$lastStatusChange->getBindings(), now()->subDays((int) config('pitovault.stale_case_days'))],
             );
     }
 

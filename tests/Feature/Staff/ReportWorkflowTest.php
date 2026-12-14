@@ -738,7 +738,7 @@ class ReportWorkflowTest extends TestCase
     {
         $supervisor = User::factory()->withRole(RoleEnum::ADMIN)->create();
         $report = Report::factory()->withStatus(ReportStatusEnum::UNDER_REVIEW)->create([
-            'created_at' => now()->subDays((int) config('safereport.stale_case_days') + 5),
+            'created_at' => now()->subDays((int) config('pitovault.stale_case_days') + 5),
         ]);
 
         $this->actingAs($supervisor);
@@ -870,7 +870,7 @@ class ReportWorkflowTest extends TestCase
 
     public function test_the_stale_filter_lists_only_open_cases_without_a_recent_status_change(): void
     {
-        $old = now()->subDays((int) config('safereport.stale_case_days') + 1);
+        $old = now()->subDays((int) config('pitovault.stale_case_days') + 1);
         $stale = Report::factory()->withStatus(ReportStatusEnum::UNDER_REVIEW)->create(['subject' => 'Untouched stale case', 'created_at' => $old]);
         $movedRecently = Report::factory()->withStatus(ReportStatusEnum::UNDER_REVIEW)->create(['subject' => 'Recently moved case', 'created_at' => $old]);
         Report::factory()->withStatus(ReportStatusEnum::CLOSED)->create(['subject' => 'Old finished case', 'created_at' => $old]);

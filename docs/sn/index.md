@@ -1,16 +1,16 @@
 ---
-title: Rubatsiro rweSafe Report26
+title: Rubatsiro rwePitoVault
 lang: sn
 ---
 
-# Rubatsiro rweSafe Report26
+# Rubatsiro rwePitoVault
 
 **Mutauro:** [English](../index.md) · chiShona · [isiNdebele](../nd/index.md) · [Français](../fr/index.md) · [Português](../pt/index.md)
 
 > ⚠️ **Shanduro iri kugadzirwa: ndapota, ngaiongororwe nemutauri wechiShona asati aivimba nayo.**
 > *Draft translation: please have a native speaker review before relying on it.* Gwaro revanomhan'ara chete ndiro rakashandurwa. Magwaro evashandi, vatungamiri neveIT ari [muChirungu](../index.md).
 
-Safe Report26 inobvumira munhu wese kumhan'ara huipi asingazivikanwe, uye inobvumira vashandi kuferefeta vakachengetedzeka.
+PitoVault inobvumira munhu wese kumhan'ara huipi asingazivikanwe, uye inobvumira vashandi kuferefeta vakachengetedzeka.
 
 ## Unoda kumhan'ara chimwe chinhu here?
 

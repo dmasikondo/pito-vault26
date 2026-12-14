@@ -73,6 +73,6 @@ enum CaseScopeEnum: string
 
     private static function staleDays(): int
     {
-        return (int) config('safereport.stale_case_days');
+        return (int) config('pitovault.stale_case_days');
     }
 }

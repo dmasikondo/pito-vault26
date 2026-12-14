@@ -16,7 +16,7 @@
         'resolution_rate' => ['label' => __('Resolution rate'), 'unit' => '%'],
         'days_to_resolve' => ['label' => __('Median days to resolve'), 'unit' => ''],
         'open' => ['label' => __('Open now'), 'unit' => ''],
-        'stale' => ['label' => __('No update in :days days', ['days' => (int) config('safereport.stale_case_days')]), 'unit' => ''],
+        'stale' => ['label' => __('No update in :days days', ['days' => (int) config('pitovault.stale_case_days')]), 'unit' => ''],
     ];
 
     $averages = [];

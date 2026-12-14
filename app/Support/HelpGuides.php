@@ -36,7 +36,7 @@ class HelpGuides
      */
     private const STOP_WORDS = [
         'about', 'after', 'and', 'any', 'are', 'can', 'could', 'does', 'for', 'from', 'get', 'has', 'have',
-        'how', 'into', 'its', 'not', 'safereport', 'should', 'that', 'the', 'their', 'then', 'there', 'this',
+        'how', 'into', 'its', 'not', 'pitovault', 'should', 'that', 'the', 'their', 'then', 'there', 'this',
         'was', 'what', 'when', 'where', 'which', 'who', 'why', 'will', 'with', 'would', 'you', 'your',
     ];
 

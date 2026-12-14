@@ -29,7 +29,7 @@ class ErrorPagesTest extends TestCase
             'page expired' => [419, 'Page expired', 'Your session timed out for security reasons and nothing was submitted.'],
             'too many requests' => [429, 'Too many requests', "You've made too many requests in a short time."],
             'server error' => [500, 'Something went wrong', 'An unexpected error occurred on our side.'],
-            'maintenance' => [503, 'Down for maintenance', 'SafeReport is briefly unavailable while we carry out maintenance.'],
+            'maintenance' => [503, 'Down for maintenance', 'PitoVault is briefly unavailable while we carry out maintenance.'],
             'payment required' => [402, "We couldn't complete that request", "Something about the request wasn't quite right"],
             'client error fallback' => [405, "We couldn't complete that request", "Something about the request wasn't quite right"],
             'server error fallback' => [502, 'Service temporarily unavailable', 'We ran into a problem on our side'],

@@ -7,13 +7,13 @@ return [
     | Tor onion address
     |--------------------------------------------------------------------------
     |
-    | The .onion address of this SafeReport installation's Tor hidden service.
+    | The .onion address of this PitoVault installation's Tor hidden service.
     | When set, it is shown on the homepage so reporters can reach the
     | platform through the Tor Browser.
     |
     */
 
-    'onion_url' => env('SAFEREPORT_ONION_URL'),
+    'onion_url' => env('PITOVAULT_ONION_URL'),
 
     /*
     |--------------------------------------------------------------------------
@@ -21,12 +21,12 @@ return [
     |--------------------------------------------------------------------------
     |
     | Report text and evidence files are encrypted with this key, kept
-    | separate from APP_KEY. Generate it with `php artisan safereport:key`.
+    | separate from APP_KEY. Generate it with `php artisan pitovault:key`.
     | Back it up somewhere safe: if it is lost, reports cannot be decrypted.
     |
     */
 
-    'encryption_key' => env('SAFEREPORT_ENCRYPTION_KEY'),
+    'encryption_key' => env('PITOVAULT_ENCRYPTION_KEY'),
 
     /*
     |--------------------------------------------------------------------------
@@ -39,8 +39,8 @@ return [
     */
 
     'super_admin' => [
-        'email' => env('SAFEREPORT_ADMIN_EMAIL', 'admin@example.com'),
-        'password' => env('SAFEREPORT_ADMIN_PASSWORD'),
+        'email' => env('PITOVAULT_ADMIN_EMAIL', 'admin@example.com'),
+        'password' => env('PITOVAULT_ADMIN_PASSWORD'),
     ],
 
     /*
@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'quick_exit_url' => env('SAFEREPORT_QUICK_EXIT_URL', 'https://www.google.com'),
+    'quick_exit_url' => env('PITOVAULT_QUICK_EXIT_URL', 'https://www.google.com'),
 
     /*
     |--------------------------------------------------------------------------
@@ -77,7 +77,7 @@ return [
     |
     */
 
-    'policy_url' => env('SAFEREPORT_POLICY_URL'),
+    'policy_url' => env('PITOVAULT_POLICY_URL'),
 
     /*
     |--------------------------------------------------------------------------
@@ -90,7 +90,7 @@ return [
     |
     */
 
-    'outside_contact' => env('SAFEREPORT_OUTSIDE_CONTACT'),
+    'outside_contact' => env('PITOVAULT_OUTSIDE_CONTACT'),
 
     /*
     |--------------------------------------------------------------------------
@@ -102,7 +102,7 @@ return [
     |
     */
 
-    'docs_url' => env('SAFEREPORT_DOCS_URL', 'https://dmasikondo.github.io/safe-report26/'),
+    'docs_url' => env('PITOVAULT_DOCS_URL', 'https://dmasikondo.github.io/pito-vault26/'),
 
     /*
     |--------------------------------------------------------------------------
@@ -120,13 +120,13 @@ return [
     */
 
     'ai' => [
-        'help_assistant_enabled' => (bool) env('SAFEREPORT_AI_HELP_ENABLED', false),
-        'provider' => env('SAFEREPORT_AI_PROVIDER', 'groq'),
-        'model' => env('SAFEREPORT_AI_MODEL', 'openai/gpt-oss-120b'),
-        'context_characters' => (int) env('SAFEREPORT_AI_CONTEXT_CHARACTERS', 12000),
+        'help_assistant_enabled' => (bool) env('PITOVAULT_AI_HELP_ENABLED', false),
+        'provider' => env('PITOVAULT_AI_PROVIDER', 'groq'),
+        'model' => env('PITOVAULT_AI_MODEL', 'openai/gpt-oss-120b'),
+        'context_characters' => (int) env('PITOVAULT_AI_CONTEXT_CHARACTERS', 12000),
         'max_question_length' => 500,
         'questions_per_minute' => 10,
-        'web_search' => (bool) env('SAFEREPORT_AI_WEB_SEARCH', false),
+        'web_search' => (bool) env('PITOVAULT_AI_WEB_SEARCH', false),
         'web_search_max' => 2,
         'provider_names' => [
             'anthropic' => 'Anthropic',
@@ -148,6 +148,6 @@ return [
     |
     */
 
-    'stale_case_days' => (int) env('SAFEREPORT_STALE_CASE_DAYS', 14),
+    'stale_case_days' => (int) env('PITOVAULT_STALE_CASE_DAYS', 14),
 
 ];

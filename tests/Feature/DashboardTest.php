@@ -35,7 +35,7 @@ class DashboardTest extends TestCase
 
     public function test_the_documentation_link_opens_the_configured_help_site(): void
     {
-        config(['safereport.docs_url' => 'https://help.example.org/']);
+        config(['pitovault.docs_url' => 'https://help.example.org/']);
 
         $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
@@ -264,7 +264,7 @@ class DashboardTest extends TestCase
     public function test_stale_card_counts_open_cases_without_a_recent_status_change(): void
     {
         $this->seed(RoleSeeder::class);
-        $old = now()->subDays((int) config('safereport.stale_case_days') + 1);
+        $old = now()->subDays((int) config('pitovault.stale_case_days') + 1);
         Report::factory()->create(['created_at' => $old]);
         Report::factory()->create();
         Report::factory()->withStatus(ReportStatusEnum::CLOSED)->create(['created_at' => $old]);

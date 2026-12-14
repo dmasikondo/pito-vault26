@@ -90,7 +90,7 @@ A check also runs automatically **every day at 06:00**, and every administrator 
 1. **Don't try to correct the affected cases yourself.** The page lists what was found, with links to the cases involved.
 2. Tell your technical administrator straight away and share the list. The same details are in the daily email and in-app notification.
 3. Keep the daily integrity emails. Comparing their seal codes helps show **when** the change happened.
-4. IT can run `php artisan safereport:verify-integrity --files` on the server for the full list. See [Operations](operations.md#integrity-check-failed).
+4. IT can run `php artisan pitovault:verify-integrity --files` on the server for the full list. See [Operations](operations.md#integrity-check-failed).
 
 The affected cases also show **Seal check failed** on their case page. The affected reporter's tracking page says their report could not be confirmed as unchanged.
 

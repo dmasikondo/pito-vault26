@@ -162,7 +162,7 @@ class TeamManagementTest extends TestCase
         // Slow team: 2 open cases, one untouched for longer than the stale limit.
         Report::factory()->assignedTo($slowInvestigator)->create();
         Report::factory()->assignedTo($slowInvestigator)->create([
-            'created_at' => now()->subDays((int) config('safereport.stale_case_days') + 1),
+            'created_at' => now()->subDays((int) config('pitovault.stale_case_days') + 1),
         ]);
 
         // Not in any team, and unassigned: counted nowhere.

@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <title>
-    {{ filled($title ?? null) ? $title.' — '.config('app.name', 'SafeReport') : config('app.name', 'SafeReport') }}
+    {{ filled($title ?? null) ? $title.' — '.config('app.name', 'PitoVault') : config('app.name', 'PitoVault') }}
 </title>
 
 <link rel="icon" href="/favicon.ico?v=2" sizes="any">

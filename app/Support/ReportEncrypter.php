@@ -19,7 +19,7 @@ class ReportEncrypter extends Encrypter
     {
         if (blank($configuredKey)) {
             throw new RuntimeException(
-                'SAFEREPORT_ENCRYPTION_KEY is not set. Generate one with: php artisan safereport:key'
+                'PITOVAULT_ENCRYPTION_KEY is not set. Generate one with: php artisan pitovault:key'
             );
         }
 
@@ -28,7 +28,7 @@ class ReportEncrypter extends Encrypter
             : $configuredKey;
 
         if ($key === false || ! static::supported($key, self::CIPHER)) {
-            throw new RuntimeException('SAFEREPORT_ENCRYPTION_KEY must be a 32-byte key (base64: prefixed).');
+            throw new RuntimeException('PITOVAULT_ENCRYPTION_KEY must be a 32-byte key (base64: prefixed).');
         }
 
         return new self($key, self::CIPHER);

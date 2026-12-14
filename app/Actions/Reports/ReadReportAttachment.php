@@ -16,7 +16,7 @@ class ReadReportAttachment
     public function handle(ReportAttachment $attachment): string
     {
         return $this->encrypter->decryptString(
-            Storage::disk(config('safereport.attachments.disk'))->get($attachment->path),
+            Storage::disk(config('pitovault.attachments.disk'))->get($attachment->path),
         );
     }
 }

@@ -41,7 +41,7 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
         $this->ensureEnabled();
 
         $this->validate(
-            ['question' => ['required', 'string', 'max:'.config('safereport.ai.max_question_length')]],
+            ['question' => ['required', 'string', 'max:'.config('pitovault.ai.max_question_length')]],
             [
                 'question.required' => 'Please type a question.',
                 'question.max' => 'Please keep your question under :max characters.',
@@ -60,7 +60,7 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
 
         $allowed = RateLimiter::attempt(
             'help-assistant:'.session()->getId(),
-            (int) config('safereport.ai.questions_per_minute'),
+            (int) config('pitovault.ai.questions_per_minute'),
             fn (): bool => true,
         );
         if (! $allowed) {
@@ -73,13 +73,13 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
         $previousQuestion = collect($this->turns)->where('role', 'user')->last()['content'] ?? '';
         $guides = app(HelpGuides::class)->relevantTo(
             trim($previousQuestion.' '.$question),
-            (int) config('safereport.ai.context_characters'),
+            (int) config('pitovault.ai.context_characters'),
         );
 
         try {
             $answer = (string) (new HelpAssistant($guides))
                 ->withMessages($this->turns)
-                ->prompt($question, provider: config('safereport.ai.provider'), model: config('safereport.ai.model'));
+                ->prompt($question, provider: config('pitovault.ai.provider'), model: config('pitovault.ai.model'));
         } catch (Throwable $exception) {
             // Record only what kind of failure happened, never the question. For a connection
             // failure the network error (e.g. a cURL certificate error) says what to fix.
@@ -114,22 +114,22 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
     #[Computed]
     public function providerName(): string
     {
-        $provider = (string) config('safereport.ai.provider');
+        $provider = (string) config('pitovault.ai.provider');
 
-        return config('safereport.ai.provider_names.'.$provider) ?? Str::headline($provider);
+        return config('pitovault.ai.provider_names.'.$provider) ?? Str::headline($provider);
     }
 
     private function ensureEnabled(): void
     {
-        abort_unless(config('safereport.ai.help_assistant_enabled'), 404);
+        abort_unless(config('pitovault.ai.help_assistant_enabled'), 404);
     }
 }; ?>
 
 <section class="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
     <h1 class="text-2xl font-semibold tracking-tight">Ask a question</h1>
     <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-        Ask how to use SafeReport: how to report, how to track a report, or how cases are handled. Answers come from the
-        <a href="{{ config('safereport.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>.
+        Ask how to use PitoVault: how to report, how to track a report, or how cases are handled. Answers come from the
+        <a href="{{ config('pitovault.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>.
     </p>
 
     <div class="mt-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30" data-ai-notice>
@@ -162,7 +162,7 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
         @if ($unavailable)
             <p class="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900" role="alert">
                 The assistant isn't available right now. Please try again later, or read the
-                <a href="{{ config('safereport.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>.
+                <a href="{{ config('pitovault.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>.
             </p>
         @endif
     </div>
@@ -172,7 +172,7 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
             wire:model="question"
             label="Your question"
             rows="3"
-            maxlength="{{ config('safereport.ai.max_question_length') }}"
+            maxlength="{{ config('pitovault.ai.max_question_length') }}"
             placeholder="e.g. How do I check the progress of my report?"
         />
         <div class="flex items-center gap-3">

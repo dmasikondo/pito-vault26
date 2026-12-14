@@ -5,7 +5,7 @@
 
         <div class="mx-auto grid max-w-6xl items-start gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-8 lg:py-20">
 
-            {{-- Left: what SafeReport is --}}
+            {{-- Left: what PitoVault is --}}
             <div class="lg:col-span-7">
                 <p class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-300">
                     <flux:icon.eye-slash variant="micro" class="size-3.5" />
@@ -13,13 +13,13 @@
                 </p>
 
                 <h1 id="hero-heading" class="mt-5 text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">
-                    SafeReport
+                    PitoVault
                     <span class="block text-brand-700 dark:text-brand-300">Speak up about wrongdoing, safely.</span>
                 </h1>
 
                 <p class="mt-5 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
                     Corruption, fraud and abuse of power thrive when people are afraid to speak.
-                    SafeReport gives you a secure way to report what you have seen to authorised
+                    PitoVault gives you a secure way to report what you have seen to authorised
                     investigators without creating an account or giving your name, and to follow
                     what happens next.
                 </p>
@@ -248,7 +248,7 @@
                 <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">How we keep you safe</p>
                 <h2 id="security-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">The protections behind every report</h2>
                 <p class="mt-3 text-zinc-600 dark:text-zinc-400">
-                    You do not need to understand technology to use SafeReport safely. Here is what each
+                    You do not need to understand technology to use PitoVault safely. Here is what each
                     protection does, explained in everyday terms.
                 </p>
             </div>
@@ -258,7 +258,7 @@
                     [
                         'icon' => 'globe-alt',
                         'title' => 'Tor Browser support',
-                        'what' => 'SafeReport can be reached through the Tor Browser, a free web browser built to hide where you are connecting from.',
+                        'what' => 'PitoVault can be reached through the Tor Browser, a free web browser built to hide where you are connecting from.',
                         'plain' => 'Think of posting a letter through several post offices, where each one only knows the office before and after it. By the time your report reaches us, nobody along the way, including us, can tell where it came from.',
                     ],
                     [
@@ -282,7 +282,7 @@
                     [
                         'icon' => 'code-bracket',
                         'title' => 'Open source',
-                        'what' => 'The complete source code of SafeReport is public.',
+                        'what' => 'The complete source code of PitoVault is public.',
                         'plain' => 'Anyone, including independent security experts, can inspect exactly how the platform works and confirm that it does what it says. There is no hidden "black box" you are asked to trust blindly.',
                     ],
                     [
@@ -338,11 +338,11 @@
                     <li class="flex gap-3">
                         <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden="true">3</span>
                         <span>
-                            @if (filled(config('safereport.onion_url')))
+                            @if (filled(config('pitovault.onion_url')))
                                 Type our private Tor address into the Tor Browser:
-                                <code class="mt-1 block break-all rounded-lg bg-white px-3 py-2 font-mono text-xs text-brand-900 ring-1 ring-brand-200 dark:bg-brand-950 dark:text-brand-100 dark:ring-brand-800">{{ config('safereport.onion_url') }}</code>
+                                <code class="mt-1 block break-all rounded-lg bg-white px-3 py-2 font-mono text-xs text-brand-900 ring-1 ring-brand-200 dark:bg-brand-950 dark:text-brand-100 dark:ring-brand-800">{{ config('pitovault.onion_url') }}</code>
                             @else
-                                Visit SafeReport in the Tor Browser using the address published by your organisation.
+                                Visit PitoVault in the Tor Browser using the address published by your organisation.
                             @endif
                         </span>
                     </li>
@@ -362,7 +362,7 @@
                 <p class="text-sm font-semibold uppercase tracking-wider text-gold-300">Your privacy</p>
                 <h2 id="privacy-heading" class="mt-2 text-3xl font-bold tracking-tight">Protecting your identity</h2>
                 <p class="mt-3 text-brand-100">
-                    SafeReport is designed so you can report without revealing who you are. Your anonymity
+                    PitoVault is designed so you can report without revealing who you are. Your anonymity
                     also depends on what you write and how you connect, so please read both lists below.
                 </p>
             </div>
@@ -371,7 +371,7 @@
                 <div class="rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
                     <h3 class="flex items-center gap-2 font-semibold">
                         <flux:icon.shield-check variant="mini" class="size-5 text-gold-300" aria-hidden="true" />
-                        What SafeReport does
+                        What PitoVault does
                     </h3>
                     <ul class="mt-4 space-y-3 text-sm text-brand-100" role="list">
                         <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Asks for no account, sign-in or name to submit or track a report.</li>

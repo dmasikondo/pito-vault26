@@ -87,15 +87,15 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/dmasikondo/safe-report26" target="_blank">
+                <flux:sidebar.item icon="folder-git-2" href="https://github.com/dmasikondo/pito-vault26" target="_blank">
                     {{ __('Repository') }}
                 </flux:sidebar.item>
 
-                <flux:sidebar.item icon="book-open-text" :href="config('safereport.docs_url')" target="_blank">
+                <flux:sidebar.item icon="book-open-text" :href="config('pitovault.docs_url')" target="_blank">
                     {{ __('Documentation') }}
                 </flux:sidebar.item>
 
-                @if (config('safereport.ai.help_assistant_enabled'))
+                @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:sidebar.item icon="chat-bubble-left-right" :href="route('help.ask')" target="_blank">
                         {{ __('Ask a question') }}
                     </flux:sidebar.item>

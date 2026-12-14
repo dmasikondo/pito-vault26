@@ -59,7 +59,7 @@ class DemoStaffSeeder extends Seeder
 
         foreach ($staff as $index => [[$firstName, $lastName], $role]) {
             $user = User::firstOrCreate(
-                ['email' => strtolower("{$firstName}.{$lastName}@safereport.test")],
+                ['email' => strtolower("{$firstName}.{$lastName}@pitovault.test")],
                 [
                     'first_name' => $firstName,
                     'last_name' => $lastName,

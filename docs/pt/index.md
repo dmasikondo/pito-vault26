@@ -1,15 +1,15 @@
 ---
-title: Ajuda Safe Report26
+title: Ajuda PitoVault
 lang: pt
 ---
 
-# Ajuda Safe Report26
+# Ajuda PitoVault
 
 **Idioma:** [English](../index.md) · [chiShona](../sn/index.md) · [isiNdebele](../nd/index.md) · [Français](../fr/index.md) · Português
 
 > *Traduzido do inglês.* Só o guia para quem faz denúncias está traduzido. Os guias para a equipa, os administradores e a informática estão em [inglês](../index.md).
 
-O Safe Report26 permite que qualquer pessoa denuncie irregularidades de forma anónima, e que a equipa as investigue com segurança.
+O PitoVault permite que qualquer pessoa denuncie irregularidades de forma anónima, e que a equipa as investigue com segurança.
 
 ## Quer denunciar alguma coisa?
 

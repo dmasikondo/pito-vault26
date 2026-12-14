@@ -354,7 +354,7 @@ class IntegrityChain
 
     private function sealKey(): string
     {
-        return hash_hkdf('sha256', $this->encrypter->getKey(), 32, 'safereport-integrity-seal');
+        return hash_hkdf('sha256', $this->encrypter->getKey(), 32, 'pitovault-integrity-seal');
     }
 
     private function nullableInt(mixed $value): ?int

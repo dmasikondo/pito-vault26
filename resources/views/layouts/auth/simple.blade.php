@@ -5,7 +5,7 @@
                 <x-app-logo-icon class="size-7" />
             </span>
             <p class="text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">
-                {{ __('SafeReport staff area') }}
+                {{ __('PitoVault staff area') }}
             </p>
         </div>
 

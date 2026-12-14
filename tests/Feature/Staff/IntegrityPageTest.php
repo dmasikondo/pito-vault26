@@ -86,7 +86,7 @@ class IntegrityPageTest extends TestCase
         $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
         Report::factory()->create();
 
-        $this->artisan('safereport:verify-integrity')->assertSuccessful();
+        $this->artisan('pitovault:verify-integrity')->assertSuccessful();
 
         $this->actingAs($admin)->get(route('staff.integrity'))
             ->assertOk()

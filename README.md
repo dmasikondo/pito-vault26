@@ -1,8 +1,8 @@
-# Safe Report26: Trustworthy Whistleblowing Infrastructure
+# PitoVault: Trustworthy Whistleblowing Infrastructure
 
 > An open-source, cryptographically secure, and tamper-evident whistleblowing platform designed for low-bandwidth environments.
 
-📚 **Documentation:** user guides and FAQ for reporters, case handlers, administrators and IT staff at [dmasikondo.github.io/safe-report26](https://dmasikondo.github.io/safe-report26/).
+📚 **Documentation:** user guides and FAQ for reporters, case handlers, administrators and IT staff at [dmasikondo.github.io/pito-vault26](https://dmasikondo.github.io/pito-vault26/).
 
 ---
 
@@ -35,11 +35,11 @@ This system is built for long-term sustainability, leveraging the **TALL Stack**
 * **Database:** [PostgreSQL](https://www.postgresql.org/) (Chosen for strict data integrity and advanced JSONB support for encrypted payloads)
 
 ### Key Cryptographic Features
-* **Encryption at rest (implemented):** Report text, reporter contact details, staff case notes and evidence files are encrypted with AES-256 (Laravel's AES-256-CBC with an HMAC-SHA256 signature) using a dedicated key, `SAFEREPORT_ENCRYPTION_KEY`, kept separate from `APP_KEY`.
+* **Encryption at rest (implemented):** Report text, reporter contact details, staff case notes and evidence files are encrypted with AES-256 (Laravel's AES-256-CBC with an HMAC-SHA256 signature) using a dedicated key, `PITOVAULT_ENCRYPTION_KEY`, kept separate from `APP_KEY`.
 * **Evidence protection (implemented):** Photos are re-encoded on upload to remove hidden metadata (GPS location, device model, capture time). Every evidence file gets a SHA-256 fingerprint and is stored under a random name; original filenames are never kept.
-* **SHA-256 Chained-Hash Audit Log (implemented):** Every report submission, evidence file and case activity (status change, assignment, priority change, note) is sealed as it is written. Each seal holds an HMAC-SHA256 fingerprint of the record's content (keyed from `SAFEREPORT_ENCRYPTION_KEY`) and the SHA-256 hash of the seal before it, so changing, deleting or inserting any record or seal outside the application breaks the chain.
+* **SHA-256 Chained-Hash Audit Log (implemented):** Every report submission, evidence file and case activity (status change, assignment, priority change, note) is sealed as it is written. Each seal holds an HMAC-SHA256 fingerprint of the record's content (keyed from `PITOVAULT_ENCRYPTION_KEY`) and the SHA-256 hash of the seal before it, so changing, deleting or inserting any record or seal outside the application breaks the chain.
   * Admins can run a check from the **Integrity** page in the staff sidebar, with an option to include evidence files. The page shows the latest result (from the page, the command line or the daily schedule), any problems with links to the affected cases, and the latest seal.
-  * `php artisan safereport:verify-integrity` checks the whole chain (`--files` also re-checks every evidence file; `--notify` emails admins). It is scheduled daily at 06:00 with `--notify`, so the server needs the Laravel scheduler running (`php artisan schedule:run` every minute).
+  * `php artisan pitovault:verify-integrity` checks the whole chain (`--files` also re-checks every evidence file; `--notify` emails admins). It is scheduled daily at 06:00 with `--notify`, so the server needs the Laravel scheduler running (`php artisan schedule:run` every minute).
   * The daily email includes the latest seal's hash. Kept in admins' inboxes, these hashes are a record outside the database: anyone who rewrote the chain to hide a change would produce hashes that no longer match.
   * Reporters receive a receipt code (the start of their submission's seal hash) on the confirmation page; the tracking page shows the same code and whether the report still matches its seal.
   * Records that existed before the chain was introduced are sealed by the migration, so for those the chain proves they are unchanged since that date.
@@ -58,8 +58,8 @@ This system is built for long-term sustainability, leveraging the **TALL Stack**
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/dmasikondo/safe-report26.git
-   cd safe-report26
+   git clone https://github.com/dmasikondo/pito-vault26.git
+   cd pito-vault26
    ```
 
 2. **Install dependencies**
@@ -76,9 +76,9 @@ This system is built for long-term sustainability, leveraging the **TALL Stack**
 
 4. **Generate the report encryption key**
    ```bash
-   php artisan safereport:key
+   php artisan pitovault:key
    ```
-   This writes `SAFEREPORT_ENCRYPTION_KEY` to `.env`. Report content and evidence files are encrypted with it.
+   This writes `PITOVAULT_ENCRYPTION_KEY` to `.env`. Report content and evidence files are encrypted with it.
 
    > ⚠️ **Back this key up somewhere safe, away from the server.** If it is lost, every report and evidence file becomes permanently unreadable. The command refuses to replace a key that is already set.
 
@@ -87,7 +87,7 @@ This system is built for long-term sustainability, leveraging the **TALL Stack**
    DB_CONNECTION=pgsql
    DB_HOST=127.0.0.1
    DB_PORT=5432
-   DB_DATABASE=safereport
+   DB_DATABASE=pitovault
    DB_USERNAME=your_user
    DB_PASSWORD=your_password
 
@@ -106,7 +106,7 @@ This system is built for long-term sustainability, leveraging the **TALL Stack**
    ```
    This creates the tables and seeds the staff roles, the default superadmin account and the institution's departments. The encryption key from step 4 must be set first, because one migration encrypts any existing report data.
 
-   > ⚠️ The superadmin account uses `SAFEREPORT_ADMIN_EMAIL` and `SAFEREPORT_ADMIN_PASSWORD` from `.env`. Set the email to your own address before seeding. If the password is left empty, a random one is generated and printed once in the seeder output, so copy it then. Re-running the seeder never changes an existing account's password.
+   > ⚠️ The superadmin account uses `PITOVAULT_ADMIN_EMAIL` and `PITOVAULT_ADMIN_PASSWORD` from `.env`. Set the email to your own address before seeding. If the password is left empty, a random one is generated and printed once in the seeder output, so copy it then. Re-running the seeder never changes an existing account's password.
 
 7. **Build the frontend and start the app**
    ```bash
@@ -133,10 +133,10 @@ The department seeder is safe to run repeatedly; it only adds departments that a
 
 ### Moving to another server
 
-When moving an existing database to a new server, **copy the original `SAFEREPORT_ENCRYPTION_KEY`** into the new `.env`. Do **not** run `php artisan safereport:key` there: a newly generated key cannot decrypt data encrypted with the old one. Also copy the contents of `storage/app/private/reports`, where the encrypted evidence files are kept.
+When moving an existing database to a new server, **copy the original `PITOVAULT_ENCRYPTION_KEY`** into the new `.env`. Do **not** run `php artisan pitovault:key` there: a newly generated key cannot decrypt data encrypted with the old one. Also copy the contents of `storage/app/private/reports`, where the encrypted evidence files are kept.
 
 ### Optional settings
 
 | Variable | Purpose |
 | --- | --- |
-| `SAFEREPORT_ONION_URL` | The Tor hidden-service address, shown on the homepage when set. |
+| `PITOVAULT_ONION_URL` | The Tor hidden-service address, shown on the homepage when set. |

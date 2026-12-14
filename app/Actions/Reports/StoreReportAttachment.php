@@ -35,7 +35,7 @@ class StoreReportAttachment
 
         $path = "reports/{$report->id}/".Str::uuid().'.bin';
 
-        Storage::disk(config('safereport.attachments.disk'))
+        Storage::disk(config('pitovault.attachments.disk'))
             ->put($path, $this->encrypter->encryptString($contents));
 
         return $report->attachments()->create([

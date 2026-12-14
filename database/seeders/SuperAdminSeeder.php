@@ -10,15 +10,15 @@ use Illuminate\Support\Str;
 class SuperAdminSeeder extends Seeder
 {
     /**
-     * Create the first superadmin from the SAFEREPORT_ADMIN_* settings.
+     * Create the first superadmin from the PITOVAULT_ADMIN_* settings.
      *
      * An existing account is left untouched, so re-seeding never resets a
      * password the administrator has already changed.
      */
     public function run(): void
     {
-        $email = config('safereport.super_admin.email');
-        $configuredPassword = config('safereport.super_admin.password');
+        $email = config('pitovault.super_admin.email');
+        $configuredPassword = config('pitovault.super_admin.password');
         $password = filled($configuredPassword) ? $configuredPassword : Str::password(20, symbols: false);
 
         $superAdmin = User::firstOrCreate(
@@ -44,7 +44,7 @@ class SuperAdminSeeder extends Seeder
         }
 
         if (filled($configuredPassword)) {
-            $this->command->info("Superadmin created: {$email} (password from SAFEREPORT_ADMIN_PASSWORD).");
+            $this->command->info("Superadmin created: {$email} (password from PITOVAULT_ADMIN_PASSWORD).");
 
             return;
         }

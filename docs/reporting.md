@@ -129,7 +129,7 @@ Check that it is a JPG, PNG, WEBP or PDF and no larger than 2 MB. You can attach
 This means the integrity check found a problem with your report's seal. Administrators run this check every day and are alerted. Keep your receipt code: it is your proof of what you submitted.
 
 ### Can I ask a question before I report?
-If your organisation has turned it on, **Ask a question** at the foot of every page opens a chat that answers questions about using SafeReport. It uses an AI service, so don't type any details about what happened, names or contact details. See [Does SafeReport use AI?](privacy-security.md#does-safereport-use-ai)
+If your organisation has turned it on, **Ask a question** at the foot of every page opens a chat that answers questions about using PitoVault. It uses an AI service, so don't type any details about what happened, names or contact details. See [Does PitoVault use AI?](privacy-security.md#does-pitovault-use-ai)
 
 ### How long does an investigation take?
 It depends on the case. Check your tracking page from time to time. "Status last changed" shows when staff last moved the case on.

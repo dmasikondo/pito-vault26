@@ -18,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->singleton(
             ReportEncrypter::class,
-            fn (): ReportEncrypter => ReportEncrypter::fromConfig(config('safereport.encryption_key')),
+            fn (): ReportEncrypter => ReportEncrypter::fromConfig(config('pitovault.encryption_key')),
         );
     }
 

@@ -81,7 +81,7 @@ class MetricsExportController extends Controller
         $rows[] = [__('Right now'), __('Count')];
         $rows[] = [__('Open'), $snapshot['open']];
         $rows[] = [__('High priority'), $snapshot['high']];
-        $rows[] = [__('No update in :days days', ['days' => (int) config('safereport.stale_case_days')]), $snapshot['stale']];
+        $rows[] = [__('No update in :days days', ['days' => (int) config('pitovault.stale_case_days')]), $snapshot['stale']];
 
         $trend = $metrics->trend();
         $rows[] = [];

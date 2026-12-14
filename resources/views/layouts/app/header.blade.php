@@ -25,7 +25,7 @@
                     <flux:navbar.item
                         class="h-10 max-lg:hidden [&>div>svg]:size-5"
                         icon="folder-git-2"
-                        href="https://github.com/dmasikondo/safe-report26"
+                        href="https://github.com/dmasikondo/pito-vault26"
                         target="_blank"
                         :label="__('Repository')"
                     />
@@ -34,12 +34,12 @@
                     <flux:navbar.item
                         class="h-10 max-lg:hidden [&>div>svg]:size-5"
                         icon="book-open-text"
-                        :href="config('safereport.docs_url')"
+                        :href="config('pitovault.docs_url')"
                         target="_blank"
                         :label="__('Documentation')"
                     />
                 </flux:tooltip>
-                @if (config('safereport.ai.help_assistant_enabled'))
+                @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:tooltip :content="__('Ask a question')" position="bottom">
                         <flux:navbar.item
                             class="h-10 max-lg:hidden [&>div>svg]:size-5"
@@ -73,13 +73,13 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/dmasikondo/safe-report26" target="_blank">
+                <flux:sidebar.item icon="folder-git-2" href="https://github.com/dmasikondo/pito-vault26" target="_blank">
                     {{ __('Repository') }}
                 </flux:sidebar.item>
-                <flux:sidebar.item icon="book-open-text" :href="config('safereport.docs_url')" target="_blank">
+                <flux:sidebar.item icon="book-open-text" :href="config('pitovault.docs_url')" target="_blank">
                     {{ __('Documentation') }}
                 </flux:sidebar.item>
-                @if (config('safereport.ai.help_assistant_enabled'))
+                @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:sidebar.item icon="chat-bubble-left-right" :href="route('help.ask')" target="_blank">
                         {{ __('Ask a question') }}
                     </flux:sidebar.item>

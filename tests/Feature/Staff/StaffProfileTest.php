@@ -147,7 +147,7 @@ class StaffProfileTest extends TestCase
         $routine = Report::factory()->assignedTo($investigator)->create(['priority' => 1]);
         $stale = Report::factory()->assignedTo($investigator)->create([
             'priority' => 1,
-            'created_at' => now()->subDays((int) config('safereport.stale_case_days') + 1),
+            'created_at' => now()->subDays((int) config('pitovault.stale_case_days') + 1),
         ]);
 
         Livewire::test('pages::staff.users.show', ['user' => $investigator])
@@ -192,7 +192,7 @@ class StaffProfileTest extends TestCase
         $supervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create();
         $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['supervisor_id' => $supervisor->id]);
         Report::factory()->assignedTo($investigator)->create([
-            'created_at' => now()->subDays((int) config('safereport.stale_case_days') + 1),
+            'created_at' => now()->subDays((int) config('pitovault.stale_case_days') + 1),
         ]);
 
         $this->actingAs($admin)

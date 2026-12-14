@@ -12,7 +12,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Notification;
 
-#[Signature('safereport:verify-integrity
+#[Signature('pitovault:verify-integrity
     {--files : Also decrypt every evidence file and compare it with its fingerprint (slow)}
     {--notify : Email the result to administrators}')]
 #[Description('Check the tamper-evident chain of reports, evidence and case activity')]

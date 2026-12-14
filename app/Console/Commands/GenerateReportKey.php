@@ -7,7 +7,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('safereport:key {--show : Display the key instead of writing it to .env}')]
+#[Signature('pitovault:key {--show : Display the key instead of writing it to .env}')]
 #[Description('Generate the key used to encrypt report content and evidence files')]
 class GenerateReportKey extends Command
 {
@@ -25,7 +25,7 @@ class GenerateReportKey extends Command
             return self::SUCCESS;
         }
 
-        if (filled(config('safereport.encryption_key'))) {
+        if (filled(config('pitovault.encryption_key'))) {
             $this->error('A report encryption key is already set. Replacing it would make existing reports unreadable.');
 
             return self::FAILURE;
@@ -40,10 +40,10 @@ class GenerateReportKey extends Command
         }
 
         $contents = file_get_contents($envPath);
-        $line = 'SAFEREPORT_ENCRYPTION_KEY='.$key;
+        $line = 'PITOVAULT_ENCRYPTION_KEY='.$key;
 
-        $contents = preg_match('/^SAFEREPORT_ENCRYPTION_KEY=.*$/m', $contents)
-            ? preg_replace('/^SAFEREPORT_ENCRYPTION_KEY=.*$/m', $line, $contents)
+        $contents = preg_match('/^PITOVAULT_ENCRYPTION_KEY=.*$/m', $contents)
+            ? preg_replace('/^PITOVAULT_ENCRYPTION_KEY=.*$/m', $line, $contents)
             : rtrim($contents).PHP_EOL.$line.PHP_EOL;
 
         file_put_contents($envPath, $contents);

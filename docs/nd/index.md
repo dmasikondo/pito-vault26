@@ -1,16 +1,16 @@
 ---
-title: Usizo lweSafe Report26
+title: Usizo lwePitoVault
 lang: nd
 ---
 
-# Usizo lweSafe Report26
+# Usizo lwePitoVault
 
 **Ulimi:** [English](../index.md) · [chiShona](../sn/index.md) · isiNdebele · [Français](../fr/index.md) · [Português](../pt/index.md)
 
 > ⚠️ **Lokhu kuyinguqulo esalungiswayo: sicela ihlolwe ngumuntu okhuluma isiNdebele ngaphambi kokuthi ithenjwe.**
 > *Draft translation: please have a native speaker review before relying on it.* Ngumhlahlandlela wababikayo kuphela ohunyushiweyo. Imihlahlandlela yabasebenzi, abaphathi labe-IT ingesiNgisi ([English](../index.md)).
 
-I-Safe Report26 ivumela loba ngubani ukuthi abike okubi engaziwa, njalo ivumela abasebenzi ukuthi baphenye bephephile.
+I-PitoVault ivumela loba ngubani ukuthi abike okubi engaziwa, njalo ivumela abasebenzi ukuthi baphenye bephephile.
 
 ## Ufuna ukubika okuthile yini?
 

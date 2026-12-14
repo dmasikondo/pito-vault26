@@ -58,7 +58,7 @@ class ReportController extends Controller
                 return $report;
             });
         } catch (Throwable $exception) {
-            Storage::disk(config('safereport.attachments.disk'))->delete($storedPaths);
+            Storage::disk(config('pitovault.attachments.disk'))->delete($storedPaths);
 
             throw $exception;
         }

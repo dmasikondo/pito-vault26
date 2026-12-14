@@ -52,8 +52,8 @@
             categoryLabels: @js(collect(\App\Enums\ReportCategoryEnum::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])),
             files: [],
             fileError: '',
-            maxFiles: {{ (int) config('safereport.attachments.max_files') }},
-            maxBytes: {{ (int) config('safereport.attachments.max_kilobytes') * 1024 }},
+            maxFiles: {{ (int) config('pitovault.attachments.max_files') }},
+            maxBytes: {{ (int) config('pitovault.attachments.max_kilobytes') * 1024 }},
             uploading: false,
             uploadPercent: 0,
             submitError: '',
@@ -63,7 +63,7 @@
             previewing: null,
             leaving: false,
             lastEscape: 0,
-            quickExitUrl: @js(config('safereport.quick_exit_url')),
+            quickExitUrl: @js(config('pitovault.quick_exit_url')),
             {{-- Checked in the browser only: the draft is never sent anywhere to be checked. --}}
             identityPatterns: @js(\App\Support\IdentifyingDetails::patterns()),
 
@@ -534,7 +534,7 @@
                 <div class="mb-5">
                     <label for="attachments" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         Evidence
-                        <span class="text-xs font-normal text-zinc-400">(optional — up to {{ config('safereport.attachments.max_files') }} files, 2 MB each)</span>
+                        <span class="text-xs font-normal text-zinc-400">(optional — up to {{ config('pitovault.attachments.max_files') }} files, 2 MB each)</span>
                     </label>
                     {{-- Without JavaScript this is a normal multi-file input; with it, files are added one at a time below. --}}
                     <input
@@ -824,7 +824,7 @@
         {{-- Quick exit: leaves for a neutral site and replaces this page in the browser history. --}}
         <div class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-1">
             <a
-                href="{{ config('safereport.quick_exit_url') }}"
+                href="{{ config('pitovault.quick_exit_url') }}"
                 x-on:click.prevent="quickExit()"
                 rel="noreferrer"
                 class="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-900/30 transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
@@ -836,17 +836,17 @@
         </div>
 
         <p class="mt-6 text-center text-xs text-zinc-400 dark:text-zinc-600">
-            @if (config('safereport.policy_url'))
+            @if (config('pitovault.policy_url'))
                 Reports are handled confidentially under our
-                <a href="{{ config('safereport.policy_url') }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-zinc-600 dark:hover:text-zinc-400">Whistleblower Policy</a>.
+                <a href="{{ config('pitovault.policy_url') }}" target="_blank" rel="noopener noreferrer" class="underline hover:text-zinc-600 dark:hover:text-zinc-400">Whistleblower Policy</a>.
             @else
                 Reports are handled confidentially.
             @endif
             Retaliation against reporters is prohibited.
         </p>
-        @if (config('safereport.outside_contact'))
+        @if (config('pitovault.outside_contact'))
             <p class="mt-2 text-center text-xs text-zinc-500 dark:text-zinc-400" data-outside-contact>
-                Prefer to report outside the organisation? {{ config('safereport.outside_contact') }}
+                Prefer to report outside the organisation? {{ config('pitovault.outside_contact') }}
             </p>
         @endif
 

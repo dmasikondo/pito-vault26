@@ -19,7 +19,7 @@ use Stringable;
  *
  * It never sees report data: its only context is the guide sections chosen
  * for the question (see App\Support\HelpGuides) and the visitor's question.
- * When SAFEREPORT_AI_WEB_SEARCH is on, the provider may also search the web.
+ * When PITOVAULT_AI_WEB_SEARCH is on, the provider may also search the web.
  * With Anthropic the instructions are cached, which makes repeat questions
  * cheaper; other providers ignore the cache setting.
  */
@@ -48,13 +48,13 @@ class HelpAssistant implements Agent, HasProviderOptions, HasTools
      */
     public static function searchesWeb(): bool
     {
-        $provider = (string) config('safereport.ai.provider');
+        $provider = (string) config('pitovault.ai.provider');
 
-        if (! config('safereport.ai.web_search') || ! in_array($provider, self::WEB_SEARCH_PROVIDERS, true)) {
+        if (! config('pitovault.ai.web_search') || ! in_array($provider, self::WEB_SEARCH_PROVIDERS, true)) {
             return false;
         }
 
-        return $provider !== Lab::Groq->value || Str::startsWith((string) config('safereport.ai.model'), 'openai/gpt-oss');
+        return $provider !== Lab::Groq->value || Str::startsWith((string) config('pitovault.ai.model'), 'openai/gpt-oss');
     }
 
     /**
@@ -69,9 +69,9 @@ class HelpAssistant implements Agent, HasProviderOptions, HasTools
             : "If the sections do not cover a question, say so plainly and suggest the help site or the organisation's policy instead of guessing.";
 
         return <<<PROMPT
-        You are the help assistant for SafeReport, an anonymous whistleblowing platform. Visitors may be people thinking about reporting wrongdoing, or staff who handle cases.
+        You are the help assistant for PitoVault, an anonymous whistleblowing platform. Visitors may be people thinking about reporting wrongdoing, or staff who handle cases.
 
-        Answer questions about how to use SafeReport using the guide sections below first. Keep answers short and practical, and use plain language. Reply in the language the visitor writes in.
+        Answer questions about how to use PitoVault using the guide sections below first. Keep answers short and practical, and use plain language. Reply in the language the visitor writes in.
 
         {$outsideTheGuides}
 
@@ -91,7 +91,7 @@ class HelpAssistant implements Agent, HasProviderOptions, HasTools
     public function tools(): iterable
     {
         return self::searchesWeb()
-            ? [(new WebSearch)->max((int) config('safereport.ai.web_search_max'))]
+            ? [(new WebSearch)->max((int) config('pitovault.ai.web_search_max'))]
             : [];
     }
 
@@ -103,7 +103,7 @@ class HelpAssistant implements Agent, HasProviderOptions, HasTools
     public function providerOptions(Lab|string $provider): array
     {
         $provider = $provider instanceof Lab ? $provider->value : $provider;
-        $model = (string) config('safereport.ai.model');
+        $model = (string) config('pitovault.ai.model');
 
         if ($provider === Lab::Groq->value && Str::startsWith($model, 'openai/gpt-oss')) {
             return ['reasoning_effort' => 'low'];

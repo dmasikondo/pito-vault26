@@ -1,6 +1,6 @@
 @props([
     'title' => null,
-    'description' => 'SafeReport lets you report corruption, fraud and other wrongdoing without creating an account or giving your name, and follow your report\'s progress with a private tracking token.',
+    'description' => 'PitoVault lets you report corruption, fraud and other wrongdoing without creating an account or giving your name, and follow your report\'s progress with a private tracking token.',
 ])
 
 {{--
@@ -13,7 +13,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="{{ $description }}" />
-    <title>{{ filled($title) ? $title.' — SafeReport' : 'SafeReport — Anonymous Whistleblowing' }}</title>
+    <title>{{ filled($title) ? $title.' — PitoVault' : 'PitoVault — Anonymous Whistleblowing' }}</title>
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">

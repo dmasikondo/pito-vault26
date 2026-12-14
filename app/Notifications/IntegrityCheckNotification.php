@@ -69,7 +69,7 @@ class IntegrityCheckNotification extends Notification implements ShouldQueue
                 $mail->line('…and '.(count($this->problems) - self::LISTED_PROBLEMS).' more.');
             }
 
-            $mail->line('Run `php artisan safereport:verify-integrity` on the server for the full list.');
+            $mail->line('Run `php artisan pitovault:verify-integrity` on the server for the full list.');
         }
 
         if ($this->latestHash !== null) {

@@ -19,12 +19,12 @@ class HelpAssistantTest extends TestCase
     {
         parent::setUp();
 
-        config(['safereport.ai.help_assistant_enabled' => true]);
+        config(['pitovault.ai.help_assistant_enabled' => true]);
     }
 
     public function test_the_page_is_not_found_when_the_assistant_is_disabled(): void
     {
-        config(['safereport.ai.help_assistant_enabled' => false]);
+        config(['pitovault.ai.help_assistant_enabled' => false]);
 
         $this->get(route('help.ask'))->assertNotFound();
     }
@@ -94,7 +94,7 @@ class HelpAssistantTest extends TestCase
 
     public function test_visitors_are_limited_to_a_few_questions_a_minute(): void
     {
-        config(['safereport.ai.questions_per_minute' => 2]);
+        config(['pitovault.ai.questions_per_minute' => 2]);
         HelpAssistant::fake(['One.', 'Two.', 'Three.'])->preventStrayPrompts();
 
         Livewire::test('pages::help.ask')
@@ -120,7 +120,7 @@ class HelpAssistantTest extends TestCase
 
     public function test_the_configured_provider_and_model_are_used(): void
     {
-        config(['safereport.ai.provider' => 'groq', 'safereport.ai.model' => 'openai/gpt-oss-120b', 'safereport.ai.web_search' => false]);
+        config(['pitovault.ai.provider' => 'groq', 'pitovault.ai.model' => 'openai/gpt-oss-120b', 'pitovault.ai.web_search' => false]);
         HelpAssistant::fake(['Answer.'])->preventStrayPrompts();
 
         Livewire::test('pages::help.ask')
@@ -143,44 +143,44 @@ class HelpAssistantTest extends TestCase
             $instructions = (string) $prompt->agent->instructions();
 
             return str_contains($instructions, 'section="Tracking your report"')
-                && mb_strlen($instructions) < config('safereport.ai.context_characters') + 3000;
+                && mb_strlen($instructions) < config('pitovault.ai.context_characters') + 3000;
         });
     }
 
     public function test_the_notice_names_the_configured_provider(): void
     {
-        config(['safereport.ai.provider' => 'groq']);
+        config(['pitovault.ai.provider' => 'groq']);
         $this->get(route('help.ask'))->assertSee('an AI service run by Groq');
 
-        config(['safereport.ai.provider' => 'anthropic']);
+        config(['pitovault.ai.provider' => 'anthropic']);
         $this->get(route('help.ask'))->assertSee('an AI service run by Anthropic');
     }
 
     public function test_web_search_is_offered_only_when_enabled_and_supported(): void
     {
-        config(['safereport.ai.provider' => 'groq', 'safereport.ai.model' => 'openai/gpt-oss-120b', 'safereport.ai.web_search' => false]);
+        config(['pitovault.ai.provider' => 'groq', 'pitovault.ai.model' => 'openai/gpt-oss-120b', 'pitovault.ai.web_search' => false]);
         $this->assertSame([], (new HelpAssistant)->tools());
 
-        config(['safereport.ai.web_search' => true]);
+        config(['pitovault.ai.web_search' => true]);
         $tools = (new HelpAssistant)->tools();
         $this->assertCount(1, $tools);
         $this->assertInstanceOf(WebSearch::class, $tools[0]);
         $this->assertStringContainsString('From the web:', (string) (new HelpAssistant)->instructions());
 
-        config(['safereport.ai.model' => 'llama-3.3-70b-versatile']);
+        config(['pitovault.ai.model' => 'llama-3.3-70b-versatile']);
         $this->assertSame([], (new HelpAssistant)->tools());
 
-        config(['safereport.ai.provider' => 'mistral', 'safereport.ai.model' => 'mistral-large-latest']);
+        config(['pitovault.ai.provider' => 'mistral', 'pitovault.ai.model' => 'mistral-large-latest']);
         $this->assertSame([], (new HelpAssistant)->tools());
         $this->assertStringNotContainsString('From the web:', (string) (new HelpAssistant)->instructions());
     }
 
     public function test_the_notice_mentions_web_search_only_when_it_is_on(): void
     {
-        config(['safereport.ai.provider' => 'groq', 'safereport.ai.model' => 'openai/gpt-oss-120b', 'safereport.ai.web_search' => false]);
+        config(['pitovault.ai.provider' => 'groq', 'pitovault.ai.model' => 'openai/gpt-oss-120b', 'pitovault.ai.web_search' => false]);
         $this->get(route('help.ask'))->assertDontSee('it may search the web');
 
-        config(['safereport.ai.web_search' => true]);
+        config(['pitovault.ai.web_search' => true]);
         $this->get(route('help.ask'))->assertSee('it may search the web');
     }
 
@@ -191,7 +191,7 @@ class HelpAssistantTest extends TestCase
             ->get(route('dashboard'))
             ->assertSee('href="'.route('help.ask').'"', escape: false);
 
-        config(['safereport.ai.help_assistant_enabled' => false]);
+        config(['pitovault.ai.help_assistant_enabled' => false]);
 
         $this->get(route('home'))->assertDontSee('href="'.route('help.ask').'"', escape: false);
         $this->get(route('dashboard'))->assertDontSee('href="'.route('help.ask').'"', escape: false);

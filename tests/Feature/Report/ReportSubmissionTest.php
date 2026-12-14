@@ -61,7 +61,7 @@ class ReportSubmissionTest extends TestCase
 
     public function test_submission_form_has_a_quick_exit_to_the_configured_site(): void
     {
-        config(['safereport.quick_exit_url' => 'https://weather.example.test']);
+        config(['pitovault.quick_exit_url' => 'https://weather.example.test']);
 
         $this->get(route('report.create'))
             ->assertOk()
@@ -177,7 +177,7 @@ class ReportSubmissionTest extends TestCase
     {
         $this->get(route('report.create'))->assertDontSee('Whistleblower Policy');
 
-        config(['safereport.policy_url' => 'https://example.org/policy']);
+        config(['pitovault.policy_url' => 'https://example.org/policy']);
 
         $this->get(route('report.create'))
             ->assertSee('href="https://example.org/policy"', false)
@@ -192,7 +192,7 @@ class ReportSubmissionTest extends TestCase
         $this->get(route('report.create'))->assertDontSee('data-outside-contact', false);
         $track()->assertDontSee('data-outside-contact', false);
 
-        config(['safereport.outside_contact' => 'Anti-Corruption Commission <hotline> 0800 123 456']);
+        config(['pitovault.outside_contact' => 'Anti-Corruption Commission <hotline> 0800 123 456']);
 
         $this->get(route('report.create'))
             ->assertSee('Prefer to report outside the organisation?')

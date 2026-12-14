@@ -1,12 +1,12 @@
 ---
-title: Safe Report26 Help
+title: PitoVault Help
 ---
 
-# Safe Report26 Help
+# PitoVault Help
 
 **Language:** English · [chiShona](sn/index.md) · [isiNdebele](nd/index.md) · [Français](fr/index.md) · [Português](pt/index.md)
 
-Safe Report26 lets anyone report wrongdoing anonymously and lets staff investigate those reports safely. This site explains how to use it.
+PitoVault lets anyone report wrongdoing anonymously and lets staff investigate those reports safely. This site explains how to use it.
 
 ## Choose your guide
 
@@ -38,4 +38,4 @@ See [When the integrity check fails](admin-guide.md#when-the-integrity-check-fai
 
 ---
 
-Safe Report26 is open source. The code is at [github.com/dmasikondo/safe-report26](https://github.com/dmasikondo/safe-report26).
+PitoVault is open source. The code is at [github.com/dmasikondo/pito-vault26](https://github.com/dmasikondo/pito-vault26).

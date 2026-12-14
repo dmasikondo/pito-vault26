@@ -6,7 +6,7 @@ title: Installation and operations
 
 # Installation and operations
 
-This guide is for the **IT staff** who install and run Safe Report26. The [README](https://github.com/dmasikondo/safe-report26#readme) has the full installation steps. This page covers what keeps a live installation healthy, and how to fix common problems.
+This guide is for the **IT staff** who install and run PitoVault. The [README](https://github.com/dmasikondo/pito-vault26#readme) has the full installation steps. This page covers what keeps a live installation healthy, and how to fix common problems.
 
 **On this page:** [Requirements](#requirements) · [Installing](#installing) · [Encryption key](#back-up-the-encryption-key) · [Queue worker and scheduler](#queue-worker-and-scheduler) · [Mail](#mail) · [Settings](#settings) · [Updating](#updating) · [Moving servers](#moving-to-another-server) · [Troubleshooting](#troubleshooting)
 
@@ -19,29 +19,29 @@ This guide is for the **IT staff** who install and run Safe Report26. The [READM
 
 ## Installing
 
-In short (see the [README](https://github.com/dmasikondo/safe-report26#readme) for details):
+In short (see the [README](https://github.com/dmasikondo/pito-vault26#readme) for details):
 
 ```bash
-git clone https://github.com/dmasikondo/safe-report26.git
-cd safe-report26
+git clone https://github.com/dmasikondo/pito-vault26.git
+cd pito-vault26
 composer install && npm install
 cp .env.example .env
 php artisan key:generate
-php artisan safereport:key        # report encryption key, back it up!
-# edit .env: database, mail, SAFEREPORT_ADMIN_EMAIL
+php artisan pitovault:key        # report encryption key, back it up!
+# edit .env: database, mail, PITOVAULT_ADMIN_EMAIL
 php artisan migrate --seed        # roles, superadmin, departments
 npm run build
 ```
 
-The seeder creates the first super administrator from `SAFEREPORT_ADMIN_EMAIL` and `SAFEREPORT_ADMIN_PASSWORD`. If no password is set, a random one is printed **once**, so copy it then.
+The seeder creates the first super administrator from `PITOVAULT_ADMIN_EMAIL` and `PITOVAULT_ADMIN_PASSWORD`. If no password is set, a random one is printed **once**, so copy it then.
 
 ## Back up the encryption key
 
-`SAFEREPORT_ENCRYPTION_KEY` in `.env` encrypts every report and evidence file.
+`PITOVAULT_ENCRYPTION_KEY` in `.env` encrypts every report and evidence file.
 
 - **Keep a copy away from the server,** for example in an offline password manager or a sealed envelope in a safe.
 - If it is lost, every report and evidence file is **permanently unreadable**. Nobody can recover them.
-- `php artisan safereport:key` refuses to replace a key that is already set. Never work around this on a live system.
+- `php artisan pitovault:key` refuses to replace a key that is already set. Never work around this on a live system.
 - Back up the database **and** `storage/app/private/reports` (the encrypted evidence files) together.
 
 ## Queue worker and scheduler
@@ -53,22 +53,22 @@ Production needs two background processes. Without them, things fail quietly.
 | **Queue worker** (`php artisan queue:work`) | Notification **emails** are never sent: case assigned, status changed, manual assignment needed, integrity results. In-app notifications still appear, but emails pile up in the `jobs` table. |
 | **Scheduler** (`php artisan schedule:run` every minute) | The daily 06:00 integrity check and its email to administrators never run. |
 
-**Queue worker with Supervisor** (Linux), e.g. `/etc/supervisor/conf.d/safereport-worker.conf`:
+**Queue worker with Supervisor** (Linux), e.g. `/etc/supervisor/conf.d/pitovault-worker.conf`:
 
 ```ini
-[program:safereport-worker]
-command=php /var/www/safe-report26/artisan queue:work --sleep=3 --tries=3 --max-time=3600
+[program:pitovault-worker]
+command=php /var/www/pito-vault26/artisan queue:work --sleep=3 --tries=3 --max-time=3600
 user=www-data
 autostart=true
 autorestart=true
 stopwaitsecs=3600
-stdout_logfile=/var/www/safe-report26/storage/logs/worker.log
+stdout_logfile=/var/www/pito-vault26/storage/logs/worker.log
 ```
 
 **Scheduler with cron** (`crontab -e -u www-data`):
 
 ```cron
-* * * * * cd /var/www/safe-report26 && php artisan schedule:run >> /dev/null 2>&1
+* * * * * cd /var/www/pito-vault26 && php artisan schedule:run >> /dev/null 2>&1
 ```
 
 On Windows, use Task Scheduler for `schedule:run` and a service wrapper such as NSSM for `queue:work`. For local development, `composer run dev` starts the web server, a queue listener, the log viewer and Vite together.
@@ -93,20 +93,20 @@ php artisan queue:flush          # or discard them
 
 | `.env` variable | Purpose |
 | --- | --- |
-| `SAFEREPORT_ENCRYPTION_KEY` | Report encryption key (created by `php artisan safereport:key`). |
-| `SAFEREPORT_ADMIN_EMAIL`, `SAFEREPORT_ADMIN_PASSWORD` | The first super administrator, used by the seeder. |
-| `SAFEREPORT_ONION_URL` | Tor address, shown on the home page when set. |
-| `SAFEREPORT_POLICY_URL` | Link to your whistleblower policy, shown at the foot of the report form when set. |
-| `SAFEREPORT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |
-| `SAFEREPORT_STALE_CASE_DAYS` | Days without a status change before a case is marked stale (default 14). |
-| `SAFEREPORT_OUTSIDE_CONTACT` | An independent body reporters can contact instead, shown on the report form and tracking page when set. See [Your organisation](organisation.md#reporting-outside-the-organisation). |
-| `SAFEREPORT_DOCS_URL` | Where the staff sidebar's **Documentation** link and the public footer's **Help** link go (default: this help site). |
-| `SAFEREPORT_AI_HELP_ENABLED` | Set to `true` to turn on the **Ask a question** assistant at `/help/ask`, linked from the public footer and the staff sidebar (default: off). Visitors can ask 10 questions a minute, up to 500 characters each. |
-| `SAFEREPORT_AI_PROVIDER` | The AI service that answers: `groq` (default, has a free tier), `anthropic`, `gemini`, `mistral`, `openai` or `openrouter`. |
+| `PITOVAULT_ENCRYPTION_KEY` | Report encryption key (created by `php artisan pitovault:key`). |
+| `PITOVAULT_ADMIN_EMAIL`, `PITOVAULT_ADMIN_PASSWORD` | The first super administrator, used by the seeder. |
+| `PITOVAULT_ONION_URL` | Tor address, shown on the home page when set. |
+| `PITOVAULT_POLICY_URL` | Link to your whistleblower policy, shown at the foot of the report form when set. |
+| `PITOVAULT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |
+| `PITOVAULT_STALE_CASE_DAYS` | Days without a status change before a case is marked stale (default 14). |
+| `PITOVAULT_OUTSIDE_CONTACT` | An independent body reporters can contact instead, shown on the report form and tracking page when set. See [Your organisation](organisation.md#reporting-outside-the-organisation). |
+| `PITOVAULT_DOCS_URL` | Where the staff sidebar's **Documentation** link and the public footer's **Help** link go (default: this help site). |
+| `PITOVAULT_AI_HELP_ENABLED` | Set to `true` to turn on the **Ask a question** assistant at `/help/ask`, linked from the public footer and the staff sidebar (default: off). Visitors can ask 10 questions a minute, up to 500 characters each. |
+| `PITOVAULT_AI_PROVIDER` | The AI service that answers: `groq` (default, has a free tier), `anthropic`, `gemini`, `mistral`, `openai` or `openrouter`. |
 | `GROQ_API_KEY` | Free API key from console.groq.com, needed when the provider is `groq`. For another provider, set its key instead, e.g. `ANTHROPIC_API_KEY`. |
-| `SAFEREPORT_AI_MODEL` | The model to use (default `openai/gpt-oss-120b`, an open model on Groq). With Anthropic, use e.g. `claude-opus-5-5`. |
-| `SAFEREPORT_AI_WEB_SEARCH` | Set to `true` to let the assistant search the web for questions the help guides don't cover, such as who leads your organisation (default: off). It makes at most 2 searches per question, and marks answers from the web. Works with `groq` (only the `openai/gpt-oss` models), `anthropic`, `gemini`, `openai` and `openrouter`. |
-| `SAFEREPORT_AI_CONTEXT_CHARACTERS` | How much of the help guides is sent with each question, in characters (default 12000). Only the sections most relevant to the question are sent. |
+| `PITOVAULT_AI_MODEL` | The model to use (default `openai/gpt-oss-120b`, an open model on Groq). With Anthropic, use e.g. `claude-opus-5-5`. |
+| `PITOVAULT_AI_WEB_SEARCH` | Set to `true` to let the assistant search the web for questions the help guides don't cover, such as who leads your organisation (default: off). It makes at most 2 searches per question, and marks answers from the web. Works with `groq` (only the `openai/gpt-oss` models), `anthropic`, `gemini`, `openai` and `openrouter`. |
+| `PITOVAULT_AI_CONTEXT_CHARACTERS` | How much of the help guides is sent with each question, in characters (default 12000). Only the sections most relevant to the question are sent. |
 
 Free AI tiers have per-minute and daily limits shared by everyone using the site. On Groq's free tier that is roughly one question a minute across all visitors. When the limit is reached, visitors see "The assistant isn't available right now" and can try again shortly. Questions that need a web search use several times more of the limit. A paid plan or another provider raises the limit.
 
@@ -128,12 +128,12 @@ php artisan up
 
 ## Moving to another server
 
-Copy the original `SAFEREPORT_ENCRYPTION_KEY` into the new `.env`, along with the database and `storage/app/private/reports`. **Do not** run `php artisan safereport:key` on the new server: a new key cannot decrypt the old data.
+Copy the original `PITOVAULT_ENCRYPTION_KEY` into the new `.env`, along with the database and `storage/app/private/reports`. **Do not** run `php artisan pitovault:key` on the new server: a new key cannot decrypt the old data.
 
 ## Troubleshooting
 
 ### Reporters see "Something went wrong while submitting. Please try again."
-Check `storage/logs/laravel.log`. The most common cause after an update is a **migration that hasn't been run**, e.g. `relation "integrity_chain_head" does not exist`. Run `php artisan migrate --force`. A missing or wrong `SAFEREPORT_ENCRYPTION_KEY` also stops submissions.
+Check `storage/logs/laravel.log`. The most common cause after an update is a **migration that hasn't been run**, e.g. `relation "integrity_chain_head" does not exist`. Run `php artisan migrate --force`. A missing or wrong `PITOVAULT_ENCRYPTION_KEY` also stops submissions.
 
 ### Staff see notifications in the app but get no emails
 The queue worker isn't running, or mail is failing. Check that rows are piling up with `SELECT count(*) FROM jobs;`, start the worker (see [above](#queue-worker-and-scheduler)), and check `php artisan queue:failed`. When a worker first starts after a long gap, it sends every waiting email at once. Run `php artisan queue:clear` first if you'd rather discard old ones.
@@ -145,7 +145,7 @@ Invitations don't use the queue, so the problem is the mail settings. Check `sto
 Run the full check on the server:
 
 ```bash
-php artisan safereport:verify-integrity --files
+php artisan pitovault:verify-integrity --files
 ```
 
 It lists each problem: altered, missing, unlinked or unsealed records, and changed or deleted evidence files. Don't edit records to "fix" the chain. Instead:
