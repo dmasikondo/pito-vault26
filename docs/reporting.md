@@ -54,11 +54,13 @@ Select **Submit a report** on the home page, or open `/report/submit`. Pick the 
 
 > **Share only what is needed.** In a small department, a few extra details can identify you. Photos have hidden location and device details removed automatically, but PDFs can contain the author's name. Check a PDF's document properties before attaching it.
 
+While you type, the form warns you if your subject or description seems to include an email address, a phone number, a national ID number, or a phrase such as "my name is" or "my student number". The check happens only in your browser: nothing you type is sent anywhere until you submit. The warning never stops you submitting. Remove the detail unless you are happy to be identified, and put any way to reach you in **Preferred contact method** instead.
+
 Select **Review report**. The form checks the subject and description first and shows a message under any field that needs fixing.
 
 ## Step 3: Review and submit
 
-The review lists everything you entered. Use **Edit** beside any row to go back and change it, then submit.
+The review lists everything you entered. Use **Edit** beside any row to go back and change it, then submit. If anything you wrote, including the place and the person or office involved, seems to identify you, the same warning appears above the review.
 
 If the form comes back with a problem, any attached files are removed for your safety. Attach them again before you resubmit.
 
@@ -125,6 +127,9 @@ Check that it is a JPG, PNG, WEBP or PDF and no larger than 2 MB. You can attach
 
 ### The tracking page says it could not confirm my report is unchanged.
 This means the integrity check found a problem with your report's seal. Administrators run this check every day and are alerted. Keep your receipt code: it is your proof of what you submitted.
+
+### Can I ask a question before I report?
+If your organisation has turned it on, **Ask a question** at the foot of every page opens a chat that answers questions about using SafeReport. It uses an AI service, so don't type any details about what happened, names or contact details. See [Does SafeReport use AI?](privacy-security.md#does-safereport-use-ai)
 
 ### How long does an investigation take?
 It depends on the case. Check your tracking page from time to time. "Status last changed" shows when staff last moved the case on.

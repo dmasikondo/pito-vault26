@@ -64,6 +64,8 @@
             leaving: false,
             lastEscape: 0,
             quickExitUrl: @js(config('safereport.quick_exit_url')),
+            {{-- Checked in the browser only: the draft is never sent anywhere to be checked. --}}
+            identityPatterns: @js(\App\Support\IdentifyingDetails::patterns()),
 
             init() {
                 // With JavaScript on, files are sent from the list below, not from the input.
@@ -115,6 +117,25 @@
             },
             clearError(name) {
                 delete this.errors[name];
+            },
+            identityHints(text) {
+                return Object.entries(this.identityPatterns)
+                    .filter(([, pattern]) => new RegExp(pattern, 'i').test(text))
+                    .map(([label]) => label);
+            },
+            identityWarning(text) {
+                const found = this.identityHints(text);
+                if (!found.length) return '';
+
+                const list = found.length === 1 ? found[0] : found.slice(0, -1).join(', ') + ' and ' + found[found.length - 1];
+
+                return `Your report seems to include ${list}. Details like this could identify you. Remove them unless you are happy to be identified. If you want to be contacted, use the optional contact field instead.`;
+            },
+            reviewIdentityWarning() {
+                const optional = ['incident_location', 'organisation_involved']
+                    .map((id) => document.getElementById(id)?.value ?? '');
+
+                return this.identityWarning([this.subject, this.body, ...optional].join('\n'));
             },
             fieldValue(id) {
                 return document.getElementById(id)?.value.trim() || 'Not given';
@@ -399,6 +420,12 @@
                     </p>
                     <x-report.field-error name="body" />
                     <p x-show="fieldError('body')" x-text="fieldError('body')" style="display: none" class="mt-1 text-xs text-red-600 dark:text-red-400" role="alert"></p>
+                    <div role="status" data-identity-warning>
+                        <p x-show="identityWarning(subject + '\n' + body)" style="display: none" class="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400">
+                            <flux:icon.exclamation-triangle variant="micro" class="mt-0.5 shrink-0" />
+                            <span x-text="identityWarning(subject + '\n' + body)"></span>
+                        </p>
+                    </div>
                 </div>
 
                 {{-- Where it happened --}}
@@ -634,6 +661,11 @@
                     title="Review and submit"
                     description="Read through your report before submitting. Once submitted you cannot edit it."
                 />
+
+                <div x-show="step === 3 && reviewIdentityWarning()" style="display: none" role="status" class="mb-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30">
+                    <flux:icon.exclamation-triangle class="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
+                    <p class="text-amber-800 dark:text-amber-300" x-text="step === 3 ? reviewIdentityWarning() : ''"></p>
+                </div>
 
                 {{-- Review card (reads live form values). "Edit" jumps back to the field. --}}
                 @php

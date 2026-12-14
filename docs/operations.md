@@ -100,7 +100,15 @@ php artisan queue:flush          # or discard them
 | `SAFEREPORT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |
 | `SAFEREPORT_STALE_CASE_DAYS` | Days without a status change before a case is marked stale (default 14). |
 | `SAFEREPORT_OUTSIDE_CONTACT` | An independent body reporters can contact instead, shown on the report form and tracking page when set. See [Your organisation](organisation.md#reporting-outside-the-organisation). |
-| `SAFEREPORT_DOCS_URL` | Where the staff sidebar's **Documentation** link goes (default: this help site). |
+| `SAFEREPORT_DOCS_URL` | Where the staff sidebar's **Documentation** link and the public footer's **Help** link go (default: this help site). |
+| `SAFEREPORT_AI_HELP_ENABLED` | Set to `true` to turn on the **Ask a question** assistant at `/help/ask`, linked from the public footer and the staff sidebar (default: off). Visitors can ask 10 questions a minute, up to 500 characters each. |
+| `SAFEREPORT_AI_PROVIDER` | The AI service that answers: `groq` (default, has a free tier), `anthropic`, `gemini`, `mistral`, `openai` or `openrouter`. |
+| `GROQ_API_KEY` | Free API key from console.groq.com, needed when the provider is `groq`. For another provider, set its key instead, e.g. `ANTHROPIC_API_KEY`. |
+| `SAFEREPORT_AI_MODEL` | The model to use (default `openai/gpt-oss-120b`, an open model on Groq). With Anthropic, use e.g. `claude-opus-5-5`. |
+| `SAFEREPORT_AI_WEB_SEARCH` | Set to `true` to let the assistant search the web for questions the help guides don't cover, such as who leads your organisation (default: off). It makes at most 2 searches per question, and marks answers from the web. Works with `groq` (only the `openai/gpt-oss` models), `anthropic`, `gemini`, `openai` and `openrouter`. |
+| `SAFEREPORT_AI_CONTEXT_CHARACTERS` | How much of the help guides is sent with each question, in characters (default 12000). Only the sections most relevant to the question are sent. |
+
+Free AI tiers have per-minute and daily limits shared by everyone using the site. On Groq's free tier that is roughly one question a minute across all visitors. When the limit is reached, visitors see "The assistant isn't available right now" and can try again shortly. Questions that need a web search use several times more of the limit. A paid plan or another provider raises the limit.
 
 Departments are seeded from `database/seeders/DepartmentSeeder.php`. Edit the list to suit your organisation, then run `php artisan db:seed --class=DepartmentSeeder`. It is safe to run again.
 

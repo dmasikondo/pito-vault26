@@ -94,6 +94,12 @@
                 <flux:sidebar.item icon="book-open-text" :href="config('safereport.docs_url')" target="_blank">
                     {{ __('Documentation') }}
                 </flux:sidebar.item>
+
+                @if (config('safereport.ai.help_assistant_enabled'))
+                    <flux:sidebar.item icon="chat-bubble-left-right" :href="route('help.ask')" target="_blank">
+                        {{ __('Ask a question') }}
+                    </flux:sidebar.item>
+                @endif
             </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->full_name" />

@@ -41,6 +41,16 @@ Like any website, the server can see the internet address you connect from, and 
 ### What is the Quick exit button?
 It takes you straight to an ordinary website and replaces the report form in your browser history, so pressing Back doesn't return to it.
 
+### Does SafeReport use AI?
+Only if your organisation turns on the optional **Ask a question** assistant. It answers questions about how to use SafeReport, using these help guides.
+- **What is sent:** your question, and the earlier questions and answers in the same chat, go to the AI service your organisation chose (by default Groq) to produce an answer. The chat page names the company.
+- **What is kept:** SafeReport does not store your questions. Questions that seem to contain an email address, phone number, ID number or your name are refused before they are sent.
+- **Web search:** if your organisation also turns on web search, the assistant may search the web for questions the guides don't cover. The search terms go to the AI company's search service. Answers from the web start with "From the web:" and may be out of date.
+- **What is never sent:** reports, evidence and case notes are never sent to any AI service.
+- **What it is not:** the chat is not a way to report. Don't describe what happened there.
+
+The warning on the report form that spots details which could identify you runs only in your browser. It doesn't use AI and sends nothing anywhere.
+
 ## How data is protected
 
 | What | How |

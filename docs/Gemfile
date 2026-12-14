@@ -1,0 +1,5 @@
+# Builds the help site outside GitHub Pages (for example on Cloudflare Pages)
+# with the same Jekyll version, theme and plugins that GitHub Pages uses.
+source "https://rubygems.org"
+
+gem "github-pages", group: :jekyll_plugins

@@ -69,6 +69,14 @@ class ReportSubmissionTest extends TestCase
             ->assertSee('Quick exit');
     }
 
+    public function test_submission_form_checks_for_identifying_details_in_the_browser(): void
+    {
+        $this->get(route('report.create'))
+            ->assertOk()
+            ->assertSee('data-identity-warning', escape: false)
+            ->assertSee('identityPatterns', escape: false);
+    }
+
     public function test_valid_report_is_stored_and_redirects_to_confirmation(): void
     {
         $response = $this->post(route('report.store'), $this->validPayload());

@@ -106,6 +106,40 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | AI help assistant
+    |--------------------------------------------------------------------------
+    |
+    | An optional chat page that answers questions from the help guides in
+    | docs/. Questions are sent to the chosen AI provider (Groq by default,
+    | which has a free tier: set GROQ_API_KEY) and are never stored. Report
+    | content is never sent to any AI service. Off by default.
+    |
+    | Only the guide sections most relevant to each question are sent, up to
+    | context_characters, because free tiers allow few tokens per minute.
+    |
+    */
+
+    'ai' => [
+        'help_assistant_enabled' => (bool) env('SAFEREPORT_AI_HELP_ENABLED', false),
+        'provider' => env('SAFEREPORT_AI_PROVIDER', 'groq'),
+        'model' => env('SAFEREPORT_AI_MODEL', 'openai/gpt-oss-120b'),
+        'context_characters' => (int) env('SAFEREPORT_AI_CONTEXT_CHARACTERS', 12000),
+        'max_question_length' => 500,
+        'questions_per_minute' => 10,
+        'web_search' => (bool) env('SAFEREPORT_AI_WEB_SEARCH', false),
+        'web_search_max' => 2,
+        'provider_names' => [
+            'anthropic' => 'Anthropic',
+            'gemini' => 'Google',
+            'groq' => 'Groq',
+            'mistral' => 'Mistral AI',
+            'openai' => 'OpenAI',
+            'openrouter' => 'OpenRouter',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Stale cases
     |--------------------------------------------------------------------------
     |

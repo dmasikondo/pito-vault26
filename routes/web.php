@@ -18,6 +18,8 @@ Route::prefix('report')->name('report.')->group(function () {
 });
 
 // ── Authenticated staff area ──────────────────────────────────────────────────
+Route::livewire('help/ask', 'pages::help.ask')->name('help.ask');
+
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
 
