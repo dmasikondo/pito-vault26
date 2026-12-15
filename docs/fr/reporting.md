@@ -57,11 +57,13 @@ Sur la page d'accueil, sélectionnez **Submit a report** [Envoyer un signalement
 
 > **Ne partagez que le nécessaire.** Dans un petit service, quelques détails de trop peuvent vous identifier. Les informations cachées des photos (lieu, appareil) sont supprimées automatiquement, mais un PDF peut contenir le nom de son auteur. Vérifiez les propriétés du document avant de le joindre.
 
+Pendant que vous écrivez, le formulaire vous avertit si l'objet ou la description semble contenir une adresse e-mail, un numéro de téléphone, un numéro de carte d'identité nationale, ou une expression comme « my name is » [je m'appelle] ou « my student number » [mon numéro d'étudiant]. La vérification se fait uniquement dans votre navigateur : rien de ce que vous tapez ne quitte votre appareil avant l'envoi. L'avertissement ne vous empêche jamais d'envoyer. Supprimez le détail, sauf si vous acceptez d'être identifié·e, et indiquez plutôt un moyen de vous joindre dans **Preferred contact method** [Moyen de contact préféré].
+
 Sélectionnez **Review report** [Vérifier le signalement]. Le formulaire vérifie d'abord l'objet et la description, et affiche un message sous chaque champ à corriger.
 
 ## Étape 3 : vérifier et envoyer {#step-3-review-and-submit}
 
-Le récapitulatif reprend tout ce que vous avez saisi. Utilisez **Edit** [Modifier] à côté d'une ligne pour revenir la changer, puis envoyez.
+Le récapitulatif reprend tout ce que vous avez saisi. Utilisez **Edit** [Modifier] à côté d'une ligne pour revenir la changer, puis envoyez. Si un élément que vous avez écrit, y compris le lieu et la personne ou le bureau concerné, semble vous identifier, le même avertissement s'affiche au-dessus du récapitulatif.
 
 Si le formulaire revient avec une erreur, les fichiers joints sont retirés pour votre sécurité. Joignez-les à nouveau avant de renvoyer.
 
@@ -121,11 +123,17 @@ Pas au même signalement. Envoyez-en un nouveau qui fait référence au premier.
 ### Pourquoi ne puis-je pas indiquer une date exacte ? {#why-cant-i-enter-an-exact-date}
 Un jour précis peut désigner la seule personne présente. Un mois et une année suffisent généralement pour enquêter.
 
+### Et si je perds ma connexion au moment d'envoyer ? {#what-if-i-lose-my-connection-when-i-submit}
+Si votre connexion est coupée pendant que vous remplissez le formulaire, un avis **You're offline** [Vous êtes hors ligne] s'affiche en haut et vous pouvez continuer à écrire. Si vous envoyez hors ligne, le formulaire attend et envoie votre signalement, fichiers compris, dès que la connexion revient. Gardez la page ouverte d'ici là : votre signalement n'est conservé que dans cette page et n'est pas enregistré sur votre appareil, donc fermer ou recharger la page le fait perdre. Choisissez **Cancel and keep editing** [Annuler et continuer à modifier] pour arrêter l'attente.
+
 ### Mon fichier a été refusé. {#my-file-was-rejected}
 Vérifiez qu'il s'agit d'un JPG, PNG, WEBP ou PDF de 2 Mo au maximum, et que vous ne joignez pas plus de 2 fichiers. Une capture d'écran d'une grande photo est souvent plus légère.
 
 ### La page de suivi dit qu'elle n'a pas pu confirmer que mon signalement est inchangé. {#the-tracking-page-says-it-could-not-confirm-my-report-is-unchanged}
 Le contrôle d'intégrité a détecté un problème avec le sceau de votre signalement. Les administrateurs font ce contrôle chaque jour et sont alertés. Gardez votre code de reçu : c'est votre preuve de ce que vous avez envoyé.
+
+### Puis-je poser une question avant de signaler ? {#can-i-ask-a-question-before-i-report}
+Si votre organisation l'a activé, **Ask a question** [Poser une question], en bas de chaque page, ouvre une discussion qui répond aux questions sur l'utilisation de PitoVault. Elle utilise un service d'IA : n'y tapez aucun détail sur les faits, aucun nom ni aucune coordonnée. Voir [PitoVault utilise-t-il l'IA ?](../privacy-security.md#does-pitovault-use-ai) (en anglais).
 
 ### Combien de temps dure une enquête ? {#how-long-does-an-investigation-take}
 Cela dépend du dossier. Consultez votre page de suivi de temps en temps : **Status last changed** [Dernier changement d'étape] indique quand le dossier a avancé pour la dernière fois.

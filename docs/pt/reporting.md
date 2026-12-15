@@ -57,11 +57,13 @@ Na página inicial, selecione **Submit a report** [Enviar uma denúncia], ou abr
 
 > **Partilhe apenas o necessário.** Num departamento pequeno, alguns pormenores a mais podem identificá-lo. Os dados ocultos das fotografias (localização, aparelho) são removidos automaticamente, mas um PDF pode conter o nome do autor. Verifique as propriedades do documento antes de o anexar.
 
+Enquanto escreve, o formulário avisa-o se o assunto ou a descrição parecerem incluir um endereço de e-mail, um número de telefone, um número de identificação nacional, ou uma expressão como «my name is» [o meu nome é] ou «my student number» [o meu número de estudante]. A verificação é feita apenas no seu navegador: nada do que escreve sai do seu dispositivo antes de enviar. O aviso nunca o impede de enviar. Retire o pormenor, a não ser que aceite ser identificado, e indique antes uma forma de o contactarem em **Preferred contact method** [Forma de contacto preferida].
+
 Selecione **Review report** [Rever a denúncia]. O formulário verifica primeiro o assunto e a descrição, e mostra uma mensagem por baixo de cada campo a corrigir.
 
 ## Passo 3: rever e enviar {#step-3-review-and-submit}
 
-A revisão mostra tudo o que introduziu. Use **Edit** [Editar] ao lado de uma linha para voltar e alterá-la, e depois envie.
+A revisão mostra tudo o que introduziu. Use **Edit** [Editar] ao lado de uma linha para voltar e alterá-la, e depois envie. Se algo que escreveu, incluindo o local e a pessoa ou serviço envolvido, parecer identificá-lo, o mesmo aviso aparece por cima da revisão.
 
 Se o formulário voltar com um erro, os ficheiros anexados são removidos por segurança. Volte a anexá-los antes de reenviar.
 
@@ -121,11 +123,17 @@ Não à mesma denúncia. Envie uma nova que faça referência à primeira.
 ### Porque não posso indicar uma data exata? {#why-cant-i-enter-an-exact-date}
 Um dia exato pode apontar para a única pessoa presente. Um mês e um ano normalmente chegam para investigar.
 
+### E se perder a ligação ao enviar? {#what-if-i-lose-my-connection-when-i-submit}
+Se a ligação cair enquanto preenche o formulário, aparece no topo o aviso **You're offline** [Está sem ligação] e pode continuar a escrever. Se enviar sem ligação, o formulário espera e envia a denúncia, incluindo os ficheiros, assim que a ligação voltar. Mantenha a página aberta até lá: a denúncia fica apenas nessa página e não é guardada no seu dispositivo, por isso fechar ou recarregar a página faz perder a denúncia. Escolha **Cancel and keep editing** [Cancelar e continuar a editar] para deixar de esperar.
+
 ### O meu ficheiro foi recusado. {#my-file-was-rejected}
 Confirme que é um JPG, PNG, WEBP ou PDF com 2 MB no máximo, e que não anexou mais de 2 ficheiros. Uma captura de ecrã de uma fotografia grande costuma ficar mais leve.
 
 ### A página de acompanhamento diz que não conseguiu confirmar que a denúncia está inalterada. {#the-tracking-page-says-it-could-not-confirm-my-report-is-unchanged}
 A verificação de integridade encontrou um problema no selo da sua denúncia. Os administradores fazem esta verificação todos os dias e são alertados. Guarde o seu código de recibo: é a sua prova do que enviou.
+
+### Posso fazer uma pergunta antes de denunciar? {#can-i-ask-a-question-before-i-report}
+Se a sua organização o tiver ativado, **Ask a question** [Fazer uma pergunta], no fundo de cada página, abre uma conversa que responde a perguntas sobre como usar o PitoVault. Usa um serviço de IA, por isso não escreva pormenores sobre o que aconteceu, nomes nem contactos. Veja [O PitoVault usa IA?](../privacy-security.md#does-pitovault-use-ai) (em inglês).
 
 ### Quanto tempo demora uma investigação? {#how-long-does-an-investigation-take}
 Depende do caso. Consulte a página de acompanhamento de vez em quando: **Status last changed** [Última mudança de fase] indica quando o caso avançou pela última vez.
