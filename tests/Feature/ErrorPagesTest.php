@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -50,6 +51,9 @@ class ErrorPagesTest extends TestCase
 
     public function test_the_offline_page_is_self_contained_and_offers_a_retry(): void
     {
+        // Each real request starts with a fresh Livewire state; earlier tests in this process must not leak into it.
+        Livewire::flushState();
+
         $this->get(route('offline'))
             ->assertOk()
             ->assertSee('No connection')

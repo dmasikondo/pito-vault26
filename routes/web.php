@@ -9,7 +9,9 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'welcome')->name('home');
 
 // Cached by the service worker (public/sw.js) and shown when the device is offline.
+// offline/home is a copy of the homepage without the tracking form or session tokens.
 Route::view('offline', 'errors.offline')->name('offline');
+Route::view('offline/home', 'welcome', ['offlineCopy' => true])->name('offline.home');
 
 // ── Anonymous report submission (no auth) ─────────────────────────────────────
 Route::prefix('report')->name('report.')->group(function () {

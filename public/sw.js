@@ -4,13 +4,20 @@
  * Rule: never cache pages or any response that holds data. Report forms,
  * tracking pages, tokens, staff and case pages, evidence and exports must not
  * be stored on the device, where someone else using it could find them. Only
- * the generic offline page and versioned static files (CSS, JS, icons) are
- * cached. Anything not on the allowlist below goes to the network untouched.
+ * the generic offline page, the offline copy of the homepage and versioned
+ * static files (CSS, JS, icons) are cached. Anything not on the allowlist
+ * below goes to the network untouched.
+ *
+ * The homepage is never saved from a live visit: it can show a tracking token
+ * typed into its form. /offline/home renders it without the form, scripts or
+ * session tokens, and that copy is what gets saved.
  */
 
 const CACHE_NAME = 'pitovault-v1';
 const OFFLINE_URL = '/offline';
-const PRECACHE_URLS = [OFFLINE_URL, '/favicon.svg?v=2', '/favicon.ico?v=2'];
+const OFFLINE_HOME_URL = '/offline/home';
+const PRECACHE_URLS = [OFFLINE_URL, OFFLINE_HOME_URL, '/favicon.svg?v=2', '/favicon.ico?v=2'];
+const PAGE_URLS = [OFFLINE_URL, OFFLINE_HOME_URL];
 const MAX_ENTRIES = 60;
 
 self.addEventListener('install', (event) => {
@@ -45,7 +52,7 @@ function isCacheableAsset(url) {
 
 async function trimCache(cache) {
     const keys = await cache.keys();
-    const removable = keys.filter((request) => new URL(request.url).pathname !== OFFLINE_URL);
+    const removable = keys.filter((request) => !PAGE_URLS.includes(new URL(request.url).pathname));
 
     for (const request of removable.slice(0, Math.max(0, removable.length - MAX_ENTRIES))) {
         await cache.delete(request);
@@ -70,13 +77,40 @@ async function cacheFirst(request) {
     return response;
 }
 
-async function networkWithOfflineFallback(request) {
+/**
+ * Refresh the saved homepage copy so it matches the live site. Failures are
+ * ignored: the previous copy stays until the next successful visit.
+ */
+async function refreshOfflineHome() {
     try {
-        return await fetch(request);
-    } catch (error) {
-        const offline = await caches.match(OFFLINE_URL);
+        const response = await fetch(OFFLINE_HOME_URL, { credentials: 'omit' });
 
-        return offline || Response.error();
+        if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(OFFLINE_HOME_URL, response);
+        }
+    } catch (error) {
+        // Still offline or the server is unreachable: keep the old copy.
+    }
+}
+
+async function networkWithOfflineFallback(event) {
+    const url = new URL(event.request.url);
+    const isHomepage = url.pathname === '/';
+
+    try {
+        const response = await fetch(event.request);
+
+        if (isHomepage && response.ok) {
+            event.waitUntil(refreshOfflineHome());
+        }
+
+        return response;
+    } catch (error) {
+        const fallback = (isHomepage && await caches.match(OFFLINE_HOME_URL))
+            || await caches.match(OFFLINE_URL);
+
+        return fallback || Response.error();
     }
 }
 
@@ -89,7 +123,7 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.mode === 'navigate') {
-        event.respondWith(networkWithOfflineFallback(request));
+        event.respondWith(networkWithOfflineFallback(event));
 
         return;
     }

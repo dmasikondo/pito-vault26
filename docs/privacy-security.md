@@ -42,11 +42,9 @@ Like any website, the server can see the internet address you connect from, and 
 It takes you straight to an ordinary website and replaces the report form in your browser history, so pressing Back doesn't return to it.
 
 ### Does PitoVault save anything on my device?
-Only what it needs to load faster and to work when your connection drops: the site's design files (styles, scripts and icons) and a "You're offline" page. These are the same for every visitor.
+To load faster and to work without a connection, your browser keeps the site's design files, a "You're offline" page and a copy of the homepage. They are the same for every visitor. Nothing you type or submit is ever saved.
 
-PitoVault never saves your report, your tracking token, anything you typed or any staff case page on your device. If the connection is lost, you see the "You're offline" page and nothing is sent until you try again.
-
-Like your browsing history, these saved files show that the site was visited. To remove them, clear the site's data in your browser settings (for example **Clear browsing data → Cookies and site data** in Chrome). Tor Browser clears everything when you close it.
+Like your browsing history, they show that the site was visited. To remove them, clear the site's data in your browser settings. Tor Browser clears everything when you close it.
 
 ### Does PitoVault use AI?
 Only if your organisation turns on the optional **Ask a question** assistant. It answers questions about how to use PitoVault, using these help guides.

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Report;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class HomepageTest extends TestCase
@@ -65,5 +66,33 @@ class HomepageTest extends TestCase
 
         $this->get(route('home'))
             ->assertSee('No report found with that tracking token. Please check and try again.');
+    }
+
+    public function test_the_offline_copy_of_the_homepage_holds_no_form_tokens_or_scripts(): void
+    {
+        $this->from(route('home'))
+            ->post(route('report.track.submit'), ['token' => 'AAAAAAAA-BBBBBBBB']);
+
+        // Each real request starts with a fresh Livewire state; earlier requests in this test must not leak into it.
+        Livewire::flushState();
+
+        $this->get(route('offline.home'))
+            ->assertOk()
+            ->assertSee("You're offline. This is a saved copy of the homepage.", escape: false)
+            ->assertSee('Tracking needs an internet connection.')
+            ->assertSee('href="'.route('report.create').'"', escape: false)
+            ->assertDontSee('AAAAAAAA-BBBBBBBB')
+            ->assertDontSee('action="'.route('report.track.submit').'"', escape: false)
+            ->assertDontSee('name="_token"', escape: false)
+            ->assertDontSee('data-csrf', escape: false)
+            ->assertDontSee('livewire.js', escape: false)
+            ->assertDontSee('flux.js', escape: false);
+    }
+
+    public function test_the_live_homepage_has_no_offline_notice(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('This is a saved copy of the homepage.');
     }
 }

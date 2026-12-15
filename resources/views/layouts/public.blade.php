@@ -1,11 +1,16 @@
 @props([
     'title' => null,
     'description' => 'PitoVault lets you report corruption, fraud and other wrongdoing without creating an account or giving your name, and follow your report\'s progress with a private tracking token.',
+    'offlineCopy' => false,
 ])
 
 {{--
     Shared shell for every public (guest) page: homepage, report submission
     and tracking, and staff authentication screens.
+
+    offlineCopy: the page is being rendered for the service worker to save on
+    the device (see public/sw.js). It then shows an offline notice and leaves
+    out the Livewire/Flux scripts, which carry a session token.
 --}}
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -28,6 +33,12 @@
 
 <x-public.header />
 
+@if ($offlineCopy)
+    <div role="status" class="border-b border-gold-300 bg-gold-100 px-4 py-3 text-center text-sm font-medium text-gold-900 dark:border-gold-800 dark:bg-gold-900/40 dark:text-gold-100">
+        You're offline. This is a saved copy of the homepage. Reconnect to the internet to submit or track a report.
+    </div>
+@endif
+
 <main id="main" class="relative isolate flex-1">
     <x-brand-backdrop />
 
@@ -36,12 +47,14 @@
 
 <x-public.footer />
 
-@persist('toast')
-    <flux:toast.group>
-        <flux:toast />
-    </flux:toast.group>
-@endpersist
+@unless ($offlineCopy)
+    @persist('toast')
+        <flux:toast.group>
+            <flux:toast />
+        </flux:toast.group>
+    @endpersist
 
-@fluxScripts
+    @fluxScripts
+@endunless
 </body>
 </html>
