@@ -34,6 +34,8 @@ The help site in [`docs/`](docs/) is published to GitHub Pages and linked from t
 | Categories, priorities or terms | `docs/glossary.md` |
 | A screen shown in a screenshot | Retake the screenshot in `docs/assets/screenshots/`, using demo data only and never real reports |
 
+**Demo data for screenshots:** on an empty local database, run `php artisan migrate --seed` and then `php artisan db:seed --class=DemoReportSeeder`. This adds the demo staff (password `password`), two supervisor teams and eight invented cases with a few weeks of history, the same data the current screenshots show. Screenshots are 1280 pixels wide, with numbered red markers where the guide refers to them.
+
 **Translations** (`docs/sn`, `docs/nd`, `docs/fr`, `docs/pt`) cover the reporter guide. If you change `docs/reporting.md` and can't update the translations yourself, say so in the pull request and open an issue labelled `translation`, so a speaker of that language can follow up. Don't let this hold up your change.
 
 Before merging, check the links between pages still work, and that diagrams in `docs/assets/img/` still match the behaviour.
