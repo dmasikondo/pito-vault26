@@ -122,6 +122,9 @@ Not to the same report. Submit a new report that refers to the first one. If you
 ### Why can't I enter an exact date?
 An exact day can point to the one person who was there. A month and year is usually enough to investigate.
 
+### What if I lose my connection when I submit?
+The form waits and sends your report, files included, as soon as your connection returns. Keep the page open until then: your report is held only in that page, not saved on your device, so closing or reloading it loses the report. Choose **Cancel and keep editing** to stop waiting.
+
 ### My file was rejected.
 Check that it is a JPG, PNG, WEBP or PDF and no larger than 2 MB. You can attach at most 2 files. Large photos can usually be made smaller by taking a screenshot of them, or by sending a lower resolution from your phone's share menu.
 

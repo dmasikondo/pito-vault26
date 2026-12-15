@@ -57,6 +57,8 @@
             uploading: false,
             uploadPercent: 0,
             submitError: '',
+            {{-- Offline at submit: the report waits in this page's memory (never on the device) and is sent when the connection returns. --}}
+            waitingForConnection: false,
             errors: {},
             allowedTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
             dragging: false,
@@ -78,6 +80,9 @@
                     }
                 });
                 window.addEventListener('pagehide', () => this.files.forEach((entry) => URL.revokeObjectURL(entry.previewUrl)));
+                window.addEventListener('online', () => {
+                    if (this.waitingForConnection) this.submit();
+                });
 
                 this.$watch('selectedCategory', () => this.clearError('category'));
                 this.$watch('incidentYear', () => {
@@ -185,6 +190,7 @@
             },
             quickExit() {
                 this.leaving = true;
+                this.waitingForConnection = false;
                 this.files.forEach((entry) => URL.revokeObjectURL(entry.previewUrl));
                 this.files = [];
                 this.$el.reset();
@@ -215,8 +221,23 @@
                     .filter(([key]) => key === 'attachments' || key.startsWith('attachments.'))
                     .map(([, messages]) => messages[0]);
             },
+            waitForConnection() {
+                this.uploading = false;
+                this.submitError = '';
+                this.waitingForConnection = true;
+            },
+            cancelWaiting() {
+                this.waitingForConnection = false;
+            },
             submit() {
                 if (this.uploading) return;
+
+                this.waitingForConnection = false;
+
+                if (!navigator.onLine) {
+                    this.waitForConnection();
+                    return;
+                }
 
                 const data = new FormData(this.$el);
                 data.delete('attachments[]');
@@ -257,6 +278,11 @@
                     }
                 };
                 xhr.onerror = () => {
+                    if (!navigator.onLine) {
+                        this.waitForConnection();
+                        return;
+                    }
+
                     this.uploading = false;
                     this.submitError = 'The upload failed. Check your connection and try again.';
                 };
@@ -770,12 +796,22 @@
 
                 <p x-show="submitError" x-text="submitError" style="display: none" class="mb-4 text-sm text-red-600 dark:text-red-400" role="alert"></p>
 
+                <div x-show="waitingForConnection" style="display: none" role="status" class="mb-4 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm dark:border-gold-800 dark:bg-gold-900/30">
+                    <p class="font-semibold text-gold-900 dark:text-gold-100">You're offline. Your report will be sent when your connection returns.</p>
+                    <p class="mt-1 text-gold-800 dark:text-gold-200">
+                        Keep this page open. Your report is only held in this page, not saved on your device, so closing or reloading the page will lose it.
+                    </p>
+                    <button type="button" @click="cancelWaiting()" class="mt-3 text-sm font-semibold text-gold-900 underline underline-offset-4 hover:no-underline dark:text-gold-100">
+                        Cancel and keep editing
+                    </button>
+                </div>
+
                 <div class="flex justify-between gap-3">
-                    <flux:button type="button" variant="ghost" @click="prev()" icon="arrow-left" x-bind:disabled="uploading">
+                    <flux:button type="button" variant="ghost" @click="prev()" icon="arrow-left" x-bind:disabled="uploading || waitingForConnection">
                         Back
                     </flux:button>
-                    <flux:button type="submit" variant="primary" class="px-6" icon="paper-airplane" x-bind:disabled="uploading">
-                        <span x-text="uploading ? 'Submitting…' : 'Submit report'">Submit report</span>
+                    <flux:button type="submit" variant="primary" class="px-6" icon="paper-airplane" x-bind:disabled="uploading || waitingForConnection">
+                        <span x-text="uploading ? 'Submitting…' : (waitingForConnection ? 'Waiting for connection…' : 'Submit report')">Submit report</span>
                     </flux:button>
                 </div>
             </div>
