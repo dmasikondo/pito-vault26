@@ -51,7 +51,7 @@ Production needs two background processes. Without them, things fail quietly.
 
 | Process | What breaks without it |
 | --- | --- |
-| **Queue worker** (`php artisan queue:work`) | Notification **emails** are never sent: case assigned, status changed, manual assignment needed, integrity results. In-app notifications still appear, but emails pile up in the `jobs` table. |
+| **Queue worker** (`php artisan queue:work`) | Notification **emails and push notifications** are never sent: case assigned, status changed, manual assignment needed, integrity results. In-app notifications still appear, but emails and pushes pile up in the `jobs` table. |
 | **Scheduler** (`php artisan schedule:run` every minute) | The daily 06:00 integrity check and its email to administrators never run. |
 
 **Queue worker with Supervisor** (Linux), e.g. `/etc/supervisor/conf.d/pitovault-worker.conf`:
