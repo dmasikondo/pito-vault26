@@ -59,6 +59,7 @@
             submitError: '',
             {{-- Offline at submit: the report waits in this page's memory (never on the device) and is sent when the connection returns. --}}
             waitingForConnection: false,
+            offline: !navigator.onLine,
             errors: {},
             allowedTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
             dragging: false,
@@ -81,8 +82,10 @@
                 });
                 window.addEventListener('pagehide', () => this.files.forEach((entry) => URL.revokeObjectURL(entry.previewUrl)));
                 window.addEventListener('online', () => {
+                    this.offline = false;
                     if (this.waitingForConnection) this.submit();
                 });
+                window.addEventListener('offline', () => this.offline = true);
 
                 this.$watch('selectedCategory', () => this.clearError('category'));
                 this.$watch('incidentYear', () => {
@@ -345,6 +348,14 @@
         }"
     >
         @csrf
+
+        <div x-show="offline && !waitingForConnection" style="display: none" role="status" class="mb-4 flex gap-3 rounded-xl border border-gold-300 bg-gold-50 p-4 text-sm dark:border-gold-800 dark:bg-gold-900/30">
+            <flux:icon.signal-slash variant="mini" class="size-5 shrink-0 text-gold-700 dark:text-gold-300" />
+            <p class="text-gold-900 dark:text-gold-100">
+                <span class="font-semibold">You're offline.</span>
+                You can keep writing. Your report can't be sent until you're back online, and it isn't saved on your device, so keep this page open.
+            </p>
+        </div>
 
         <div class="rounded-2xl bg-white dark:bg-zinc-900 card-stack ring-1 ring-zinc-200 dark:ring-zinc-800 p-6 sm:p-8">
 
