@@ -20,6 +20,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*')
-                || ($request->routeIs('report.store') && $request->expectsJson()),
+                || ($request->routeIs('report.store', 'staff.push-subscriptions.*', 'staff.push.latest') && $request->expectsJson()),
         );
     })->create();

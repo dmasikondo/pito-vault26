@@ -150,4 +150,24 @@ return [
 
     'stale_case_days' => (int) env('PITOVAULT_STALE_CASE_DAYS', 14),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Push notifications for staff
+    |--------------------------------------------------------------------------
+    |
+    | Staff can turn on browser push notifications on the Notifications
+    | settings page. Pushes are sent empty: they only wake the staff member's
+    | browser, which then fetches the notification from PitoVault while signed
+    | in, so no case information passes through the browser maker's push
+    | service. Generate the keys with: php artisan pitovault:push-keys
+    | Changing the keys disconnects every device that has push turned on.
+    |
+    */
+
+    'push' => [
+        'public_key' => env('PITOVAULT_PUSH_PUBLIC_KEY'),
+        'private_key' => env('PITOVAULT_PUSH_PRIVATE_KEY'),
+        'subject' => env('PITOVAULT_PUSH_SUBJECT', 'mailto:'.env('PITOVAULT_ADMIN_EMAIL', 'admin@example.com')),
+    ],
+
 ];

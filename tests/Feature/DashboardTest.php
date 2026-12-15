@@ -126,7 +126,8 @@ class DashboardTest extends TestCase
 
         $data = $investigator->notifications()->first()->data;
 
-        $this->assertSame(['report_uuid', 'message'], array_keys($data));
+        $this->assertSame(['report_uuid', 'message', 'for_assignee'], array_keys($data));
+        $this->assertTrue($data['for_assignee']);
         $this->assertSame($report->uuid, $data['report_uuid']);
         $this->assertStringContainsString($report->reference, $data['message']);
         $this->assertStringNotContainsString($report->tracking_token, $data['message']);

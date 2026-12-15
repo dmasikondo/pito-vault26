@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Report\ReportController;
+use App\Http\Controllers\Staff\LatestPushController;
 use App\Http\Controllers\Staff\MetricsExportController;
 use App\Http\Controllers\Staff\NotificationController;
+use App\Http\Controllers\Staff\PushSubscriptionController;
 use App\Http\Controllers\Staff\ReportAttachmentController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +47,11 @@ Route::middleware(['auth', 'verified', 'active'])->group(function () {
         // Notifications — every staff member's own
         Route::livewire('notifications', 'pages::staff.notifications.index')->name('notifications.index');
         Route::get('notifications/{notification}', [NotificationController::class, 'show'])->name('notifications.show');
+
+        // Push notifications — this browser's subscription, and the text a woken device shows
+        Route::post('push-subscriptions', [PushSubscriptionController::class, 'store'])->name('push-subscriptions.store');
+        Route::delete('push-subscriptions', [PushSubscriptionController::class, 'destroy'])->name('push-subscriptions.destroy');
+        Route::get('push/latest', LatestPushController::class)->name('push.latest');
 
         // Staff account management — superadmins and admins
         Route::livewire('users', 'pages::staff.users.index')->name('users.index');

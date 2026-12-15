@@ -82,5 +82,8 @@ Turn on **two-factor authentication** or add a **passkey** under **Settings → 
 ### Is it safe to download evidence?
 Downloads are decrypted for you, so a file on your computer is no longer protected. Open it on a work device, don't forward it, and delete it when you are done.
 
+### What do push notifications reveal?
+Nothing about a case. PitoVault sends an empty signal through your browser maker's push service (Google, Mozilla or Microsoft), which only wakes your browser. Your browser then asks PitoVault, using your own signed-in session, what to show: a general line such as "A case has been assigned to you." If you are signed out, it shows only "You have a new notification." Turn push off on any device other people use. See [Push notifications](case-handling.md#push-notifications-on-your-computer-or-phone).
+
 ### Why can't I see some colleagues or cases?
 Access is limited by role, team and department on purpose. See [Which cases you see](case-handling.md#which-cases-you-see).

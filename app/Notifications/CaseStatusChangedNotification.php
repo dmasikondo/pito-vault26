@@ -6,6 +6,8 @@ use App\Enums\ReportStatusEnum;
 use App\Models\Report;
 use App\Models\ReportActivity;
 use App\Notifications\Concerns\DeliversInAppImmediately;
+use App\Notifications\Concerns\SendsPushNotifications;
+use App\Notifications\Contracts\HasPushText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -18,9 +20,9 @@ use Illuminate\Notifications\Notification;
  * reason given in the case log: only the case reference, category and the
  * statuses involved.
  */
-class CaseStatusChangedNotification extends Notification implements ShouldQueue
+class CaseStatusChangedNotification extends Notification implements HasPushText, ShouldQueue
 {
-    use DeliversInAppImmediately, Queueable;
+    use DeliversInAppImmediately, Queueable, SendsPushNotifications;
 
     public function __construct(
         public Report $report,
@@ -32,7 +34,12 @@ class CaseStatusChangedNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        return $this->withPush($notifiable, ['database', 'mail']);
+    }
+
+    public static function pushText(array $data): string
+    {
+        return 'A case you are following has changed status.';
     }
 
     public function toMail(object $notifiable): MailMessage

@@ -107,6 +107,8 @@ php artisan queue:flush          # or discard them
 | `GROQ_API_KEY` | Free API key from console.groq.com, needed when the provider is `groq`. For another provider, set its key instead, e.g. `ANTHROPIC_API_KEY`. |
 | `PITOVAULT_AI_MODEL` | The model to use (default `openai/gpt-oss-120b`, an open model on Groq). With Anthropic, use e.g. `claude-opus-5-5`. |
 | `PITOVAULT_AI_WEB_SEARCH` | Set to `true` to let the assistant search the web for questions the help guides don't cover, such as who leads your organisation (default: off). It makes at most 2 searches per question, and marks answers from the web. Works with `groq` (only the `openai/gpt-oss` models), `anthropic`, `gemini`, `openai` and `openrouter`. |
+| `PITOVAULT_PUSH_PUBLIC_KEY`, `PITOVAULT_PUSH_PRIVATE_KEY` | Keys for staff push notifications (created by `php artisan pitovault:push-keys`). Without them, push is off and staff get notices in PitoVault and by email only. Back them up: new keys turn push off on every device until staff turn it on again. Push needs HTTPS. |
+| `PITOVAULT_PUSH_SUBJECT` | A contact address push services can use if something goes wrong, as `mailto:` (default: `mailto:` and `PITOVAULT_ADMIN_EMAIL`). |
 | `PITOVAULT_AI_CONTEXT_CHARACTERS` | How much of the help guides is sent with each question, in characters (default 12000). Only the sections most relevant to the question are sent. |
 
 Free AI tiers have per-minute and daily limits shared by everyone using the site. On Groq's free tier that is roughly one question a minute across all visitors. When the limit is reached, visitors see "The assistant isn't available right now" and can try again shortly. Questions that need a web search use several times more of the limit. A paid plan or another provider raises the limit.
@@ -140,6 +142,9 @@ Check `storage/logs/laravel.log`. The most common cause after an update is a **m
 
 ### Staff see notifications in the app but get no emails
 The queue worker isn't running, or mail is failing. Check that rows are piling up with `SELECT count(*) FROM jobs;`, start the worker (see [above](#queue-worker-and-scheduler)), and check `php artisan queue:failed`. When a worker first starts after a long gap, it sends every waiting email at once. Run `php artisan queue:clear` first if you'd rather discard old ones.
+
+### Staff turned push notifications on but nothing arrives
+Push notifications use the queue like emails, so check the queue worker first. The server must also be able to reach the browser push services over HTTPS (`fcm.googleapis.com`, `updates.push.services.mozilla.com` and `*.notify.windows.com`); a firewall that blocks them stops push silently, and `storage/logs/laravel.log` shows "Push service refused a notification" or "could not be sent". Ask the staff member to use **Send a test notification** under **Settings → Notifications**, which sends straight away without the queue.
 
 ### New staff never receive their invitation
 Invitations don't use the queue, so the problem is the mail settings. Check `storage/logs/laravel.log` for the SMTP error, fix `.env`, run `php artisan config:clear`, then resend the invitation from the person's profile.

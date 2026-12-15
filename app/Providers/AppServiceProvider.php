@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Push\PushSender;
+use App\Support\Push\VapidToken;
 use App\Support\ReportEncrypter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
@@ -20,6 +22,9 @@ class AppServiceProvider extends ServiceProvider
             ReportEncrypter::class,
             fn (): ReportEncrypter => ReportEncrypter::fromConfig(config('pitovault.encryption_key')),
         );
+
+        // Built on each use, so push switches on as soon as keys are configured.
+        $this->app->bind(PushSender::class, fn (): PushSender => new PushSender(VapidToken::fromConfig()));
     }
 
     /**

@@ -4,6 +4,8 @@ namespace App\Notifications;
 
 use App\Models\Report;
 use App\Notifications\Concerns\DeliversInAppImmediately;
+use App\Notifications\Concerns\SendsPushNotifications;
+use App\Notifications\Contracts\HasPushText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -16,9 +18,9 @@ use Illuminate\Notifications\Notification;
  *
  * Never includes the report's subject, description or tracking token.
  */
-class SensitiveReportReceivedNotification extends Notification implements ShouldQueue
+class SensitiveReportReceivedNotification extends Notification implements HasPushText, ShouldQueue
 {
-    use DeliversInAppImmediately, Queueable;
+    use DeliversInAppImmediately, Queueable, SendsPushNotifications;
 
     public const SEXUAL_HARASSMENT = 'sexual_harassment';
 
@@ -37,7 +39,12 @@ class SensitiveReportReceivedNotification extends Notification implements Should
      */
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        return $this->withPush($notifiable, ['database', 'mail']);
+    }
+
+    public static function pushText(array $data): string
+    {
+        return 'A new report needs to be assigned by an administrator.';
     }
 
     public function toMail(object $notifiable): MailMessage

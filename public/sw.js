@@ -132,3 +132,71 @@ self.addEventListener('fetch', (event) => {
         event.respondWith(cacheFirst(request));
     }
 });
+
+/*
+ * Staff push notifications. Pushes arrive empty, so nothing about a case
+ * passes through the browser maker's push service: the worker asks PitoVault
+ * what to show, using the staff member's own signed-in session. If that
+ * fails (offline, or signed out), it shows a generic line instead.
+ */
+const PUSH_LATEST_URL = '/staff/push/latest';
+const PUSH_FALLBACK = {
+    title: 'PitoVault',
+    body: 'You have a new notification.',
+    url: '/staff/notifications',
+    tag: 'pitovault',
+};
+
+async function latestNotification() {
+    try {
+        const response = await fetch(PUSH_LATEST_URL, {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: { Accept: 'application/json' },
+            redirect: 'manual',
+        });
+
+        if (!response.ok || !(response.headers.get('Content-Type') || '').includes('application/json')) {
+            return PUSH_FALLBACK;
+        }
+
+        return { ...PUSH_FALLBACK, ...(await response.json()) };
+    } catch (error) {
+        return PUSH_FALLBACK;
+    }
+}
+
+self.addEventListener('push', (event) => {
+    event.waitUntil(
+        latestNotification().then((notification) => self.registration.showNotification(notification.title, {
+            body: notification.body,
+            tag: notification.tag,
+            icon: '/apple-touch-icon.png',
+            data: { url: notification.url },
+        })),
+    );
+});
+
+self.addEventListener('notificationclick', (event) => {
+    event.notification.close();
+
+    const target = new URL(event.notification.data?.url || PUSH_FALLBACK.url, self.location.origin);
+
+    if (target.origin !== self.location.origin) {
+        return;
+    }
+
+    event.waitUntil(
+        self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
+            const open = windows.find((client) => new URL(client.url).origin === self.location.origin);
+
+            if (open) {
+                return open.navigate(target.href)
+                    .then((client) => (client || open).focus())
+                    .catch(() => self.clients.openWindow(target.href));
+            }
+
+            return self.clients.openWindow(target.href);
+        }),
+    );
+});

@@ -110,6 +110,15 @@ Priority is **Low**, **Medium** or **High**. Sexual harassment and health and sa
 
 Each notice also arrives by email. **Emails never contain report content,** only the case reference, category and priority. Select a notice or its email link to open the case.
 
+### Push notifications on your computer or phone
+
+To get a notification on your device even when PitoVault is closed, open **Settings → Notifications** and choose **Turn on notifications on this device**, then allow notifications when your browser asks. Use **Send a test notification** to check it works. Turn it on separately on each device you use.
+
+- It works in Chrome, Edge and Firefox on computers and Android phones. iPhones and iPads are not supported yet.
+- A push notification says only what kind of update it is, such as "A case has been assigned to you." It never shows the case reference or any report details. Select it to open the case; you may need to sign in.
+- Signing out turns push notifications off for that browser. On a shared computer, also choose **Turn off** before you leave.
+- If your organisation has not set push up, the page says so. You still get notices in PitoVault and by email.
+
 ## Metrics
 
 **Metrics** shows case counts and charts for the cases you can see, over a date range you choose: new reports, cases by status, category and department, and so on. You can export each section as a CSV file.

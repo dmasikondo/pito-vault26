@@ -5,6 +5,8 @@ namespace App\Notifications;
 use App\Models\Report;
 use App\Models\User;
 use App\Notifications\Concerns\DeliversInAppImmediately;
+use App\Notifications\Concerns\SendsPushNotifications;
+use App\Notifications\Contracts\HasPushText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -17,9 +19,9 @@ use Illuminate\Notifications\Notification;
  * Never includes the report's subject, description or tracking token:
  * only the case reference, category and priority.
  */
-class CaseAssignedNotification extends Notification implements ShouldQueue
+class CaseAssignedNotification extends Notification implements HasPushText, ShouldQueue
 {
-    use DeliversInAppImmediately, Queueable;
+    use DeliversInAppImmediately, Queueable, SendsPushNotifications;
 
     public function __construct(
         public Report $report,
@@ -32,7 +34,7 @@ class CaseAssignedNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return ['database', 'mail'];
+        return $this->withPush($notifiable, ['database', 'mail']);
     }
 
     public function toMail(object $notifiable): MailMessage
@@ -51,14 +53,22 @@ class CaseAssignedNotification extends Notification implements ShouldQueue
      * The link is not stored: it is built from report_uuid when the notification
      * is opened, so stored notifications survive changes to the case URLs.
      *
-     * @return array{report_uuid: string, message: string}
+     * @return array{report_uuid: string, message: string, for_assignee: bool}
      */
     public function toArray(object $notifiable): array
     {
         return [
             'report_uuid' => $this->report->uuid,
             'message' => $this->message($notifiable),
+            'for_assignee' => $this->isForAssignee($notifiable),
         ];
+    }
+
+    public static function pushText(array $data): string
+    {
+        return ($data['for_assignee'] ?? true)
+            ? 'A case has been assigned to you.'
+            : 'A case has been assigned to someone in your team.';
     }
 
     private function isForAssignee(object $notifiable): bool

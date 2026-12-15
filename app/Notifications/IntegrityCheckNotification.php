@@ -3,6 +3,8 @@
 namespace App\Notifications;
 
 use App\Notifications\Concerns\DeliversInAppImmediately;
+use App\Notifications\Concerns\SendsPushNotifications;
+use App\Notifications\Contracts\HasPushText;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -17,9 +19,9 @@ use Illuminate\Notifications\Notification;
  *
  * Never includes report content, only seal numbers and case references.
  */
-class IntegrityCheckNotification extends Notification implements ShouldQueue
+class IntegrityCheckNotification extends Notification implements HasPushText, ShouldQueue
 {
-    use DeliversInAppImmediately, Queueable;
+    use DeliversInAppImmediately, Queueable, SendsPushNotifications;
 
     /** Problems listed in the email; the rest are counted. */
     private const LISTED_PROBLEMS = 10;
@@ -46,7 +48,12 @@ class IntegrityCheckNotification extends Notification implements ShouldQueue
      */
     public function via(object $notifiable): array
     {
-        return $this->passed() ? ['mail'] : ['mail', 'database'];
+        return $this->passed() ? ['mail'] : $this->withPush($notifiable, ['mail', 'database']);
+    }
+
+    public static function pushText(array $data): string
+    {
+        return 'The integrity check found a problem.';
     }
 
     public function toMail(object $notifiable): MailMessage

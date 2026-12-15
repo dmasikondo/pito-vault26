@@ -10,6 +10,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
     Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
+    Route::livewire('settings/notifications', 'pages::settings.notifications')->name('notifications.edit');
 
     // Organisation-wide settings — admins only (checked on the page)
     Route::livewire('settings/case-assignment', 'pages::settings.case-assignment')->name('case-assignment.edit');

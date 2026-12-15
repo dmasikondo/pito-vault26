@@ -98,6 +98,14 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     /**
+     * Browsers where this staff member turned on push notifications.
+     */
+    public function pushSubscriptions(): HasMany
+    {
+        return $this->hasMany(PushSubscription::class);
+    }
+
+    /**
      * Changes made to this account by administrators, newest first.
      */
     public function staffActivities(): HasMany
@@ -345,9 +353,13 @@ class User extends Authenticatable implements PasskeyUser
         $this->update(['is_active' => true]);
     }
 
+    /**
+     * A deactivated account also stops receiving push notifications on every device.
+     */
     public function deactivate(): void
     {
         $this->update(['is_active' => false]);
+        $this->pushSubscriptions()->delete();
     }
 
     protected function fullName(): Attribute
