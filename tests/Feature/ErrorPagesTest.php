@@ -48,6 +48,19 @@ class ErrorPagesTest extends TestCase
             ->assertSee('href="'.route('home').'"', escape: false);
     }
 
+    public function test_the_offline_page_is_self_contained_and_offers_a_retry(): void
+    {
+        $this->get(route('offline'))
+            ->assertOk()
+            ->assertSee('No connection')
+            ->assertSee("You're offline")
+            ->assertSee('Try again')
+            ->assertSee('href="'.route('home').'"', escape: false)
+            ->assertDontSee('Error')
+            ->assertDontSee('<script', escape: false)
+            ->assertDontSee('/build/assets/', escape: false);
+    }
+
     public function test_an_unknown_url_shows_the_not_found_page(): void
     {
         $this->get('/this-page-does-not-exist')

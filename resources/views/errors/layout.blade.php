@@ -14,7 +14,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>@yield('code') · @yield('headline') — PitoVault</title>
+    <title>@hasSection('code') @yield('code') · @endif @yield('headline') — PitoVault</title>
     <link rel="icon" href="/favicon.ico?v=2" sizes="any">
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
     <style>
@@ -105,7 +105,13 @@
 
         <div class="layers">
             <div class="layer-1">
-                <span class="eyebrow">Error @yield('code')</span>
+                <span class="eyebrow">
+                    @hasSection('code')
+                        Error @yield('code')
+                    @else
+                        @yield('eyebrow')
+                    @endif
+                </span>
                 <h1>@yield('headline')</h1>
             </div>
             <div class="layer-2">

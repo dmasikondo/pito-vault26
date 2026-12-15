@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 
+// Cached by the service worker (public/sw.js) and shown when the device is offline.
+Route::view('offline', 'errors.offline')->name('offline');
+
 // ── Anonymous report submission (no auth) ─────────────────────────────────────
 Route::prefix('report')->name('report.')->group(function () {
     Route::get('submit', [ReportController::class, 'create'])->name('create');

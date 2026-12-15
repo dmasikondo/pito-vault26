@@ -16,6 +16,7 @@ This guide is for the **IT staff** who install and run PitoVault. The [README](h
 - PostgreSQL 15 or higher
 - An SMTP mail account for staff invitations and notifications
 - Optional: a Tor hidden service in front of the site, for reporters who want the strongest anonymity
+- HTTPS for the offline page and faster repeat visits: `public/sw.js` (a service worker) must be served from the site root, which happens by default when the web server's document root is `public/`. Browsers only run it over HTTPS or on `localhost`; without it the site still works, just without these extras
 
 ## Installing
 
@@ -125,6 +126,8 @@ php artisan optimize
 php artisan queue:restart
 php artisan up
 ```
+
+Visitors' browsers pick up the new styles and scripts on their next visit. If you change `public/sw.js` itself in a way that should clear what browsers have saved, raise `CACHE_NAME` (for example `pitovault-v2`).
 
 ## Moving to another server
 
