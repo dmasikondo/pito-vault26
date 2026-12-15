@@ -60,11 +60,15 @@ Ekhasini elikhulu, khetha **Submit a report** [Thumela umbiko], kumbe uvule `/re
 
 > **Bhala okudingekayo kuphela.** Emnyangweni omncane, imininingwane embalwa eyengeziweyo ingakwazisa. Imininingwane efihlakeleyo yezithombe (indawo, ifoni) iyasuswa ngokwayo, kodwa i-PDF ingaba lebizo lombhali. Hlola izici zedokhumenti (document properties) ngaphambi kokufaka i-PDF.
 
+<!-- DRAFT 2026-12-15: needs review by an isiNdebele speaker -->
+
+Ngesikhathi ubhala, ifomu liyakuxwayisa nxa isihloko kumbe incazelo kubonakala kulekheli le-email, inombolo yefoni, inombolo yesitupa (national ID), kumbe amazwi anjengokuthi "my name is" [ibizo lami ngu] kumbe "my student number" [inombolo yami yomfundi]. Lokhu kuhlola kwenzelwa ebhrawuzeni yakho kuphela: kakukho okubhalayo okuphuma emshinini wakho uze uthumele. Isixwayiso lesi kasikuvimbeli ukuthumela. Susa leyo mininingwane ngaphandle nxa uvuma ukwaziwa, ubhale indlela yokukuthinta ku-**Preferred contact method** [Indlela othanda ukuthintwa ngayo] esikhundleni salokho. *(Draft: new text, not yet reviewed by an isiNdebele speaker.)*
+
 Khetha **Review report** [Hlola umbiko]. Ifomu liqala lihlole isihloko lencazelo, libonise umlayezo ngaphansi kwengxenye edinga ukulungiswa.
 
 ## Isinyathelo 3: Hlola uthumele {#step-3-review-and-submit}
 
-Ikhasi lokuhlola libonisa konke okubhalileyo. Sebenzisa **Edit** [Lungisa] emugqeni ngamunye ukubuyela ukuyakuntshintsha, bese uthumela.
+Ikhasi lokuhlola libonisa konke okubhalileyo. Sebenzisa **Edit** [Lungisa] emugqeni ngamunye ukubuyela ukuyakuntshintsha, bese uthumela. <!-- DRAFT 2026-12-15: needs review by an isiNdebele speaker -->Nxa okunye okubhalileyo, kubalisa lendawo lomuntu kumbe ihofisi ehilelekileyo, kubonakala kungakwazisa, isixwayiso esifanayo siyabonakala phezu kwekhasi lokuhlola. *(Draft: new text, not yet reviewed by an isiNdebele speaker.)*
 
 Nxa ifomu libuya lilenkinga, amafayela owafakileyo ayasuswa ukuze uphephe. Wafake futhi ngaphambi kokuthumela kabutsha.
 
@@ -124,11 +128,21 @@ Hatshi embikweni ofanayo. Thumela umbiko omutsha okhuluma ngowokuqala.
 ### Kungani ngingeke ngibhale usuku oluqondileyo? {#why-cant-i-enter-an-exact-date}
 Usuku oluqondileyo lungakhomba umuntu oyedwa owayekhona. Inyanga lomnyaka kuvamile ukuthi kwanele ukuphenya.
 
+<!-- DRAFT 2026-12-15: needs review by an isiNdebele speaker -->
+
+### Kuthiwani nxa i-inthanethi ingaquma ngisithumela? {#what-if-i-lose-my-connection-when-i-submit}
+Nxa i-inthanethi yakho iquma ugcwalisa ifomu, isaziso esithi **You're offline** [Kawula-inthanethi] siyabonakala phezulu, njalo ungaqhubeka ubhala. Nxa uthumela ungela-inthanethi, ifomu liyalinda bese lithumela umbiko wakho, kanye lamafayela, khonokho i-inthanethi ibuya. Tshiya ikhasi livuliwe kuze kube yilapho: umbiko wakho ugcinwa kulelo khasi kuphela, kawugcinwa emshinini wakho, ngakho ukuvala kumbe ukuvuselela (reload) ikhasi kulahla umbiko. Khetha **Cancel and keep editing** [Yekela uqhubeke ulungisa] ukuze uyekele ukulinda. *(Draft: new text, not yet reviewed by an isiNdebele speaker.)*
+
 ### Ifayela lami lalelwe. {#my-file-was-rejected}
 Hlola ukuthi yi-JPG, PNG, WEBP kumbe PDF, njalo kalidluli u-2 MB. Ungafaka amafayela amabili kuphela. I-screenshot yesithombe esikhulu kuvamile ukuthi incane.
 
 ### Ikhasi lokulandelela lithi alikwazanga ukuqinisekisa ukuthi umbiko wami kawuntshintshwanga. {#the-tracking-page-says-it-could-not-confirm-my-report-is-unchanged}
 Lokhu kutsho ukuthi ukuhlolwa kobuqotho kuthole inkinga ngophawu lombiko wakho. Abaphathi benza lokhu kuhlola nsuku zonke njalo bayaziswa. Gcina ikhodi yakho yerisidi: ibufakazi balokho okuthumeleyo.
+
+<!-- DRAFT 2026-12-15: needs review by an isiNdebele speaker -->
+
+### Ngingabuza umbuzo ngaphambi kokubika yini? {#can-i-ask-a-question-before-i-report}
+Nxa inhlangano yakho ikuvulile, **Ask a question** [Buza umbuzo] ngaphansi kwekhasi ngalinye ivula ingxoxo ephendula imibuzo mayelana lokusebenzisa i-PitoVault. Isebenzisa insiza ye-AI, ngakho ungabhali imininingwane yokwenzakeleyo, amabizo kumbe indlela zokukuthinta. Bona [Does PitoVault use AI?](../privacy-security.md#does-pitovault-use-ai) (ngesiNgisi). *(Draft: new text, not yet reviewed by an isiNdebele speaker.)*
 
 ### Uphenyo luthatha isikhathi esingakanani? {#how-long-does-an-investigation-take}
 Kuya ngodaba. Hlola ikhasi lakho lokulandelela ngezikhathi ezithile: **Status last changed** [Isinyathelo saguquka okokucina] libonisa ukuthi udaba lwacina nini ukuqhutshwa.
