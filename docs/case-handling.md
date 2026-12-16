@@ -90,6 +90,7 @@ Files are stored encrypted and decrypted only when you download them. Photo meta
 
 Supervisors (for their team's cases) and administrators (for any case) see an **Assignment** box.
 
+- Select the box under **Assigned to** and search by name, email, role or department. Each person is listed with their email address, so you can tell apart colleagues with similar names.
 - Choose an active investigator or supervisor and select **Save assignment**. Choosing **Unassigned** returns the case to the pool, which only administrators can see.
 - **Same-department rule:** staff from the department a report is about are hidden from the list by default. Tick **Show staff from …** to include them. Assigning one of them requires a reason, which is recorded in the case log.
 - The new assignee and their supervisor are notified. Nobody is notified about a change they made themselves.

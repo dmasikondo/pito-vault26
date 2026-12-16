@@ -270,7 +270,7 @@ new #[Title('Report')] class extends Component {
 
         $this->includeSameDepartment = false;
         $this->assignmentReason = '';
-        unset($this->assignableStaff, $this->hiddenSameDepartmentCount);
+        unset($this->assignableStaff, $this->selectedAssignee, $this->hiddenSameDepartmentCount);
         $this->refreshReport();
 
         Flux::toast(
@@ -473,6 +473,21 @@ new #[Title('Report')] class extends Component {
     }
 
     /**
+     * The person chosen in the assignment box. A current assignee who can no
+     * longer be given cases, e.g. after deactivation, is still shown.
+     */
+    #[Computed]
+    public function selectedAssignee(): ?User
+    {
+        if (blank($this->assigneeId)) {
+            return null;
+        }
+
+        return $this->assignableStaff->firstWhere('id', (int) $this->assigneeId)
+            ?? ((int) $this->assigneeId === $this->report->assigned_to ? $this->report->assignee : null);
+    }
+
+    /**
      * Whether the selected assignee works in this case's department and
      * was not already assigned, so a reason must be given.
      */
@@ -488,7 +503,7 @@ new #[Title('Report')] class extends Component {
 
     public function updatedIncludeSameDepartment(): void
     {
-        unset($this->assignableStaff, $this->hiddenSameDepartmentCount);
+        unset($this->assignableStaff, $this->selectedAssignee, $this->hiddenSameDepartmentCount);
 
         if (filled($this->assigneeId) && ! $this->assignableStaff->contains('id', (int) $this->assigneeId)) {
             $this->assigneeId = $this->report->assigned_to ? (string) $this->report->assigned_to : null;
@@ -596,6 +611,7 @@ new #[Title('Report')] class extends Component {
             $this->statusGuidance,
             $this->statusActionsHint,
             $this->assignmentChanged,
+            $this->selectedAssignee,
             $this->activities,
             $this->activitySummaries,
             $this->updateBanner,
@@ -888,14 +904,11 @@ new #[Title('Report')] class extends Component {
 
                 @can('assign', $report)
                     <form wire:submit="assign" class="mt-4 flex flex-col gap-3">
-                        <flux:select wire:model.live="assigneeId" :label="__('Assigned to')">
-                            <flux:select.option value="">{{ __('Unassigned') }}</flux:select.option>
-                            @foreach ($this->assignableStaff as $staff)
-                                <flux:select.option wire:key="staff-{{ $staff->id }}" :value="$staff->id">
-                                    {{ $staff->full_name }}@if ($staff->id === auth()->id()) {{ __('(me)') }}@endif ({{ collect([$staff->roleLabels(), $staff->department?->name])->filter()->join(' · ') }})@if ($report->department_id !== null && $staff->department_id === $report->department_id) — {{ __('same department') }}@endif
-                                </flux:select.option>
-                            @endforeach
-                        </flux:select>
+                        <x-staff.assignee-picker
+                            :staff="$this->assignableStaff"
+                            :selected="$this->selectedAssignee"
+                            :report-department-id="$report->department_id"
+                        />
 
                         @if ($report->department_id !== null && ($this->hiddenSameDepartmentCount > 0 || $includeSameDepartment))
                             <flux:checkbox

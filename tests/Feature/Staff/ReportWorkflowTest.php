@@ -337,6 +337,41 @@ class ReportWorkflowTest extends TestCase
         );
     }
 
+    public function test_people_with_the_same_name_are_told_apart_by_email_when_assigning(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $namesakes = collect(['tmoyo@example.com', 'tendai.moyo@example.com'])->map(
+            fn (string $email): User => User::factory()->withRole(RoleEnum::INVESTIGATOR)
+                ->create(['first_name' => 'Tendai', 'last_name' => 'Moyo', 'email' => $email]),
+        );
+        $report = Report::factory()->create(['department_id' => null]);
+
+        $this->actingAs($admin);
+
+        Livewire::test('pages::staff.reports.show', ['report' => $report])
+            ->assertSeeHtml('data-search="Tendai Moyo tmoyo@example.com')
+            ->assertSeeHtml('data-search="Tendai Moyo tendai.moyo@example.com')
+            ->set('assigneeId', (string) $namesakes[1]->id)
+            ->call('assign')
+            ->assertHasNoErrors();
+
+        $this->assertSame($namesakes[1]->id, $report->fresh()->assigned_to);
+    }
+
+    public function test_a_deactivated_assignee_is_still_shown_in_the_assignment_box(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $report = Report::factory()->assignedTo($investigator)->create(['department_id' => null]);
+        $investigator->update(['is_active' => false]);
+
+        $this->actingAs($admin);
+
+        Livewire::test('pages::staff.reports.show', ['report' => $report])
+            ->assertSee($investigator->email)
+            ->assertDontSeeHtml('id="assignee-option-'.$investigator->id.'"');
+    }
+
     public function test_supervisors_assign_only_within_their_own_team(): void
     {
         $supervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create();
