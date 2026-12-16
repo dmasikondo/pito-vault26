@@ -1,13 +1,15 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "dmasikondo/pito-vault26",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
+    "description": "An open-source, encrypted and tamper-evident whistleblowing platform.",
     "keywords": [
+        "whistleblowing",
+        "anonymous-reporting",
         "laravel",
-        "framework"
+        "livewire"
     ],
-    "license": "MIT",
+    "license": "AGPL-3.0-or-later",
     "require": {
         "php": "^8.3",
         "laravel/ai": "^1.4",
