@@ -54,7 +54,8 @@ If a case is reassigned away from you or your team while you have it open, the p
 | --- | --- |
 | Header | Subject, case reference, status, priority, category, a stale badge if one applies, and the assignee. |
 | **Report details** | What the reporter wrote, decrypted for you: incident date, department, place, person or office involved, contact method, and the description. A badge shows **Sealed · unchanged** or **Seal check failed**. See [Integrity](#what-does-seal-check-failed-mean). |
-| **Evidence** | Attached files, with a download button and fingerprint for each. |
+| **Evidence** | Files sent with the report or later with a message, with a download button and fingerprint for each. |
+| **Messages with the reporter** | Your conversation with the reporter. **They see everything written here.** See [Messages with the reporter](#messages-with-the-reporter). |
 | **Case log** | Every note, status change, assignment and priority change, with who made it and when. **Internal only: never shown to the reporter.** |
 | **Status**, **Assignment** and **Priority** | Actions you are allowed to take. Anything you can't do is hidden or explained. |
 
@@ -79,11 +80,22 @@ Use the buttons in the **Status** box for everything else. Who can make each cha
 
 - **A reason is required** to resolve or close a case, so every finished case has a recorded outcome. For other changes it is optional. Either way, it goes into the case log.
 - Closing a case asks for confirmation, because the reporter will see it as closed.
-- The reporter's tracking page only shows the stage. Your reason and notes are never shown to them.
+- The reporter's tracking page shows the stage and your messages to them. Your reason and notes are never shown.
 
 ## Adding notes
 
 Write findings, interview summaries and next steps in **Add a note** (up to 5,000 characters; **Ctrl+Enter** adds it). Notes cannot be edited or deleted once added. Like everything in the case log, they are sealed into the tamper-evident record. If you need to correct one, add a new note that does so.
+
+## Messages with the reporter
+
+Use **Write to the reporter** to ask for a detail or say what happens next. The reporter reads it on their tracking page with their token, and can reply and send files without saying who they are.
+
+- **The reporter sees everything in this box.** Keep findings and names in the case log. You are asked to confirm before sending, because messages can't be changed or deleted.
+- The reporter sees **Case handler**, never your name. Colleagues who can open the case see who wrote each message.
+- Anyone who can open the case can write: the assigned investigator, their supervisor and administrators.
+- **Never ask who they are,** or for details that would show it. Ask about what happened, where and when.
+- The reporter can't be alerted, so a reply may take days. They may also write first.
+- Once a case is resolved or closed, nobody can write until it is reopened.
 
 ## Evidence
 
@@ -147,10 +159,10 @@ Only a supervisor or an administrator can close or reopen a case. Ask your super
 They may work in the department the report is about (tick **Show staff from …**), or their account may be inactive. Team supervisors can only assign within their own team.
 
 ### What does "Seal check failed" mean?
-The report, its evidence or its case log no longer matches what was originally sealed. Something may have been changed outside the application. Don't act on the case's content until an administrator has looked into it. See [When the integrity check fails](admin-guide.md#when-the-integrity-check-fails).
+The report, its evidence, its messages or its case log no longer matches what was originally sealed. Something may have been changed outside the application. Don't act on the case's content until an administrator has looked into it. See [When the integrity check fails](admin-guide.md#when-the-integrity-check-fails).
 
 ### Can I contact the reporter?
-Only if they left a contact method, shown under **Reporter contact (optional)**. Never try to work out who a reporter is.
+Yes. Write under [Messages with the reporter](#messages-with-the-reporter) on the case page. If they left a contact method, it is shown under **Reporter contact (optional)**. Never try to work out who a reporter is.
 
 ### I didn't get the email, but the notice is in the app.
 Emails are sent by a background worker. Tell your IT team. See [Queue worker and scheduler](operations.md#queue-worker-and-scheduler).

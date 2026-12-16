@@ -51,7 +51,7 @@ new #[Title('Integrity')] class extends Component {
     <div>
         <flux:heading size="xl" level="1">{{ __('Record integrity') }}</flux:heading>
         <flux:text class="mt-1">
-            {{ __('Every report, evidence file and case update is sealed the moment it is saved. Each seal is linked to the one before it, like the links of a chain. A check recalculates every seal: if anyone changed, deleted or slipped in a record outside PitoVault, for example directly in the database, the check finds it.') }}
+            {{ __('Every report, evidence file, message and case update is sealed the moment it is saved. Each seal is linked to the one before it, like the links of a chain. A check recalculates every seal: if anyone changed, deleted or slipped in a record outside PitoVault, for example directly in the database, the check finds it.') }}
         </flux:text>
     </div>
 

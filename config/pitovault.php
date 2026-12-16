@@ -78,7 +78,7 @@ return [
     | tracking tokens it can enter in 10 minutes. Keep these generous: people
     | in one office or on one mobile network can share an address. Everyone
     | using the Tor address shares the larger "shared" allowance, because the
-    | server cannot tell them apart.
+    | server cannot tell them apart. Messages are counted per report.
     |
     */
 
@@ -87,6 +87,7 @@ return [
         'shared_reports_per_hour' => (int) env('PITOVAULT_SHARED_REPORTS_PER_HOUR', 100),
         'wrong_tokens' => (int) env('PITOVAULT_WRONG_TOKENS', 20),
         'shared_wrong_tokens' => (int) env('PITOVAULT_SHARED_WRONG_TOKENS', 100),
+        'messages_per_hour' => (int) env('PITOVAULT_MESSAGES_PER_HOUR', 20),
     ],
 
     /*

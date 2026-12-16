@@ -116,6 +116,7 @@ Error logs can also contain visitors' addresses. Keep them for as short a time a
 | `PITOVAULT_SHARED_REPORTS_PER_HOUR` | The same for everyone on the Tor address together, because the server can't tell them apart (default 100). |
 | `PITOVAULT_WRONG_TOKENS` | Wrong tracking tokens one connection can enter in 10 minutes (default 20). Correct tokens never count. |
 | `PITOVAULT_SHARED_WRONG_TOKENS` | The same for everyone on the Tor address together (default 100). |
+| `PITOVAULT_MESSAGES_PER_HOUR` | Messages a reporter can send about one report in an hour (default 20). |
 | `TRUSTED_PROXIES` | Addresses of proxies in front of the site, separated by commas. See [Behind a proxy](#behind-a-proxy-or-load-balancer). |
 | `PITOVAULT_POLICY_URL` | Link to your whistleblower policy, shown at the foot of the report form when set. |
 | `PITOVAULT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |

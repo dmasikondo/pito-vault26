@@ -38,10 +38,11 @@ class PublicFormLimits
     /**
      * Only wrong tokens count. Someone who has just sent a report arrives with a
      * signed link and is never stopped, because they could not see their token again.
+     * The same goes for someone using the forms on their own tracking page.
      */
     private static function lookingUpToken(Request $request): Limit|Unlimited
     {
-        if ($request->routeIs('report.submitted') && $request->hasValidRelativeSignature()) {
+        if ($request->routeIs('report.submitted') ? $request->hasValidRelativeSignature() : self::hasProof($request)) {
             return Limit::none();
         }
 
@@ -49,11 +50,28 @@ class PublicFormLimits
 
         $limit = Limit::perMinutes(10, self::allowance('wrong_tokens', $visitor))
             ->by($visitor->key)
-            ->after(fn (Response $response): bool => ! $response->isSuccessful());
+            ->after(fn (Response $response): bool => $response->isRedirection() || $response->isNotFound());
 
-        return $request->routeIs('report.track.submit')
-            ? $limit->response(self::tooManyWrongTokens(...))
-            : $limit;
+        return $request->routeIs('report.submitted')
+            ? $limit
+            : $limit->response(self::tooManyWrongTokens(...));
+    }
+
+    /**
+     * Placed in the forms on a tracking page to show the visitor already entered
+     * this token correctly. It is worth nothing without the token itself.
+     */
+    public static function proofFor(string $token): string
+    {
+        return hash_hmac('sha256', 'tracking-page:'.$token, (string) config('app.key'));
+    }
+
+    private static function hasProof(Request $request): bool
+    {
+        $token = $request->input('token');
+        $proof = $request->input('proof');
+
+        return is_string($token) && is_string($proof) && hash_equals(self::proofFor($token), $proof);
     }
 
     /**

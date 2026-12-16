@@ -33,6 +33,18 @@ class StoreReportRequest extends FormRequest
             'incident_location' => ['nullable', 'string', 'max:200'],
             'organisation_involved' => ['nullable', 'string', 'max:200'],
             'contact_hint' => ['nullable', 'string', 'max:200'],
+            ...self::attachmentRules(),
+        ];
+    }
+
+    /**
+     * Also used for files a reporter sends later with a message.
+     *
+     * @return array<string, mixed>
+     */
+    public static function attachmentRules(): array
+    {
+        return [
             'attachments' => ['nullable', 'array', 'max:'.config('pitovault.attachments.max_files')],
             'attachments.*' => [
                 File::types(['jpg', 'jpeg', 'png', 'webp', 'pdf'])

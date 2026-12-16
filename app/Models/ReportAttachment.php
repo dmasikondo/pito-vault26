@@ -31,6 +31,7 @@ class ReportAttachment extends Model
 
     protected $fillable = [
         'report_id',
+        'report_message_id',
         'path',
         'mime_type',
         'size',
@@ -55,6 +56,14 @@ class ReportAttachment extends Model
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class);
+    }
+
+    /**
+     * The message the file was sent with, or null when it came with the report.
+     */
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(ReportMessage::class, 'report_message_id');
     }
 
     public function extension(): string

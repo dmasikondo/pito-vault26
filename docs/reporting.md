@@ -72,7 +72,7 @@ The confirmation page shows two codes. **Save both.**
 
 | Code | Looks like | What it does |
 | --- | --- | --- |
-| **Tracking token** | `AB12CD34-EF56GH78` | The only way to check your report. Anyone holding it can see the report's status, so keep it private. |
+| **Tracking token** | `AB12CD34-EF56GH78` | The only way to check your report and read messages about it. Anyone holding it can read those messages and reply as you, so keep it private. |
 | **Receipt code** | `1A2B-3C4D-5E6F-7A8B` | Proof of exactly what you submitted. If anyone changed your report later, the tracking page would no longer show this code as matching. See [the receipt code](privacy-security.md#what-does-the-receipt-code-prove). |
 
 The confirmation page's address contains your token. On a shared device, clear the browser history afterwards.
@@ -86,8 +86,19 @@ Open **Track a report** (`/report/track`) and enter your tracking token. The pag
 - the current stage and when it last changed
 - a timeline of the stages your report has passed through, with a plain explanation of each
 - your receipt code and whether your report still matches its seal
+- messages between you and the people handling your case
 
-For your safety, the page shows only the stage, never case notes or staff names. If investigators need to ask you something, they use the contact method you gave, if you gave one.
+For your safety, the page never shows case notes or staff names. **Quick exit**, or **Esc** twice, takes you straight to an ordinary website.
+
+### Messages
+
+Under **Messages** you can read questions from the people handling your case and reply, or write first to add something you left out. They appear only as **Case handler**, and they don't learn who you are unless you tell them.
+
+- A message can be up to 5,000 characters, with up to 2 files under the same rules as the report form.
+- Messages are encrypted. They can't be changed or deleted once sent.
+- **PitoVault can't alert you to a reply.** Check back every few days. **Check for new messages** reloads the page.
+- Staff can see when a message was sent. Avoid writing from work, or straight after a conversation about the case.
+- When a case is resolved or closed you can still read the messages, but not send more.
 
 ![The tracking page with numbered callouts.](assets/screenshots/report-tracking.png)
 
@@ -117,7 +128,7 @@ The platform never asks who you are, and the tracking token isn't linked to you.
 It can't be recovered. Nobody, not even administrators, can look up a report without it. If you need to add to your report, submit a new one and mention the earlier report's subject and date in the description.
 
 ### Can I add more information or evidence later?
-Not to the same report. Submit a new report that refers to the first one. If you gave a contact method, investigators may also reach out to you.
+Yes, while the case is open. Track your report and write under [Messages](#messages). If the case is finished, submit a new report that refers to the first one.
 
 ### Why can't I enter an exact date?
 An exact day can point to the one person who was there. A month and year is usually enough to investigate.

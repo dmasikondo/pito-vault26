@@ -100,7 +100,7 @@ class ReportTrackingTest extends TestCase
         $this->post(route('report.track.submit'), ['token' => $report->tracking_token])
             ->assertOk()
             ->assertSee('10 Mar 2026, 14:30 CAT')
-            ->assertDontSee('UTC');
+            ->assertDontSee(' UTC');
     }
 
     public function test_status_page_shows_timeline_steps(): void

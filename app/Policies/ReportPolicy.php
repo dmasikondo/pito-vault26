@@ -70,4 +70,12 @@ class ReportPolicy
     {
         return $this->view($user, $report);
     }
+
+    /**
+     * Everyone handling the case may write to the reporter while it is open.
+     */
+    public function sendMessage(User $user, Report $report): bool
+    {
+        return $report->isOpen() && $this->view($user, $report);
+    }
 }

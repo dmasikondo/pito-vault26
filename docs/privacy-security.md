@@ -28,13 +28,13 @@ Photos are re-encoded on upload, which removes hidden details such as GPS locati
 - Store it where only you can see it, such as a password manager.
 - Don't email it to yourself on a work account or send it through a work chat.
 - The confirmation page's address contains the token. On a shared device, clear the browser history afterwards.
-- Anyone with the token can see your report's **status** (not its content), so treat it like a password.
+- Anyone with the token can see your report's status and subject, read your messages with the people handling it, and reply as you. Treat it like a password.
 
 ### What does the receipt code prove?
 When you submit, your report, and any evidence, is sealed into a tamper-evident chain. The receipt code is the start of that seal. Each time you track your report, the page shows the code and whether your report still matches it. If anyone changed your report afterwards, it would no longer match. Keeping your own copy of the code means you don't have to take the platform's word for it.
 
 ### Can staff find out who I am?
-Your report is stored with no name or account. Staff see only what you wrote and the contact method you chose, if any. The tracking page never shows staff notes or names.
+Your report is stored with no name or account. Staff see only what you wrote and the contact method you chose, if any. The tracking page never shows staff notes or names. You can answer their questions there [without giving a contact method](reporting.md#messages).
 
 PitoVault doesn't save the internet address you connect from, or details of your browser. But as with any website, your address still reaches the server, and the organisation's web server or hosting company may keep its own logs. Your workplace network may also record that you visited. This is the main reason to use Tor, or a network that isn't connected to your workplace.
 
@@ -63,10 +63,10 @@ The warning on the report form that spots details which could identify you runs 
 
 | What | How |
 | --- | --- |
-| Report text, contact method, staff case notes | Encrypted in the database with AES-256 and a signature, using a dedicated key kept separate from the application's other keys. |
+| Report text, contact method, messages, staff case notes | Encrypted in the database with AES-256 and a signature, using a dedicated key kept separate from the application's other keys. |
 | Evidence files | Encrypted on disk under random names; original filenames are not kept. Each file has a SHA-256 fingerprint. |
 | Photo metadata | Removed on upload. |
-| Records over time | Every report, evidence file and case log entry is sealed into a chained-hash log. A daily check emails the latest seal code to administrators as an outside record. See [Integrity checks](admin-guide.md#integrity-checks). |
+| Records over time | Every report, evidence file, message and case log entry is sealed into a chained-hash log. A daily check emails the latest seal code to administrators as an outside record. See [Integrity checks](admin-guide.md#integrity-checks). |
 | Emails to staff | Never include report content, only the case reference, category and priority. |
 | Staff sign-in | Needs an authenticator app or a passkey as well as, or instead of, a password. Staff are emailed when one is added. |
 | Public forms | Limits per connection on sending reports and entering wrong tracking tokens, counted without storing internet addresses. |

@@ -1,9 +1,11 @@
 <?php
 
+use App\Actions\Reports\SendReportMessage;
 use App\Enums\ReportActivityTypeEnum;
 use App\Enums\ReportStatusEnum;
 use App\Models\Report;
 use App\Models\ReportActivity;
+use App\Models\ReportMessage;
 use App\Models\User;
 use App\Support\Integrity\IntegrityChain;
 use App\Support\Integrity\IntegrityCheckResult;
@@ -32,6 +34,8 @@ new #[Title('Report')] class extends Component {
 
     public string $note = '';
 
+    public string $message = '';
+
     /** The newest case log entry of any kind this page has shown. */
     #[Locked]
     public int $seenActivityId = 0;
@@ -40,9 +44,16 @@ new #[Title('Report')] class extends Component {
     #[Locked]
     public int $seenChangeId = 0;
 
+    /** The newest message this page has shown. */
+    #[Locked]
+    public int $seenMessageId = 0;
+
     /** A change made by someone else, announced at the top of the page. */
     #[Locked]
     public ?int $updateBannerActivityId = null;
+
+    #[Locked]
+    public ?int $updateBannerMessageId = null;
 
     /**
      * Log entries that change how the case is handled. Acting on a page that
@@ -66,12 +77,12 @@ new #[Title('Report')] class extends Component {
     }
 
     /**
-     * Polled while the page is visible: when anyone has added to the case log
-     * since the page last showed it, reload the case and announce the change.
+     * Polled while the page is visible: when anyone has added to the case log or
+     * the messages since the page last showed them, reload and announce it.
      */
     public function checkForUpdates(): void
     {
-        if ($this->latestActivityId() <= $this->seenActivityId) {
+        if ($this->latestActivityId() <= $this->seenActivityId && $this->latestMessageId() <= $this->seenMessageId) {
             $this->skipRender();
 
             return;
@@ -82,6 +93,7 @@ new #[Title('Report')] class extends Component {
         }
 
         $previouslySeenId = $this->seenActivityId;
+        $previouslySeenMessageId = $this->seenMessageId;
         $this->refreshReport();
 
         $newestByOthers = $this->activities
@@ -91,12 +103,22 @@ new #[Title('Report')] class extends Component {
 
         if ($newestByOthers !== null) {
             $this->updateBannerActivityId = $newestByOthers->id;
+            $this->updateBannerMessageId = null;
+        }
+
+        $newestMessageByOthers = $this->conversation
+            ->filter(fn (ReportMessage $message): bool => $message->id > $previouslySeenMessageId && ($message->from_reporter || $message->user_id !== Auth::id()))
+            ->last();
+
+        if ($newestMessageByOthers !== null) {
+            $this->updateBannerMessageId = $newestMessageByOthers->id;
         }
     }
 
     public function dismissUpdateBanner(): void
     {
         $this->updateBannerActivityId = null;
+        $this->updateBannerMessageId = null;
     }
 
     /**
@@ -125,6 +147,7 @@ new #[Title('Report')] class extends Component {
 
         $latestChange = $this->activities->firstWhere('id', $this->seenChangeId);
         $this->updateBannerActivityId = $latestChange?->id;
+        $this->updateBannerMessageId = null;
 
         Flux::toast(
             variant: 'warning',
@@ -162,6 +185,11 @@ new #[Title('Report')] class extends Component {
             ->reorder()
             ->when($types, fn ($query, array $types) => $query->whereIn('type', $types))
             ->max('id');
+    }
+
+    private function latestMessageId(): int
+    {
+        return (int) $this->report->messages()->reorder()->max('id');
     }
 
     private function actorName(ReportActivity $activity): string
@@ -404,6 +432,37 @@ new #[Title('Report')] class extends Component {
     }
 
     /**
+     * Write to the reporter, who reads it on the tracking page. This doesn't
+     * change the case status.
+     */
+    public function sendMessage(SendReportMessage $sendMessage): void
+    {
+        if ($this->caseChangedSinceViewed()) {
+            return;
+        }
+
+        $this->authorize('sendMessage', $this->report);
+
+        $validated = $this->validate([
+            'message' => ['required', 'string', 'max:'.ReportMessage::MAX_LENGTH],
+        ], [
+            'message.required' => __('Write a message before sending.'),
+        ]);
+
+        if ($sendMessage->fromStaff($this->report, Auth::user(), $validated['message']) === null) {
+            // Someone finished the case between the check above and saving.
+            $this->announceChangeAndReload();
+
+            return;
+        }
+
+        $this->message = '';
+        $this->refreshReport();
+
+        Flux::toast(variant: 'success', text: __('Message sent. The reporter will see it when they next track their report.'));
+    }
+
+    /**
      * Statuses the current user may move this case to.
      *
      * @return array<int, ReportStatusEnum>
@@ -564,6 +623,15 @@ new #[Title('Report')] class extends Component {
     }
 
     /**
+     * @return Collection<int, ReportMessage>
+     */
+    #[Computed]
+    public function conversation(): Collection
+    {
+        return $this->report->messages()->with('user')->get();
+    }
+
+    /**
      * Human-readable summary for each log entry, keyed by activity id.
      *
      * @return array<int, string>
@@ -614,6 +682,7 @@ new #[Title('Report')] class extends Component {
             $this->selectedAssignee,
             $this->activities,
             $this->activitySummaries,
+            $this->conversation,
             $this->updateBanner,
         );
 
@@ -634,6 +703,7 @@ new #[Title('Report')] class extends Component {
     {
         $this->seenActivityId = $this->latestActivityId();
         $this->seenChangeId = $this->latestActivityId(self::CASE_CHANGE_TYPES);
+        $this->seenMessageId = $this->latestMessageId();
     }
 
     /**
@@ -644,6 +714,18 @@ new #[Title('Report')] class extends Component {
     #[Computed]
     public function updateBanner(): ?array
     {
+        $message = $this->updateBannerMessageId
+            ? $this->conversation->firstWhere('id', $this->updateBannerMessageId)
+            : null;
+
+        if ($message !== null) {
+            return [
+                'name' => $message->from_reporter ? __('the reporter') : ($message->user?->full_name ?? __('a former staff member')),
+                'ago' => $message->created_at->diffForHumans(),
+                'change' => __('New message'),
+            ];
+        }
+
         $activity = $this->updateBannerActivityId
             ? $this->activities->firstWhere('id', $this->updateBannerActivityId)
             : null;
@@ -776,6 +858,9 @@ new #[Title('Report')] class extends Component {
                                         <p class="font-mono text-xs text-zinc-500" title="{{ __('SHA-256 fingerprint') }}">
                                             {{ strtoupper($attachment->extension()) }} · {{ $attachment->humanSize() }} · {{ substr($attachment->sha256, 0, 12) }}…
                                         </p>
+                                        @if ($attachment->report_message_id)
+                                            <p class="text-xs text-zinc-500">{{ __('Sent with a message on :date', ['date' => $attachment->created_at->format('j M Y')]) }}</p>
+                                        @endif
                                     </div>
                                 </div>
                                 <flux:button
@@ -789,6 +874,73 @@ new #[Title('Report')] class extends Component {
                         @endforeach
                     </ul>
                 @endif
+            </flux:card>
+
+            {{-- Blue edge and an eye badge, so it is never mistaken for the internal case log below. --}}
+            <flux:card id="messages" class="scroll-mt-6 border-l-4! border-l-brand-500!">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <flux:heading size="lg">{{ __('Messages with the reporter') }}</flux:heading>
+                    <flux:badge size="sm" color="sky" icon="eye">{{ __('The reporter will see this') }}</flux:badge>
+                </div>
+                <flux:text class="mt-1">{{ __('The reporter reads messages with their tracking token. They are never told your name, and can\'t be alerted, so a reply may take time.') }}</flux:text>
+
+                @if ($this->conversation->isEmpty())
+                    <flux:text class="mt-4">{{ __('No messages yet.') }}</flux:text>
+                @else
+                    <ol class="mt-4 flex max-h-96 flex-col gap-4 overflow-y-auto pr-1" tabindex="0" aria-label="{{ __('Messages') }}" x-data x-init="$el.scrollTop = $el.scrollHeight">
+                        @foreach ($this->conversation as $item)
+                            <li wire:key="message-{{ $item->id }}" @class(['flex', 'justify-end' => ! $item->from_reporter])>
+                                <div @class([
+                                    'max-w-[85%] rounded-2xl px-4 py-3',
+                                    'bg-zinc-100 dark:bg-zinc-700' => $item->from_reporter,
+                                    'bg-brand-50 dark:bg-brand-950/50' => ! $item->from_reporter,
+                                ])>
+                                    <div class="text-xs font-semibold">
+                                        @if ($item->from_reporter)
+                                            {{ __('Reporter') }}
+                                        @else
+                                            <x-staff.user-link :user="$item->user" :fallback="__('Former staff member')" />
+                                        @endif
+                                    </div>
+                                    <p class="mt-1 whitespace-pre-line break-words text-sm text-zinc-800 dark:text-zinc-100">{{ $item->body }}</p>
+                                    @foreach ($report->attachments as $attachment)
+                                        @if ($attachment->report_message_id === $item->id)
+                                            <flux:link :href="route('staff.reports.attachments.show', [$report, $attachment])" class="mt-2 flex items-center gap-1 text-xs">
+                                                <flux:icon.paper-clip variant="micro" class="size-4" />
+                                                {{ __('Download evidence :number', ['number' => $loop->iteration]) }}
+                                            </flux:link>
+                                        @endif
+                                    @endforeach
+                                    <time class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400" datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->format('j M Y, H:i') }}</time>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+
+                @can('sendMessage', $report)
+                    <div class="mt-4 flex flex-col gap-3">
+                        <flux:textarea
+                            wire:model="message"
+                            :label="__('Write to the reporter')"
+                            :description="__('Never ask who they are. Don\'t include names, internal findings or anything you would keep in the case log.')"
+                            rows="3"
+                            maxlength="{{ App\Models\ReportMessage::MAX_LENGTH }}"
+                            :placeholder="__('Ask for a detail, or tell them what happens next…')"
+                        />
+                        <div>
+                            <flux:button
+                                variant="primary"
+                                size="sm"
+                                icon="paper-airplane"
+                                wire:click="sendMessage"
+                                wire:confirm="{{ __('Send this to the reporter? They will be able to read it, and it can\'t be changed or deleted.') }}"
+                            >{{ __('Send to reporter') }}</flux:button>
+                        </div>
+                    </div>
+                @else
+                    <flux:text class="mt-4">{{ __('This case is finished, so no more messages can be sent. Reopen the case to write to the reporter.') }}</flux:text>
+                @endcan
             </flux:card>
 
             <flux:card>

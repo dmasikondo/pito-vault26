@@ -36,7 +36,7 @@
     }
 @endphp
 
-<div class="mx-auto max-w-2xl px-4 py-10">
+<div class="mx-auto max-w-2xl px-4 pb-28 pt-10">
 
     {{-- Header --}}
     <div class="mb-8">
@@ -46,7 +46,7 @@
         </div>
         <p class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">Your tracking token</p>
         <x-report.token-copy :token="$report->tracking_token" size="sm" />
-        <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Keep this token safe. It's the only way to check your report.</p>
+        <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Keep this token safe. It's the only way to check your report. Anyone who has it can read and send messages here.</p>
 
         @if ($receipt)
             <p class="mb-1.5 mt-5 text-xs font-semibold uppercase tracking-wider text-zinc-400">Receipt code</p>
@@ -90,6 +90,8 @@
             <time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->format('d M Y, H:i T') }}" class="text-sm text-zinc-700 dark:text-zinc-300">{{ $statusChangedAt->diffForHumans() }}</time>
         </div>
     </div>
+
+    <x-report.conversation :report="$report" :messages="$messages" :draft="$draft" :sent="$messageSent" :errors="$errors" />
 
     {{-- Status timeline --}}
     <h2 class="mb-4 text-base font-semibold text-zinc-800 dark:text-zinc-200">Progress</h2>
@@ -158,8 +160,8 @@
     <div class="flex items-start gap-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 p-4">
         <flux:icon.lock-closed class="mt-0.5 size-5 shrink-0 text-zinc-400" />
         <p class="text-xs text-zinc-500 dark:text-zinc-400">
-            For your safety, this page shows only the investigation stage — no personal details or case notes are disclosed here.
-            If investigators need to contact you, they will use the method you provided (if any) at the time of submission.
+            For your safety, this page never shows staff names or internal case notes.
+            We can't alert you to new messages, so please check back. If you gave a contact method, investigators may also use that.
         </p>
     </div>
 
@@ -178,6 +180,8 @@
             Submit a new report
         </flux:button>
     </div>
+
+    <x-report.quick-exit standalone />
 
 </div>
 

@@ -71,7 +71,7 @@ Go to **Teams** to place each investigator in a supervisor's team. A supervisor 
 
 ## Integrity checks
 
-Every report, evidence file and case log entry is **sealed** when it is saved. Each seal is linked to the one before it, like a chain. Changing, deleting or inserting a record anywhere outside the application, for example directly in the database, breaks the chain.
+Every report, evidence file, message and case log entry is **sealed** when it is saved. Each seal is linked to the one before it, like a chain. Changing, deleting or inserting a record anywhere outside the application, for example directly in the database, breaks the chain.
 
 ![Integrity chain: each record gets a seal holding a fingerprint of its content and the hash of the previous seal. A daily check recalculates every seal and emails administrators the latest seal code, which serves as an outside record.](assets/img/integrity-chain.svg)
 

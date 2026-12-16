@@ -4,6 +4,7 @@ namespace App\Actions\Reports;
 
 use App\Models\Report;
 use App\Models\ReportAttachment;
+use App\Models\ReportMessage;
 use App\Support\ReportEncrypter;
 use GdImage;
 use Illuminate\Http\UploadedFile;
@@ -21,7 +22,10 @@ class StoreReportAttachment
 {
     public function __construct(public ReportEncrypter $encrypter) {}
 
-    public function handle(Report $report, UploadedFile $file): ReportAttachment
+    /**
+     * Pass the message when the file was sent with one, not with the report itself.
+     */
+    public function handle(Report $report, UploadedFile $file, ?ReportMessage $message = null): ReportAttachment
     {
         $mimeType = $file->getMimeType();
 
@@ -39,6 +43,7 @@ class StoreReportAttachment
             ->put($path, $this->encrypter->encryptString($contents));
 
         return $report->attachments()->create([
+            'report_message_id' => $message?->id,
             'path' => $path,
             'mime_type' => $mimeType,
             'size' => strlen($contents),

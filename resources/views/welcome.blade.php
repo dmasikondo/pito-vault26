@@ -60,7 +60,7 @@
                         </span>
                         <div>
                             <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Track a report</h2>
-                            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Already reported something? Enter your tracking token to see its status.</p>
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Already reported something? Enter your tracking token to see its status and messages.</p>
                         </div>
                     </div>
 
@@ -190,7 +190,7 @@
                     ['icon' => 'document-plus', 'title' => 'Submit your report', 'text' => 'Choose a category and describe what happened: who, what, when and where. You do not need to give your name.'],
                     ['icon' => 'key', 'title' => 'Save your tracking token', 'text' => 'When you submit, you receive a unique token. Write it down or store it somewhere safe. It is the only way to follow up, and it cannot be recovered if lost.'],
                     ['icon' => 'clipboard-document-check', 'title' => 'Review and investigation', 'text' => 'Authorised staff receive and review your report, and assign it to an investigator who looks into it.'],
-                    ['icon' => 'chart-bar', 'title' => 'Track the progress', 'text' => 'Enter your token at any time to see the current status of your report as it moves through the process.'],
+                    ['icon' => 'chart-bar', 'title' => 'Track the progress', 'text' => 'Enter your token at any time to see the current status of your report, and to answer questions without giving your name.'],
                 ];
             @endphp
 
@@ -296,7 +296,7 @@
                         'icon' => 'user-group',
                         'title' => 'Strict staff access',
                         'what' => 'Only authorised staff can open reports, and investigators only see the cases assigned to them.',
-                        'plain' => 'It works like a records room where each investigator is given keys only to their own files. Every time someone changes the status of your report, assigns it or adds a note, it is recorded in the chained log above.',
+                        'plain' => 'It works like a records room where each investigator is given keys only to their own files. Every time someone changes the status of your report, assigns it, adds a note or sends you a message, it is recorded in the chained log above.',
                     ],
                 ];
             @endphp
@@ -385,7 +385,7 @@
                         <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Does not record your IP address or browser fingerprint, and works through the Tor Browser.</li>
                         <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Encrypts your report and your optional contact method before storing them.</li>
                         <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Seals every record in a tamper-evident chain, so any later change or deletion shows up.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Does not link your tracking token to your identity. Only the token holder can view a report's status.</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Does not link your tracking token to your identity. Only the token holder can view a report's status and messages.</li>
                         <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Restricts reports to authorised staff, and investigators only see the cases assigned to them.</li>
                         <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Keeps staff notes about your case internal. They are never shown on the tracking page.</li>
                     </ul>
@@ -400,7 +400,7 @@
                         <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Leave out details only you would know, such as your name, job title or exact role in events.</li>
                         <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Use the Tor Browser on a personal device, and avoid your employer's network or computers.</li>
                         <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />The contact method is optional. If you give one, use an account that is not linked to your real name.</li>
-                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Keep your tracking token private. Anyone who has it can see your report's status.</li>
+                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Keep your tracking token private. Anyone who has it can see your report's status and messages.</li>
                     </ul>
                 </div>
             </div>

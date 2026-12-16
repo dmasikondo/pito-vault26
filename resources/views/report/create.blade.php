@@ -871,19 +871,7 @@
             </template>
         </dialog>
 
-        {{-- Quick exit: leaves for a neutral site and replaces this page in the browser history. --}}
-        <div class="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-1">
-            <a
-                href="{{ config('pitovault.quick_exit_url') }}"
-                x-on:click.prevent="quickExit()"
-                rel="noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-900/30 transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
-            >
-                <flux:icon.arrow-right-start-on-rectangle variant="micro" class="size-4" />
-                Quick exit
-            </a>
-            <span x-show="true" style="display: none" class="rounded bg-white/80 px-1.5 text-[11px] text-zinc-500 backdrop-blur dark:bg-zinc-900/80 dark:text-zinc-400">or press Esc twice</span>
-        </div>
+        <x-report.quick-exit />
 
         <p class="mt-6 text-center text-xs text-zinc-400 dark:text-zinc-600">
             @if (config('pitovault.policy_url'))

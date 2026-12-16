@@ -19,8 +19,8 @@
 
         <p class="mt-4 text-sm text-zinc-500 dark:text-zinc-400">
             <strong class="font-semibold text-zinc-700 dark:text-zinc-200">Save this token.</strong>
-            It is the only way to check the status of your report. We cannot retrieve it if lost —
-            it is not linked to your identity in any way.
+            It is the only way to check your report and to read questions from the people handling it. We cannot
+            retrieve it if lost — it is not linked to your identity in any way.
         </p>
 
         @if ($receipt)
@@ -78,7 +78,8 @@
         <a href="{{ route('report.track') }}" class="underline hover:text-zinc-600 dark:hover:text-zinc-300">
             {{ route('report.track') }}
         </a>
-        and enter your tracking token.
+        and enter your tracking token. We can't alert you, so please check back every few days:
+        we may have a question for you.
     </p>
 
 </div>

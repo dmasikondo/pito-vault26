@@ -168,6 +168,14 @@ class Report extends Model
         return $this->hasMany(ReportActivity::class)->latest()->latest('id');
     }
 
+    /**
+     * The conversation with the reporter, oldest first.
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(ReportMessage::class)->orderBy('id');
+    }
+
     // ── Status helpers ────────────────────────────────────────────────────
 
     public function isOpen(): bool

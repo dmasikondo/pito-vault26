@@ -22,6 +22,9 @@ Route::prefix('report')->name('report.')->group(function () {
     Route::get('submitted/{token}', [ReportController::class, 'submitted'])->middleware('throttle:report-token')->name('submitted');
     Route::get('track', [ReportController::class, 'trackForm'])->name('track');
     Route::post('track', [ReportController::class, 'track'])->middleware('throttle:report-token')->name('track.submit');
+    // Opening this address directly, e.g. by reloading from the address bar, starts again at the token form.
+    Route::get('track/messages', [ReportController::class, 'trackForm']);
+    Route::post('track/messages', [ReportController::class, 'message'])->middleware('throttle:report-token')->name('track.message');
 });
 
 // ── Authenticated staff area ──────────────────────────────────────────────────

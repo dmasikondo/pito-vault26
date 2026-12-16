@@ -26,7 +26,7 @@ It is designed around six requirements:
 | **Evidentiary integrity** | Reports and evidence are encrypted, and each evidence file has a SHA-256 fingerprint. |
 | **Accessibility** | Browsers save the design files for faster repeat visits, and an offline page and home page copy for when the connection drops. |
 | **Institutional workflow** | Roles, teams, assignment, case stages, notifications and metrics for the investigating body. |
-| **Tamper-evident auditability** | Every report, evidence file and case log entry is sealed in a blockchain-inspired hash chain that is checked daily. |
+| **Tamper-evident auditability** | Every report, evidence file, message and case log entry is sealed in a blockchain-inspired hash chain that is checked daily. |
 | **Open-source sustainability** | The code can be inspected by anyone, so nobody has to trust a "black box". |
 
 The default departments and report categories suit a polytechnic (Harare Polytechnic). See [Adapting it to your institution](#adapting-it-to-your-institution).
@@ -38,7 +38,7 @@ The default departments and report categories suit a polytechnic (Harare Polytec
 3. **Assign.** The report goes to an investigator outside the department it concerns, automatically or by an administrator's choice.
 4. **Investigate.** Staff move the case through its stages, and every step is logged:
    **Submitted → Received → Under Review → Investigating → Resolved**. An open case can also be **Closed** without resolution, and finished cases can be reopened.
-5. **Follow up.** The reporter uses the token to see the status and whether the report still matches its seal. Staff names and notes are never shown.
+5. **Follow up.** The reporter uses the token to see the status, check that the report still matches its seal, and exchange messages with the people handling it. Staff names and notes are never shown.
 
 ## Features
 
@@ -47,11 +47,13 @@ The default departments and report categories suit a polytechnic (Harare Polytec
 - Up to 2 evidence files of 2 MB each (JPG, PNG, WEBP or PDF)
 - A warning, worked out only in the browser, when the text seems to contain identifying details
 - Asks only for an approximate month and year, never an exact date
-- **Quick exit** button that leaves the page and removes the form from the Back button's path
+- Two-way anonymous messages: answer questions and add evidence later using only the tracking token
+- **Quick exit** button that leaves the page and removes it from the Back button's path
 - Optional link to your whistleblower policy and an independent outside contact
 
 **For staff**
 - Case list with search and filters, encrypted notes, priorities and a full case log
+- Messages with the reporter, who never learns the staff member's name
 - Automatic assignment to the eligible investigator with the fewest open cases. Sexual harassment reports are always assigned by hand.
 - Conflict-of-interest rule: assigning someone from the department concerned requires a recorded reason
 - Supervisor teams with workload balance and comparison

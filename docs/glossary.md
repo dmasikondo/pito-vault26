@@ -67,7 +67,7 @@ See [Roles and what they can do](admin-guide.md#roles-and-what-they-can-do) for 
 : The start of a report's seal, such as `1A2B-3C4D-5E6F-7A8B`, shown to the reporter. It proves the report hasn't been changed since it was submitted.
 
 **Seal**
-: A tamper-evident record made when a report, evidence file or case log entry is saved. It holds a fingerprint of the record's content and the hash of the seal before it.
+: A tamper-evident record made when a report, evidence file, message or case log entry is saved. It holds a fingerprint of the record's content and the hash of the seal before it.
 
 **Integrity chain**
 : All seals linked in order. Changing, deleting or inserting any record outside the app breaks the chain, and the integrity check reports it.
@@ -77,6 +77,9 @@ See [Roles and what they can do](admin-guide.md#roles-and-what-they-can-do) for 
 
 **Case log**
 : The internal history of a case: notes, status changes, assignments and priority changes. Never shown to the reporter.
+
+**Messages**
+: The conversation between a reporter and the staff handling their case. Both sides can read it, but the reporter sees only "Case handler", never a name.
 
 **Stale case**
 : An open case whose status hasn't changed for 14 days or more (configurable).

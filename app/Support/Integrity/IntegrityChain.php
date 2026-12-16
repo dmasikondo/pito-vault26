@@ -8,6 +8,7 @@ use App\Models\IntegritySeal;
 use App\Models\Report;
 use App\Models\ReportActivity;
 use App\Models\ReportAttachment;
+use App\Models\ReportMessage;
 use App\Support\ReportEncrypter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,12 +16,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Throwable;
 
 /**
  * A blockchain-inspired, tamper-evident record of every report submission,
- * evidence file and case activity.
+ * evidence file, case activity and message with the reporter.
  *
  * Each record gets a seal holding a fingerprint of its content and the hash
  * of the seal before it. Changing or deleting a sealed record changes its
@@ -79,11 +81,13 @@ class IntegrityChain
 
     /**
      * Seal records that existed before the chain did, oldest first. Records
-     * that already have a seal are skipped, so it is safe to run again.
+     * that already have a seal are skipped, so it is safe to run again. On a
+     * new install this runs before the tables of later record types exist.
      */
     public function sealExistingRecords(): int
     {
         $pending = collect(IntegrityRecordTypeEnum::cases())
+            ->filter(fn (IntegrityRecordTypeEnum $type): bool => Schema::hasTable((new ($type->modelClass()))->getTable()))
             ->flatMap(fn (IntegrityRecordTypeEnum $type, int $typeOrder) => $this->unsealedQuery($type)
                 ->toBase()
                 ->get(['id', 'created_at'])
@@ -152,7 +156,7 @@ class IntegrityChain
 
     /**
      * Check one report: its submission, evidence and activity are all
-     * sealed, unchanged, and linked into the chain.
+     * sealed, unchanged, and linked into the chain. Messages are included.
      */
     public function verifyReport(Report $report): IntegrityCheckResult
     {
@@ -180,6 +184,7 @@ class IntegrityChain
             IntegrityRecordTypeEnum::REPORT->value => in_array($report->id, $sealedIds[IntegrityRecordTypeEnum::REPORT->value] ?? [], true) ? [] : [$report->id],
             IntegrityRecordTypeEnum::ATTACHMENT->value => $report->attachments()->whereNotIn('id', $sealedIds[IntegrityRecordTypeEnum::ATTACHMENT->value] ?? [])->pluck('id')->all(),
             IntegrityRecordTypeEnum::ACTIVITY->value => $report->activities()->reorder()->whereNotIn('id', $sealedIds[IntegrityRecordTypeEnum::ACTIVITY->value] ?? [])->pluck('id')->all(),
+            IntegrityRecordTypeEnum::MESSAGE->value => $report->messages()->whereNotIn('id', $sealedIds[IntegrityRecordTypeEnum::MESSAGE->value] ?? [])->pluck('id')->all(),
         ];
 
         foreach ($unsealed as $type => $ids) {
@@ -193,13 +198,18 @@ class IntegrityChain
 
     /**
      * The seal a reporter keeps as a receipt: the last one written when the
-     * report was submitted, so it covers the report and every evidence file.
+     * report was submitted, so it covers the report and every evidence file sent
+     * with it. Files sent later with a message must not change the receipt.
      */
     public function receiptFor(Report $report): ?IntegritySeal
     {
         return IntegritySeal::query()
             ->where('report_id', $report->id)
-            ->whereIn('record_type', [IntegrityRecordTypeEnum::REPORT, IntegrityRecordTypeEnum::ATTACHMENT])
+            ->where(fn (Builder $query) => $query
+                ->where('record_type', IntegrityRecordTypeEnum::REPORT)
+                ->orWhere(fn (Builder $query) => $query
+                    ->where('record_type', IntegrityRecordTypeEnum::ATTACHMENT)
+                    ->whereNotIn('record_id', $report->attachments()->reorder()->whereNotNull('report_message_id')->select('id'))))
             ->orderByDesc('sequence')
             ->first();
     }
@@ -250,6 +260,15 @@ class IntegrityChain
                 'mime_type' => $record->mime_type,
                 'size' => (int) $record->size,
                 'sha256' => $record->sha256,
+                'created_at' => $record->created_at?->format(self::DATE_FORMAT),
+                // Only when set, so files sealed before messages existed keep their fingerprint.
+                ...($record->report_message_id === null ? [] : ['report_message_id' => (int) $record->report_message_id]),
+            ],
+            $record instanceof ReportMessage => [
+                'report_id' => (int) $record->report_id,
+                'user_id' => $this->nullableInt($record->user_id),
+                'from_reporter' => (bool) $record->from_reporter,
+                'body' => $record->body,
                 'created_at' => $record->created_at?->format(self::DATE_FORMAT),
             ],
             $record instanceof ReportActivity => [

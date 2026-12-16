@@ -5,6 +5,7 @@ namespace App\Enums;
 use App\Models\Report;
 use App\Models\ReportActivity;
 use App\Models\ReportAttachment;
+use App\Models\ReportMessage;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -15,6 +16,7 @@ enum IntegrityRecordTypeEnum: string
     case REPORT = 'report';
     case ATTACHMENT = 'attachment';
     case ACTIVITY = 'activity';
+    case MESSAGE = 'message';
 
     /**
      * @return class-string<Model>
@@ -25,6 +27,7 @@ enum IntegrityRecordTypeEnum: string
             self::REPORT => Report::class,
             self::ATTACHMENT => ReportAttachment::class,
             self::ACTIVITY => ReportActivity::class,
+            self::MESSAGE => ReportMessage::class,
         };
     }
 
@@ -34,6 +37,7 @@ enum IntegrityRecordTypeEnum: string
             self::REPORT => 'Report submission',
             self::ATTACHMENT => 'Evidence file',
             self::ACTIVITY => 'Case activity',
+            self::MESSAGE => 'Message',
         };
     }
 
@@ -43,6 +47,7 @@ enum IntegrityRecordTypeEnum: string
             $model instanceof Report => self::REPORT,
             $model instanceof ReportAttachment => self::ATTACHMENT,
             $model instanceof ReportActivity => self::ACTIVITY,
+            $model instanceof ReportMessage => self::MESSAGE,
         };
     }
 }
