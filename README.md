@@ -84,7 +84,7 @@ There is no public sign-up. Staff are invited by email and set their own passwor
 **What it does not protect against**
 - Encryption protects a stolen database or backup. It does not hide reports from authorised staff, or from someone who controls the server and its key.
 - The chain shows *that* something changed. It does not prevent the change or restore the record.
-- Like any website, the server can see visitors' internet addresses and may keep them in session and server logs. They are not linked to reports in the app. Tor is the strongest protection.
+- PitoVault doesn't save visitors' internet addresses, but the web server still receives them and may write them to its own logs, next to page addresses that can contain a tracking token. [Turn those logs off](docs/operations.md#web-server-logs). Tor is the strongest protection for reporters.
 
 More in the [privacy and security FAQ](docs/privacy-security.md). To report a vulnerability, please use the repository's private security advisory page, not a public issue.
 
@@ -248,6 +248,9 @@ server {
     index index.php;
     charset utf-8;
     client_max_body_size 8M;
+
+    # Access logs would record reporters' internet addresses and tracking tokens.
+    access_log off;
 
     location / {
         try_files $uri $uri/ /index.php?$query_string;

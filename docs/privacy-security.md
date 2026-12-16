@@ -36,7 +36,7 @@ When you submit, your report, and any evidence, is sealed into a tamper-evident 
 ### Can staff find out who I am?
 Your report is stored with no name or account. Staff see only what you wrote and the contact method you chose, if any. The tracking page never shows staff notes or names.
 
-Like any website, the server can see the internet address you connect from, and it may keep it for a while in its session and server logs. These are not linked to your report in the app, but this is the main reason to use Tor or a network that isn't connected to your workplace.
+PitoVault doesn't save the internet address you connect from, or details of your browser. But as with any website, your address still reaches the server, and the organisation's web server or hosting company may keep its own logs. Your workplace network may also record that you visited. This is the main reason to use Tor, or a network that isn't connected to your workplace.
 
 ### What is the Quick exit button?
 It takes you straight to an ordinary website and replaces the report form in your browser history, so pressing Back doesn't return to it.

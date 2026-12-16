@@ -4,12 +4,15 @@ namespace App\Providers;
 
 use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Support\PrivateSessionHandler;
 use App\Support\Push\PushSender;
 use App\Support\Push\VapidToken;
 use App\Support\ReportEncrypter;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use Livewire\Livewire;
@@ -36,12 +39,26 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureSessions();
 
         // Also check these on every action taken from a page that is already open.
         Livewire::addPersistentMiddleware([
             EnsureUserIsActive::class,
             EnsureSecondFactor::class,
         ]);
+    }
+
+    /**
+     * Keep visitors' internet addresses out of the sessions table.
+     */
+    protected function configureSessions(): void
+    {
+        Session::extend('database', fn (Application $app): PrivateSessionHandler => new PrivateSessionHandler(
+            DB::connection(config('session.connection')),
+            config('session.table'),
+            config('session.lifetime'),
+            $app,
+        ));
     }
 
     /**

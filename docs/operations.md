@@ -8,7 +8,7 @@ title: Installation and operations
 
 This guide is for the **IT staff** who install and run PitoVault. The [README](https://github.com/dmasikondo/pito-vault26#readme) has the full installation steps. This page covers what keeps a live installation healthy, and how to fix common problems.
 
-**On this page:** [Requirements](#requirements) · [Installing](#installing) · [Encryption key](#back-up-the-encryption-key) · [Queue worker and scheduler](#queue-worker-and-scheduler) · [Mail](#mail) · [Settings](#settings) · [Updating](#updating) · [Moving servers](#moving-to-another-server) · [Troubleshooting](#troubleshooting)
+**On this page:** [Requirements](#requirements) · [Installing](#installing) · [Encryption key](#back-up-the-encryption-key) · [Queue worker and scheduler](#queue-worker-and-scheduler) · [Mail](#mail) · [Web server logs](#web-server-logs) · [Settings](#settings) · [Updating](#updating) · [Moving servers](#moving-to-another-server) · [Troubleshooting](#troubleshooting)
 
 ## Requirements
 
@@ -92,6 +92,18 @@ php artisan queue:retry all      # send them again once mail works
 php artisan queue:flush          # or discard them
 ```
 
+## Web server logs
+
+PitoVault doesn't save visitors' internet addresses, but web servers usually log the address of every visitor with the page they opened. The confirmation page's address contains the tracking token, so **a normal access log can link a reporter to their report**. Turn it off for this site.
+
+- **Nginx:** add `access_log off;` to every `server` block that serves PitoVault, including the one Certbot creates for HTTPS, then reload Nginx.
+- **Apache:** remove the site's `CustomLog` line, and check that no server-wide `CustomLog` applies to it.
+- **Anything in front of the site,** such as Cloudflare, a load balancer or your hosting company, may keep its own logs. Check its settings too.
+
+If the site was already running with access logs on, delete the old log files, including the rotated copies (such as `access.log.1` and `access.log.2.gz`), and remember any backups of them.
+
+Error logs can also contain visitors' addresses. Keep them for as short a time as you can, and limit who can read them.
+
 ## Settings
 
 | `.env` variable | Purpose |
@@ -131,6 +143,8 @@ php artisan optimize
 php artisan queue:restart
 php artisan up
 ```
+
+Updating from a version before December 2026 signs everyone out once, because it removes old sessions that held visitors' internet addresses. Backups made before the update still contain them. Also check your [web server logs](#web-server-logs).
 
 Visitors' browsers pick up the new styles and scripts on their next visit. If you change `public/sw.js` itself in a way that should clear what browsers have saved, raise `CACHE_NAME` (for example `pitovault-v2`).
 

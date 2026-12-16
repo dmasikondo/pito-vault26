@@ -2,10 +2,12 @@
 
 use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\StartPrivateSession;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Session\Middleware\StartSession;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(replace: [StartSession::class => StartPrivateSession::class]);
+
         $middleware->alias([
             'active' => EnsureUserIsActive::class,
             'second-factor' => EnsureSecondFactor::class,
