@@ -29,10 +29,12 @@ composer install && npm install
 cp .env.example .env
 php artisan key:generate
 php artisan pitovault:key        # report encryption key, back it up!
-# edit .env: database, mail, PITOVAULT_ADMIN_EMAIL
+# edit .env: APP_ENV=production, APP_DEBUG=false, database, mail, PITOVAULT_ADMIN_EMAIL
 php artisan migrate --seed        # roles, superadmin, departments
 npm run build
 ```
+
+> ⚠️ **Set `APP_ENV=production` before running the seeder on a live server.** With `APP_ENV=local`, the value in `.env.example`, it also creates demo staff accounts that all have the password `password`.
 
 The seeder creates the first super administrator from `PITOVAULT_ADMIN_EMAIL` and `PITOVAULT_ADMIN_PASSWORD`. If no password is set, a random one is printed **once**, so copy it then.
 
