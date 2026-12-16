@@ -18,7 +18,10 @@ use Throwable;
  */
 class SendReportMessage
 {
-    public function __construct(public StoreReportAttachment $storeAttachment) {}
+    public function __construct(
+        public StoreReportAttachment $storeAttachment,
+        public NotifyReporterMessage $notifyReporterMessage,
+    ) {}
 
     public function fromStaff(Report $report, User $author, string $body): ?ReportMessage
     {
@@ -38,12 +41,19 @@ class SendReportMessage
      */
     public function fromReporter(Report $report, string $body, string $submissionId, array $files = []): ?ReportMessage
     {
-        return $this->save($report, [
+        $message = $this->save($report, [
             'user_id' => null,
             'from_reporter' => true,
             'body' => $body,
             'submission_id' => Str::lower($submissionId),
         ], $files);
+
+        if ($message?->wasRecentlyCreated) {
+            // The message is safely stored; a problem telling staff must not look like a failure to the reporter.
+            rescue(fn () => $this->notifyReporterMessage->handle($message->report));
+        }
+
+        return $message;
     }
 
     /**

@@ -107,6 +107,7 @@ Under **Messages** you can read questions from the people handling your case and
 3. When the status last changed.
 4. The progress timeline.
 5. An outside body you can contact instead, if your organisation has set one up.
+6. Messages with the people handling your case, and the box to reply.
 
 ![Case status flow: Submitted, Received, Under Review, Investigating, Resolved; any open case can be closed; resolved and closed cases can be reopened.](assets/img/status-flow.svg)
 

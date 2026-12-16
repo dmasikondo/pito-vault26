@@ -126,7 +126,7 @@ class StaffProfileTest extends TestCase
             ->assertDontSee($openCase->tracking_token);
 
         $this->assertSame(
-            ['open' => 1, 'high' => 1, 'stale' => 0, 'finished' => 1, 'all' => 2],
+            ['open' => 1, 'reply' => 0, 'high' => 1, 'stale' => 0, 'finished' => 1, 'all' => 2],
             $component->instance()->caseCounts,
         );
 

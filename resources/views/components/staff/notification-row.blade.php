@@ -13,6 +13,7 @@
     $icon = match ($notification->type) {
         App\Notifications\CaseAssignedNotification::class => 'user-plus',
         App\Notifications\CaseStatusChangedNotification::class => 'arrow-path',
+        App\Notifications\ReportMessageReceivedNotification::class => 'chat-bubble-left-right',
         App\Notifications\SensitiveReportReceivedNotification::class => 'shield-exclamation',
         App\Notifications\IntegrityCheckNotification::class => 'link-slash',
         default => 'bell',

@@ -34,6 +34,7 @@ If a case is reassigned away from you or your team while you have it open, the p
 - **Case views** (the tiles at the top of the list) give quick counts and one-click filters.
 - **Search** by case reference (e.g. `WB-7K3QXM`) or by a tracking token, if a reporter has shared theirs with you.
 - **Filter** by status, category, department and priority. Supervisors can switch between **Whole team** and **Mine**.
+- **Reply needed** shows open cases where the reporter wrote the last message. These cases carry a badge until someone replies or the case is finished.
 - The **Stale** filter shows open cases with no status change for 14 days or more (your installation may use a different number). These cases are also marked with a clock badge.
 
 ![The My cases list: count tiles at the top, filters, and a table of cases with status, time in status, priority and assignee.](assets/screenshots/staff-my-cases.png)
@@ -49,6 +50,7 @@ If a case is reassigned away from you or your team while you have it open, the p
 5. **Status**: the moves you are allowed to make, and the reason box.
 6. **Assignment**: supervisors and admins can change it here.
 7. **Priority**.
+8. Messages with the reporter. They see everything written here.
 
 | Section | What's there |
 | --- | --- |
@@ -96,6 +98,7 @@ Use **Write to the reporter** to ask for a detail or say what happens next. The 
 - **Never ask who they are,** or for details that would show it. Ask about what happened, where and when.
 - The reporter can't be alerted, so a reply may take days. They may also write first.
 - Once a case is resolved or closed, nobody can write until it is reopened.
+- When the reporter writes, the assignee and their supervisor are notified, or administrators if nobody is assigned. If several messages arrive before you open the case, you get one notice.
 
 ## Evidence
 
@@ -124,6 +127,7 @@ Priority is **Low**, **Medium** or **High**. Sexual harassment and health and sa
 
 - a case is assigned to you, or to someone in your team (supervisors)
 - a case you are assigned to, or one in your team, changes status
+- a reporter sends a message on a case you are assigned to, or one in your team (administrators, if nobody is assigned)
 - (administrators) a report needs assigning by hand, or the integrity check fails
 
 Each notice also arrives by email. **Emails never contain report content,** only the case reference, category and priority. Select a notice or its email link to open the case.

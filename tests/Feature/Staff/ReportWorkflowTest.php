@@ -839,7 +839,7 @@ class ReportWorkflowTest extends TestCase
         $page = Livewire::test('pages::staff.reports.index');
 
         $this->assertSame(
-            ['open' => 2, 'high' => 1, 'stale' => 0, 'finished' => 1, 'all' => 3],
+            ['open' => 2, 'reply' => 0, 'high' => 1, 'stale' => 0, 'finished' => 1, 'all' => 3],
             collect($page->instance()->caseTiles)->pluck('count', 'key')->all(),
         );
 

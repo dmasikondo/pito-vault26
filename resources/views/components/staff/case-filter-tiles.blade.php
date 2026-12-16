@@ -10,7 +10,7 @@
 --}}
 @props(['tiles', 'label'])
 
-<nav aria-label="{{ $label }}" {{ $attributes->class('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5') }}>
+<nav aria-label="{{ $label }}" {{ $attributes->class('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6') }}>
     @foreach ($tiles as $tile)
         <a
             wire:key="case-tile-{{ $tile['key'] }}"

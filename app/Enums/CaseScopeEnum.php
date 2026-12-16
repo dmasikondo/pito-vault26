@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 enum CaseScopeEnum: string
 {
     case OPEN = 'open';
+    case REPLY_NEEDED = 'reply';
     case HIGH_PRIORITY = 'high';
     case STALE = 'stale';
     case FINISHED = 'finished';
@@ -21,6 +22,7 @@ enum CaseScopeEnum: string
     {
         return match ($this) {
             self::OPEN => __('Open'),
+            self::REPLY_NEEDED => __('Reply needed'),
             self::HIGH_PRIORITY => __('High priority'),
             self::STALE => __('No update in :days days', ['days' => self::staleDays()]),
             self::FINISHED => __('Resolved or closed'),
@@ -35,6 +37,7 @@ enum CaseScopeEnum: string
     {
         return match ($this) {
             self::OPEN => __('No open cases.'),
+            self::REPLY_NEEDED => __('No reporters are waiting for a reply.'),
             self::HIGH_PRIORITY => __('No open high priority cases.'),
             self::STALE => __('No open cases have gone :days days without a status change.', ['days' => self::staleDays()]),
             self::FINISHED => __('No resolved or closed cases.'),
@@ -49,7 +52,7 @@ enum CaseScopeEnum: string
     {
         return match ($this) {
             self::HIGH_PRIORITY => 'red',
-            self::STALE => 'amber',
+            self::STALE, self::REPLY_NEEDED => 'amber',
             default => null,
         };
     }
@@ -64,6 +67,7 @@ enum CaseScopeEnum: string
     {
         return match ($this) {
             self::OPEN => $query->open(),
+            self::REPLY_NEEDED => $query->replyNeeded(),
             self::HIGH_PRIORITY => $query->open()->highPriority(),
             self::STALE => $query->stale(),
             self::FINISHED => $query->closed(),

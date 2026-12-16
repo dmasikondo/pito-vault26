@@ -15,6 +15,9 @@
         <flux:badge size="sm" :color="$report->priorityColor()">{{ $report->priorityLabel() }}</flux:badge>
     </x-slot:badge>
 
+    @if ($report->needsReply())
+        <x-list-card.detail :label="__('Messages')"><flux:badge size="sm" color="amber" icon="chat-bubble-left-right">{{ __('Reply needed') }}</flux:badge></x-list-card.detail>
+    @endif
     <x-list-card.detail :label="__('Status')">
         <flux:badge size="sm" :color="$report->status->color()">{{ $report->status->label() }}</flux:badge>
     </x-list-card.detail>

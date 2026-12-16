@@ -7,6 +7,7 @@ use App\Models\Report;
 use App\Models\ReportActivity;
 use App\Models\ReportMessage;
 use App\Models\User;
+use App\Notifications\ReportMessageReceivedNotification;
 use App\Support\Integrity\IntegrityChain;
 use App\Support\Integrity\IntegrityCheckResult;
 use Carbon\CarbonInterface;
@@ -704,6 +705,12 @@ new #[Title('Report')] class extends Component {
         $this->seenActivityId = $this->latestActivityId();
         $this->seenChangeId = $this->latestActivityId(self::CASE_CHANGE_TYPES);
         $this->seenMessageId = $this->latestMessageId();
+
+        // Read here, so the next message from the reporter sends a new notice.
+        Auth::user()->unreadNotifications()
+            ->where('type', ReportMessageReceivedNotification::class)
+            ->where('data', 'like', "%{$this->report->uuid}%")
+            ->update(['read_at' => now()]);
     }
 
     /**
@@ -765,6 +772,9 @@ new #[Title('Report')] class extends Component {
                 <flux:badge size="sm" :color="$report->status->color()">{{ $report->status->label() }}</flux:badge>
                 <flux:badge size="sm" :color="$report->priorityColor()">{{ __(':priority priority', ['priority' => $report->priorityLabel()]) }}</flux:badge>
                 <flux:badge size="sm">{{ $report->category->label() }}</flux:badge>
+                @if ($report->needsReply())
+                    <flux:badge size="sm" color="amber" icon="chat-bubble-left-right">{{ __('Reply needed') }}</flux:badge>
+                @endif
                 @if ($report->isStale())
                     <flux:badge size="sm" color="amber" icon="clock">
                         {{ __('No update in :days days', ['days' => (int) $this->statusChangedAt->diffInDays(now())]) }}

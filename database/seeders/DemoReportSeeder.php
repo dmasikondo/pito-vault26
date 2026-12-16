@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Actions\Reports\AutoAssignReport;
+use App\Actions\Reports\SendReportMessage;
 use App\Actions\Reports\StoreReportAttachment;
 use App\Enums\ReportCategoryEnum;
 use App\Enums\ReportStatusEnum;
@@ -13,6 +14,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -20,7 +22,7 @@ use RuntimeException;
  *
  * Builds two supervisor teams from the DemoStaffSeeder accounts, then creates
  * eight invented reports and replays their case history (assignment, status
- * changes, notes) through the normal workflow methods, with the clock set back
+ * changes, notes, messages) through the normal workflow methods, with the clock set back
  * so the history spans the last few weeks. Every record is sealed in the
  * integrity chain as it would be in real use.
  *
@@ -42,11 +44,15 @@ class DemoReportSeeder extends Seeder
 
     public const REPORT_COUNT = 8;
 
+    private SendReportMessage $sendMessage;
+
     /** @var array<string, User> */
     private array $staff = [];
 
-    public function run(StoreReportAttachment $storeAttachment): void
+    public function run(StoreReportAttachment $storeAttachment, SendReportMessage $sendMessage): void
     {
+        $this->sendMessage = $sendMessage;
+
         if (! app()->environment('local', 'testing')) {
             throw new RuntimeException('Demo reports are only seeded in local or testing environments.');
         }
@@ -182,6 +188,12 @@ class DemoReportSeeder extends Seeder
         $this->at(6, fn () => $transcript->transitionTo(ReportStatusEnum::UNDER_REVIEW, $this->staff['Tendai Moyo']));
         $this->at(6, fn () => $overtime->transitionTo(ReportStatusEnum::CLOSED, $this->staff['Farai Ndlovu'], 'Duplicate of an earlier report about the same overtime claims.'));
         $this->at(4, fn () => $transcript->transitionTo(ReportStatusEnum::INVESTIGATING, $this->staff['Tendai Moyo']));
+
+        $this->at(15, fn () => $this->sendMessage->fromStaff($quotes, $this->staff['Tendai Moyo'], 'Thank you for this report. Do you remember which two suppliers shared an address?'));
+        $this->at(13, fn () => $this->sendMessage->fromReporter($quotes, 'Yes. Both quotations had the same street address at the top, and the phone numbers were the same.', (string) Str::uuid()));
+        $this->at(12, fn () => $this->sendMessage->fromStaff($quotes, $this->staff['Tendai Moyo'], 'That helps. We have asked for the supplier registration records. You do not need to do anything else for now.'));
+        $this->at(5, fn () => $this->sendMessage->fromStaff($transcript, $this->staff['Tendai Moyo'], 'Were you told how much to pay, and was anything put in writing?'));
+        $this->at(2, fn () => $this->sendMessage->fromReporter($transcript, 'I was told 20 dollars in cash. Nothing was written down, but the fee was mentioned in front of other students.', (string) Str::uuid()));
 
         $attendance = $this->report(3, [
             'subject' => 'Attendance registers signed for absent staff',

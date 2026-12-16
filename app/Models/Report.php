@@ -233,6 +233,20 @@ class Report extends Model
             && $this->statusChangedAt()->lte(now()->subDays((int) config('pitovault.stale_case_days')));
     }
 
+    /**
+     * An open case where the reporter wrote the last message.
+     */
+    public function needsReply(): bool
+    {
+        if (! $this->isOpen()) {
+            return false;
+        }
+
+        return array_key_exists('reply_needed', $this->attributes)
+            ? (bool) $this->attributes['reply_needed']
+            : (bool) $this->messages()->reorder()->latest('id')->value('from_reporter');
+    }
+
     public function isAssignedTo(User $user): bool
     {
         return $this->assigned_to !== null && $this->assigned_to === $user->id;
@@ -476,6 +490,38 @@ class Report extends Model
                 'COALESCE(('.$lastStatusChange->toSql().'), reports.created_at) <= ?',
                 [...$lastStatusChange->getBindings(), now()->subDays((int) config('pitovault.stale_case_days'))],
             );
+    }
+
+    /**
+     * Add a reply_needed column for needsReply(), so lists avoid a query per case.
+     */
+    public function scopeWithReplyNeeded(Builder $query): Builder
+    {
+        return $query->addSelect(['reply_needed' => self::lastMessageFromReporterQuery()]);
+    }
+
+    /**
+     * Open cases where the reporter wrote the last message: the same rule as
+     * needsReply(), for use in queries.
+     */
+    public function scopeReplyNeeded(Builder $query): Builder
+    {
+        return $query->open()->whereRaw('('.self::lastMessageFromReporterQuery()->toSql().')');
+    }
+
+    /**
+     * Whether the reporter wrote the last message on each case, as a subquery
+     * correlated on reports.id. It has no bindings.
+     *
+     * @return Builder<ReportMessage>
+     */
+    private static function lastMessageFromReporterQuery(): Builder
+    {
+        return ReportMessage::query()
+            ->select('from_reporter')
+            ->whereColumn('report_messages.report_id', 'reports.id')
+            ->orderByDesc('id')
+            ->limit(1);
     }
 
     /**

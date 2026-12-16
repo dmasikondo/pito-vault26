@@ -22,7 +22,7 @@ new #[Title('Reports')] class extends Component {
     #[Url]
     public string $search = '';
 
-    /** Empty (any status), open, finished, stale, or a ReportStatusEnum value. */
+    /** Empty (any status), open, finished, stale, reply, or a ReportStatusEnum value. */
     #[Url]
     public string $status = '';
 
@@ -63,10 +63,12 @@ new #[Title('Reports')] class extends Component {
     {
         return $this->narrowedQuery()
             ->withStatusChangedAt()
+            ->withReplyNeeded()
             ->with(['assignee', 'department'])
             ->when($this->status === 'open', fn ($query) => $query->open())
             ->when($this->status === 'finished', fn ($query) => $query->closed())
             ->when($this->status === 'stale', fn ($query) => $query->stale())
+            ->when($this->status === 'reply', fn ($query) => $query->replyNeeded())
             ->when(ReportStatusEnum::tryFrom($this->status), fn ($query, $status) => $query->where('status', $status->value))
             ->when(in_array((int) $this->priority, Report::PRIORITIES, strict: true), fn ($query) => $query->where('priority', (int) $this->priority))
             ->orderByDesc('priority')
@@ -160,6 +162,7 @@ new #[Title('Reports')] class extends Component {
     {
         return match ($scope) {
             CaseScopeEnum::OPEN => ['status' => 'open', 'priority' => ''],
+            CaseScopeEnum::REPLY_NEEDED => ['status' => 'reply', 'priority' => ''],
             CaseScopeEnum::HIGH_PRIORITY => ['status' => 'open', 'priority' => '3'],
             CaseScopeEnum::STALE => ['status' => 'stale', 'priority' => ''],
             CaseScopeEnum::FINISHED => ['status' => 'finished', 'priority' => ''],
@@ -244,6 +247,7 @@ new #[Title('Reports')] class extends Component {
             <flux:select.option value="open">{{ __('Open cases') }}</flux:select.option>
             <flux:select.option value="finished">{{ __('Resolved or closed') }}</flux:select.option>
             <flux:select.option value="stale">{{ __('Stale (no update in :days days)', ['days' => (int) config('pitovault.stale_case_days')]) }}</flux:select.option>
+            <flux:select.option value="reply">{{ __('Reply needed') }}</flux:select.option>
             @foreach (App\Enums\ReportStatusEnum::cases() as $statusOption)
                 <flux:select.option wire:key="status-{{ $statusOption->value }}" :value="$statusOption->value">{{ $statusOption->label() }}</flux:select.option>
             @endforeach
@@ -334,6 +338,9 @@ new #[Title('Reports')] class extends Component {
                                 {{ $report->subject }}
                             </flux:link>
                             <span class="font-mono text-xs text-zinc-500">{{ $report->reference }}</span>
+                            @if ($report->needsReply())
+                                <flux:badge size="sm" color="amber" icon="chat-bubble-left-right" class="ml-1">{{ __('Reply needed') }}</flux:badge>
+                            @endif
                         </flux:table.cell>
                         <flux:table.cell class="min-w-48 whitespace-normal">
                             {{ $report->category->label() }}
