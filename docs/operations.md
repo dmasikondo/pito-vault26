@@ -54,7 +54,7 @@ Production needs two background processes. Without them, things fail quietly.
 | Process | What breaks without it |
 | --- | --- |
 | **Queue worker** (`php artisan queue:work`) | Notification **emails and push notifications** are never sent: case assigned, status changed, manual assignment needed, integrity results. In-app notifications still appear, but emails and pushes pile up in the `jobs` table. |
-| **Scheduler** (`php artisan schedule:run` every minute) | The daily 06:00 integrity check and its email to administrators never run. |
+| **Scheduler** (`php artisan schedule:run` every minute) | The daily 06:00 integrity check and its email to administrators never run, and expired counts used for the report limits aren't deleted (`pitovault:prune-cache`, every hour). |
 
 **Queue worker with Supervisor** (Linux), e.g. `/etc/supervisor/conf.d/pitovault-worker.conf`:
 
@@ -112,6 +112,11 @@ Error logs can also contain visitors' addresses. Keep them for as short a time a
 | `PITOVAULT_ADMIN_EMAIL`, `PITOVAULT_ADMIN_PASSWORD` | The first super administrator, used by the seeder. |
 | `PITOVAULT_REQUIRE_SECOND_FACTOR` | Whether staff must set up an authenticator app or passkey before they can open the staff area (default: on, except when `APP_ENV=local`). Keep it on for a live site. |
 | `PITOVAULT_ONION_URL` | Tor address, shown on the home page when set. |
+| `PITOVAULT_REPORTS_PER_HOUR` | Reports one internet connection can send in an hour (default 20). Form mistakes don't count. Keep it generous, because an office or a mobile network can share one address. |
+| `PITOVAULT_SHARED_REPORTS_PER_HOUR` | The same for everyone on the Tor address together, because the server can't tell them apart (default 100). |
+| `PITOVAULT_WRONG_TOKENS` | Wrong tracking tokens one connection can enter in 10 minutes (default 20). Correct tokens never count. |
+| `PITOVAULT_SHARED_WRONG_TOKENS` | The same for everyone on the Tor address together (default 100). |
+| `TRUSTED_PROXIES` | Addresses of proxies in front of the site, separated by commas. See [Behind a proxy](#behind-a-proxy-or-load-balancer). |
 | `PITOVAULT_POLICY_URL` | Link to your whistleblower policy, shown at the foot of the report form when set. |
 | `PITOVAULT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |
 | `PITOVAULT_STALE_CASE_DAYS` | Days without a status change before a case is marked stale (default 14). |
@@ -125,6 +130,22 @@ Error logs can also contain visitors' addresses. Keep them for as short a time a
 | `PITOVAULT_PUSH_PUBLIC_KEY`, `PITOVAULT_PUSH_PRIVATE_KEY` | Keys for staff push notifications (created by `php artisan pitovault:push-keys`). Without them, push is off and staff get notices in PitoVault and by email only. Back them up: new keys turn push off on every device until staff turn it on again. Push needs HTTPS. |
 | `PITOVAULT_PUSH_SUBJECT` | A contact address push services can use if something goes wrong, as `mailto:` (default: `mailto:` and `PITOVAULT_ADMIN_EMAIL`). |
 | `PITOVAULT_AI_CONTEXT_CHARACTERS` | How much of the help guides is sent with each question, in characters (default 12000). Only the sections most relevant to the question are sent. |
+
+### Behind a proxy or load balancer
+
+If visitors reach the site through Cloudflare, a load balancer or another proxy, set `TRUSTED_PROXIES` to its addresses. Otherwise every visitor seems to come from the proxy, and one busy hour could block all reporters. Leave it empty when visitors connect straight to your web server. Don't use `*` unless the server can only be reached through the proxy, because visitors could then fake their address to get around the limits.
+
+### Protecting the Tor address from flooding
+
+Everyone on the Tor address shares one allowance, so one person could use it up and block other Tor reporters for up to an hour. Tor has its own protection, which makes heavy users do extra work. With Tor 0.4.8 or newer, add this below your `HiddenServicePort` line in `torrc`, then restart Tor:
+
+```
+HiddenServicePoWDefensesEnabled 1
+```
+
+Some Tor packages are built without this feature. If Tor refuses to start, remove the line.
+
+### AI limits
 
 Free AI tiers have per-minute and daily limits shared by everyone using the site. On Groq's free tier that is roughly one question a minute across all visitors. When the limit is reached, visitors see "The assistant isn't available right now" and can try again shortly. Questions that need a web search use several times more of the limit. A paid plan or another provider raises the limit.
 

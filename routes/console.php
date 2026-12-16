@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('pitovault:verify-integrity --notify')->dailyAt('06:00');
+Schedule::command('pitovault:prune-cache')->hourly();

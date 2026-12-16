@@ -274,6 +274,9 @@
                         this.goTo(onlyCategory ? 1 : 2);
                     } else if (xhr.status === 413) {
                         this.submitError = 'Your files are too large to upload. Each file must be 2 MB or smaller.';
+                    } else if (xhr.status === 429) {
+                        const minutes = Math.max(1, Math.ceil(Number(xhr.getResponseHeader('Retry-After')) / 60));
+                        this.submitError = `Too many reports have been sent from your connection. Your report has not been sent. Keep this page open and try again in about ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`;
                     } else if (xhr.status === 419) {
                         this.submitError = 'Your session expired. Refresh the page and submit again.';
                     } else {

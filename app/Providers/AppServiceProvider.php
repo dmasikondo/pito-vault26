@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Middleware\EnsureSecondFactor;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Support\PrivateSessionHandler;
+use App\Support\PublicFormLimits;
 use App\Support\Push\PushSender;
 use App\Support\Push\VapidToken;
 use App\Support\ReportEncrypter;
@@ -40,6 +41,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSessions();
+        PublicFormLimits::register();
 
         // Also check these on every action taken from a page that is already open.
         Livewire::addPersistentMiddleware([

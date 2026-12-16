@@ -15,6 +15,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\View\View;
 use Throwable;
 
@@ -66,7 +67,8 @@ class ReportController extends Controller
         // The report is safely stored; a problem assigning it must not fail the reporter's submission.
         rescue(fn () => $autoAssignReport->handle($report));
 
-        $confirmationUrl = route('report.submitted', ['token' => $report->tracking_token]);
+        // Signed, so the limit on wrong tokens never hides a reporter's own token from them.
+        $confirmationUrl = url(URL::signedRoute('report.submitted', ['token' => $report->tracking_token], absolute: false));
 
         if ($request->expectsJson()) {
             return response()->json(['redirect' => $confirmationUrl]);

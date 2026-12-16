@@ -2,7 +2,9 @@
 
 @section('code', '429')
 @section('headline', 'Too many requests')
-@section('message', "You've made too many requests in a short time. Please wait a minute, then try again.")
+@section('message', request()->routeIs('report.store')
+    ? 'Too many reports have been sent from your connection. Your report has not been sent. Go back in your browser to keep what you wrote, and try again within the hour.'
+    : "You've made too many requests in a short time. Please wait a while, then try again.")
 
 @section('illustration')
     <path class="f-surface st" d="M92 236a148 148 0 0 1 296 0Z" />

@@ -125,6 +125,9 @@ An exact day can point to the one person who was there. A month and year is usua
 ### What if I lose my connection when I submit?
 If your connection drops while you're filling in the form, a "You're offline" notice appears at the top and you can keep writing. If you submit while offline, the form waits and sends your report, files included, as soon as your connection returns. Keep the page open until then: your report is held only in that page, not saved on your device, so closing or reloading it loses the report. Choose **Cancel and keep editing** to stop waiting.
 
+### It says too many reports have been sent.
+There is a limit on how many reports can come from one internet connection in an hour. If you share a connection, for example at an office, on a mobile network or through the Tor address, other people's reports may have used it up. Your report has not been sent, but nothing you wrote is lost. Keep the page open and select **Submit report** again after the time shown, or use another connection that you trust. The tracking page has a similar limit on wrong tokens.
+
 ### My file was rejected.
 Check that it is a JPG, PNG, WEBP or PDF and no larger than 2 MB. You can attach at most 2 files. Large photos can usually be made smaller by taking a screenshot of them, or by sending a lower resolution from your phone's share menu.
 

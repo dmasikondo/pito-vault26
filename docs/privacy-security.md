@@ -38,6 +38,9 @@ Your report is stored with no name or account. Staff see only what you wrote and
 
 PitoVault doesn't save the internet address you connect from, or details of your browser. But as with any website, your address still reaches the server, and the organisation's web server or hosting company may keep its own logs. Your workplace network may also record that you visited. This is the main reason to use Tor, or a network that isn't connected to your workplace.
 
+### Why are there limits on the public forms?
+They stop floods of fake submissions and repeated guessing. To count, PitoVault keeps a scrambled code made from your internet address, never the address itself. It expires within an hour, and the secret used to scramble it changes daily. See [if you reach the limit](reporting.md#it-says-too-many-reports-have-been-sent).
+
 ### What is the Quick exit button?
 It takes you straight to an ordinary website and replaces the report form in your browser history, so pressing Back doesn't return to it.
 
@@ -66,6 +69,7 @@ The warning on the report form that spots details which could identify you runs 
 | Records over time | Every report, evidence file and case log entry is sealed into a chained-hash log. A daily check emails the latest seal code to administrators as an outside record. See [Integrity checks](admin-guide.md#integrity-checks). |
 | Emails to staff | Never include report content, only the case reference, category and priority. |
 | Staff sign-in | Needs an authenticator app or a passkey as well as, or instead of, a password. Staff are emailed when one is added. |
+| Public forms | Limits per connection on sending reports and entering wrong tracking tokens, counted without storing internet addresses. |
 | Staff access | Investigators see only their own cases, and supervisors only their team's. Reports about a department are kept away from its staff by default. |
 | Source code | Open source, so anyone can check how it works. |
 

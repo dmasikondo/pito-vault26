@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -84,7 +85,7 @@ class ReportSubmissionTest extends TestCase
         $report = Report::first();
         $this->assertNotNull($report);
 
-        $response->assertRedirect(route('report.submitted', $report->tracking_token));
+        $response->assertRedirect(url(URL::signedRoute('report.submitted', $report->tracking_token, absolute: false)));
     }
 
     public function test_tracking_token_is_auto_generated_in_expected_format(): void
@@ -385,7 +386,7 @@ class ReportSubmissionTest extends TestCase
 
         $report = Report::first();
         $response->assertOk()
-            ->assertExactJson(['redirect' => route('report.submitted', $report->tracking_token)]);
+            ->assertExactJson(['redirect' => url(URL::signedRoute('report.submitted', $report->tracking_token, absolute: false))]);
         $this->assertCount(1, $report->attachments);
     }
 

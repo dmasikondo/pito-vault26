@@ -18,10 +18,10 @@ Route::view('offline/home', 'welcome', ['offlineCopy' => true])->name('offline.h
 // ── Anonymous report submission (no auth) ─────────────────────────────────────
 Route::prefix('report')->name('report.')->group(function () {
     Route::get('submit', [ReportController::class, 'create'])->name('create');
-    Route::post('submit', [ReportController::class, 'store'])->name('store');
-    Route::get('submitted/{token}', [ReportController::class, 'submitted'])->name('submitted');
+    Route::post('submit', [ReportController::class, 'store'])->middleware('throttle:report-submit')->name('store');
+    Route::get('submitted/{token}', [ReportController::class, 'submitted'])->middleware('throttle:report-token')->name('submitted');
     Route::get('track', [ReportController::class, 'trackForm'])->name('track');
-    Route::post('track', [ReportController::class, 'track'])->name('track.submit');
+    Route::post('track', [ReportController::class, 'track'])->middleware('throttle:report-token')->name('track.submit');
 });
 
 // ── Authenticated staff area ──────────────────────────────────────────────────

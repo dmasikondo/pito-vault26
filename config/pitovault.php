@@ -71,6 +71,26 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Limits on the public forms
+    |--------------------------------------------------------------------------
+    |
+    | How many reports one connection can send in an hour, and how many wrong
+    | tracking tokens it can enter in 10 minutes. Keep these generous: people
+    | in one office or on one mobile network can share an address. Everyone
+    | using the Tor address shares the larger "shared" allowance, because the
+    | server cannot tell them apart.
+    |
+    */
+
+    'limits' => [
+        'reports_per_hour' => (int) env('PITOVAULT_REPORTS_PER_HOUR', 20),
+        'shared_reports_per_hour' => (int) env('PITOVAULT_SHARED_REPORTS_PER_HOUR', 100),
+        'wrong_tokens' => (int) env('PITOVAULT_WRONG_TOKENS', 20),
+        'shared_wrong_tokens' => (int) env('PITOVAULT_SHARED_WRONG_TOKENS', 100),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Quick exit
     |--------------------------------------------------------------------------
     |

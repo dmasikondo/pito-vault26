@@ -290,7 +290,7 @@ Gmail needs an app password. See [Mail](docs/operations.md#mail).
 | Process | Without it |
 | --- | --- |
 | **Queue worker:** `php artisan queue:work` | Notification emails and push notifications are never sent |
-| **Scheduler:** `php artisan schedule:run`, every minute | The daily 06:00 integrity check never runs |
+| **Scheduler:** `php artisan schedule:run`, every minute | The daily 06:00 integrity check never runs, and expired report-limit counts aren't deleted |
 
 The scheduler is one cron entry (`sudo crontab -e -u www-data`):
 
@@ -324,6 +324,8 @@ Restart Tor, then read your address from `/var/lib/tor/pitovault/hostname`. Add 
 PITOVAULT_ONION_URL=http://your-address.onion
 ```
 
+Tor visitors share one, larger limit on reports. See [protecting the Tor address from flooding](docs/operations.md#protecting-the-tor-address-from-flooding).
+
 Back up the `HiddenServiceDir` folder privately: whoever holds its key controls the address.
 
 ### First sign-in checklist
@@ -353,6 +355,9 @@ The main PitoVault settings in `.env`. The [operations guide](docs/operations.md
 | `PITOVAULT_ENCRYPTION_KEY` | Encrypts reports and evidence. **Required.** | none |
 | `PITOVAULT_ADMIN_EMAIL`, `PITOVAULT_ADMIN_PASSWORD` | First super administrator, used when seeding | `admin@example.com`, random password |
 | `PITOVAULT_REQUIRE_SECOND_FACTOR` | Staff must set up an authenticator app or passkey | on, except when `APP_ENV=local` |
+| `PITOVAULT_REPORTS_PER_HOUR` | Reports one internet connection can send in an hour | `20` |
+| `PITOVAULT_WRONG_TOKENS` | Wrong tracking tokens one connection can enter in 10 minutes | `20` |
+| `TRUSTED_PROXIES` | Your proxy's addresses. **Required behind Cloudflare or a load balancer**, or all visitors share one limit. | none |
 | `PITOVAULT_ONION_URL` | Tor address shown on the home page | hidden |
 | `PITOVAULT_POLICY_URL` | Whistleblower policy link on the report form | hidden |
 | `PITOVAULT_OUTSIDE_CONTACT` | Independent body shown to reporters | hidden |
@@ -369,6 +374,7 @@ The main PitoVault settings in `.env`. The [operations guide](docs/operations.md
 | `php artisan pitovault:key` | Creates the report encryption key. Never replaces an existing one. |
 | `php artisan pitovault:reset-sign-in {email}` | Removes a locked-out person's authenticator app and passkeys, and emails a set-password link. |
 | `php artisan pitovault:push-keys` | Creates the push notification keys. Never replaces existing ones. |
+| `php artisan pitovault:prune-cache` | Deletes expired cache entries, including report-limit counts. Runs every hour. |
 | `php artisan pitovault:verify-integrity` | Checks the whole chain. `--files` also checks every evidence file, and `--notify` emails administrators. |
 
 ## Updating

@@ -57,7 +57,7 @@
     {{-- Actions --}}
     <div class="flex flex-col gap-3 sm:flex-row sm:justify-center">
         <flux:button
-            :href="route('report.submitted', $report->tracking_token)"
+            :href="url()->full()"
             variant="ghost"
             class="w-full sm:w-auto"
         >
