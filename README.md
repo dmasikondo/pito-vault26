@@ -57,7 +57,7 @@ The default departments and report categories suit a polytechnic (Harare Polytec
 - Supervisor teams with workload balance and comparison
 - Metrics with CSV export
 - In-app and email notifications, plus optional browser push that carries no case details
-- Two-factor authentication and passkeys
+- Required two-step sign-in: every staff member needs an authenticator app or a passkey
 - Integrity page for checking every sealed record
 
 **Optional AI help assistant.** Off by default. It answers questions about using PitoVault from the guides in `docs/`. Questions go to the AI provider you choose; reports, evidence and case notes are never sent.
@@ -325,7 +325,8 @@ Back up the `HiddenServiceDir` folder privately: whoever holds its key controls 
 
 ### First sign-in checklist
 
-- [ ] Change the super administrator's password, and turn on two-factor authentication or a passkey (**Settings → Security**)
+- [ ] Sign in, set up an authenticator app or passkey when asked, and change the super administrator's password (**Settings → Security**)
+- [ ] Add a second super administrator, so one can reset the other's sign-in
 - [ ] Add staff, then build teams (**Staff**, **Teams**)
 - [ ] Choose whether reports are assigned automatically (**Settings → Case assignment**)
 - [ ] Submit a test report, track it, and check the notification email arrives. Reports can't be deleted in the app, so do this before going live and label it clearly as a test.
@@ -348,6 +349,7 @@ The main PitoVault settings in `.env`. The [operations guide](docs/operations.md
 | --- | --- | --- |
 | `PITOVAULT_ENCRYPTION_KEY` | Encrypts reports and evidence. **Required.** | none |
 | `PITOVAULT_ADMIN_EMAIL`, `PITOVAULT_ADMIN_PASSWORD` | First super administrator, used when seeding | `admin@example.com`, random password |
+| `PITOVAULT_REQUIRE_SECOND_FACTOR` | Staff must set up an authenticator app or passkey | on, except when `APP_ENV=local` |
 | `PITOVAULT_ONION_URL` | Tor address shown on the home page | hidden |
 | `PITOVAULT_POLICY_URL` | Whistleblower policy link on the report form | hidden |
 | `PITOVAULT_OUTSIDE_CONTACT` | Independent body shown to reporters | hidden |
@@ -362,6 +364,7 @@ The main PitoVault settings in `.env`. The [operations guide](docs/operations.md
 | Command | What it does |
 | --- | --- |
 | `php artisan pitovault:key` | Creates the report encryption key. Never replaces an existing one. |
+| `php artisan pitovault:reset-sign-in {email}` | Removes a locked-out person's authenticator app and passkeys, and emails a set-password link. |
 | `php artisan pitovault:push-keys` | Creates the push notification keys. Never replaces existing ones. |
 | `php artisan pitovault:verify-integrity` | Checks the whole chain. `--files` also checks every evidence file, and `--notify` emails administrators. |
 

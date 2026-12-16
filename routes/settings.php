@@ -9,12 +9,15 @@ Route::middleware(['auth', 'active'])->group(function () {
 });
 
 Route::middleware(['auth', 'verified', 'active'])->group(function () {
-    Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
-    Route::livewire('settings/notifications', 'pages::settings.notifications')->name('notifications.edit');
+    Route::middleware('second-factor')->group(function () {
+        Route::livewire('settings/appearance', 'pages::settings.appearance')->name('appearance.edit');
+        Route::livewire('settings/notifications', 'pages::settings.notifications')->name('notifications.edit');
 
-    // Organisation-wide settings — admins only (checked on the page)
-    Route::livewire('settings/case-assignment', 'pages::settings.case-assignment')->name('case-assignment.edit');
+        // Organisation-wide settings — admins only (checked on the page)
+        Route::livewire('settings/case-assignment', 'pages::settings.case-assignment')->name('case-assignment.edit');
+    });
 
+    // Stays open without a second sign-in step, because it is where one is set up
     Route::livewire('settings/security', 'pages::settings.security')
         ->middleware([
             'password.confirm',

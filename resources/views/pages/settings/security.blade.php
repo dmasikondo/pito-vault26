@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\User;
 use App\Traits\PasswordValidationRules;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,10 @@ new #[Title('Security settings')] class extends Component {
     #[Locked]
     public array $passkeys = [];
 
+    /** Whether the page was opened while a second sign-in step still had to be set up. */
+    #[Locked]
+    public bool $setupWasNeeded = false;
+
     public bool $showDeleteModal = false;
 
     #[Locked]
@@ -61,6 +66,8 @@ new #[Title('Security settings')] class extends Component {
         if ($this->canManagePasskeys) {
             $this->loadPasskeys();
         }
+
+        $this->setupWasNeeded = auth()->user()->needsSecondFactor();
     }
 
     /**
@@ -130,6 +137,12 @@ new #[Title('Security settings')] class extends Component {
 
         $passkey = auth()->user()->passkeys()->findOrFail($this->deletingPasskeyId);
 
+        if ($this->isLastSecondFactor(passkey: true)) {
+            $this->closeDeleteModal();
+
+            return;
+        }
+
         $deletePasskey(auth()->user(), $passkey);
 
         $this->closeDeleteModal();
@@ -160,9 +173,34 @@ new #[Title('Security settings')] class extends Component {
      */
     public function disable(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
     {
+        if ($this->isLastSecondFactor(passkey: false)) {
+            return;
+        }
+
         $disableTwoFactorAuthentication(auth()->user());
 
         $this->twoFactorEnabled = false;
+    }
+
+    /**
+     * Whether removing a passkey, or else the authenticator app, would leave
+     * the account with only a password. Explains why when it would.
+     */
+    private function isLastSecondFactor(bool $passkey): bool
+    {
+        $user = auth()->user();
+
+        $keepsAnother = $passkey
+            ? $user->hasEnabledTwoFactorAuthentication() || $user->passkeys()->count() > 1
+            : $user->hasPasskeysEnabled();
+
+        if ($keepsAnother || ! User::secondFactorRequired()) {
+            return false;
+        }
+
+        Flux::toast(variant: 'danger', text: __('This is your only second sign-in step. Add another one before you remove it.'));
+
+        return true;
     }
 }; ?>
 
@@ -170,6 +208,27 @@ new #[Title('Security settings')] class extends Component {
     @include('partials.settings-heading')
 
     <flux:heading class="sr-only">{{ __('Security settings') }}</flux:heading>
+
+    @if (auth()->user()->needsSecondFactor())
+        <flux:callout variant="warning" icon="shield-exclamation" class="mb-6" data-second-factor="needed">
+            <flux:callout.heading>{{ __('Protect your account to continue') }}</flux:callout.heading>
+            <flux:callout.text>
+                {{ __('Your account can open confidential reports, so a password alone is not enough. Set up an authenticator app (under Two-factor authentication) or add a passkey below. The rest of the staff area opens as soon as you have one.') }}
+            </flux:callout.text>
+        </flux:callout>
+    @elseif ($setupWasNeeded)
+        <flux:callout variant="success" icon="shield-check" class="mb-6" data-second-factor="done">
+            <flux:callout.heading>{{ __('Your account is protected') }}</flux:callout.heading>
+            <flux:callout.text>
+                @if ($twoFactorEnabled)
+                    {{ __('Save your recovery codes somewhere safe. Each one lets you sign in once if you lose your phone.') }}
+                @else
+                    {{ __('From now on, choose "Sign in with a passkey" on the sign-in page. Your password alone no longer opens your account.') }}
+                @endif
+                <flux:callout.link :href="route('dashboard')" wire:navigate>{{ __('Go to the dashboard') }}</flux:callout.link>
+            </flux:callout.text>
+        </flux:callout>
+    @endif
 
     <x-pages::settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
         <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">

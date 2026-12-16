@@ -9,11 +9,10 @@ use App\Models\User;
 use App\Notifications\StaffEmailChangedNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Str;
 
 class UpdateStaffMember
 {
-    public function __construct(public CreateStaffMember $createStaffMember) {}
+    public function __construct(public CreateStaffMember $createStaffMember, public ResetStaffSignIn $resetStaffSignIn) {}
 
     /**
      * Apply an administrator's changes to a staff account and record each
@@ -117,17 +116,7 @@ class UpdateStaffMember
     {
         Notification::route('mail', $oldEmail)->notify(new StaffEmailChangedNotification($user->first_name));
 
-        $user->forceFill([
-            'password' => Str::password(64),
-            'remember_token' => Str::random(60),
-        ])->save();
-
-        if (config('session.driver') === 'database') {
-            DB::connection(config('session.connection'))
-                ->table(config('session.table', 'sessions'))
-                ->where('user_id', $user->id)
-                ->delete();
-        }
+        $this->resetStaffSignIn->revokeAccess($user);
 
         $this->createStaffMember->sendInvitation($user, afterEmailChange: true);
     }

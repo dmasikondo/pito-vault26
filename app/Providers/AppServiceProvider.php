@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureSecondFactor;
+use App\Http\Middleware\EnsureUserIsActive;
 use App\Support\Push\PushSender;
 use App\Support\Push\VapidToken;
 use App\Support\ReportEncrypter;
@@ -10,6 +12,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +36,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+
+        // Also check these on every action taken from a page that is already open.
+        Livewire::addPersistentMiddleware([
+            EnsureUserIsActive::class,
+            EnsureSecondFactor::class,
+        ]);
     }
 
     /**

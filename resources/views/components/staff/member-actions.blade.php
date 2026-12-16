@@ -5,9 +5,10 @@
     Edit, resend-invite and activate/deactivate buttons for a staff member, shown only where the viewer is allowed.
     The buttons call resendInvitation() and toggleActive() on the surrounding Livewire page,
     which gets them from App\Traits\ManagesStaffAccounts.
+    Use with-reset to add the Reset sign-in button, which calls resetSignIn().
     Use full-width on small screens so the buttons are easy to tap.
 --}}
-@props(['member', 'fullWidth' => false])
+@props(['member', 'fullWidth' => false, 'withReset' => false])
 
 <div {{ $attributes->class(['flex gap-2', 'justify-end' => ! $fullWidth]) }}>
     @can('editStaffAccount', $member)
@@ -32,6 +33,19 @@
             {{ __('Resend invite') }}
         </flux:button>
     @endcan
+    @if ($withReset)
+        @can('editStaffAccount', $member)
+            <flux:button
+                :size="$fullWidth ? 'sm' : 'xs'"
+                variant="ghost"
+                wire:click="resetSignIn('{{ $member->uuid }}')"
+                wire:confirm="{{ __('Reset sign-in for this person? They will be signed out. Their password, authenticator app and passkeys will stop working, and they will get an email to set a new password.') }}"
+                @class(['flex-1' => $fullWidth])
+            >
+                {{ __('Reset sign-in') }}
+            </flux:button>
+        @endcan
+    @endif
     @can('deactivate', $member)
         <flux:button
             :size="$fullWidth ? 'sm' : 'xs'"

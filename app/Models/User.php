@@ -17,6 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\Features;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 
@@ -339,6 +340,31 @@ class User extends Authenticatable implements PasskeyUser
     public function assignedReports(): HasMany
     {
         return $this->hasMany(Report::class, 'assigned_to');
+    }
+
+    // ── Second sign-in step ───────────────────────────────────────────────
+
+    /**
+     * Whether staff must protect their account with an authenticator app or a passkey.
+     */
+    public static function secondFactorRequired(): bool
+    {
+        return config('pitovault.require_second_factor')
+            && (Features::canManageTwoFactorAuthentication() || Features::canManagePasskeys());
+    }
+
+    public function hasSecondFactor(): bool
+    {
+        return $this->hasEnabledTwoFactorAuthentication()
+            || ($this->relationLoaded('passkeys') ? $this->passkeys->isNotEmpty() : $this->hasPasskeysEnabled());
+    }
+
+    /**
+     * Whether the staff area stays closed until this account is protected.
+     */
+    public function needsSecondFactor(): bool
+    {
+        return static::secondFactorRequired() && ! $this->hasSecondFactor();
     }
 
     // ── State helpers ─────────────────────────────────────────────────────

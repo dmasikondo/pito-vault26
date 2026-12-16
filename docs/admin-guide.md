@@ -40,6 +40,8 @@ If the email doesn't arrive, open their profile and use the button to resend the
   - Changing someone's email signs them out and sends a set-password link to the new address. The old address is told about the change.
   - Moving someone into the department of cases they hold shows a **Possible conflict of interest** warning. You can still save, but consider reassigning those cases.
 - **Deactivate** someone who leaves or should lose access. They are signed out at once and no longer appear for new assignments. Reassign their open cases: they stay assigned until you do.
+- **Reset sign-in**, on a person's profile, is for someone who lost their phone or passkey. It signs them out, removes their authenticator app and passkeys, stops their password working and emails them a link to set a new one. Check that the request really comes from them first, for example by phone or in person. It is recorded in the **Account history**. Administrators can reset supervisors and investigators; super administrators can reset everyone but themselves.
+- **No 2FA** in the **Staff** list marks people who have no authenticator app or passkey yet. They can't open any cases until they do. Follow up with them, because until then their password is all that protects the account.
 - Limits that protect the system:
   - Administrators can't edit or deactivate other administrators.
   - Nobody can deactivate or delete their own account.

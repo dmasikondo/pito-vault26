@@ -12,7 +12,12 @@ This guide is for **investigators** and **supervisors**. Administrators can do e
 
 ## Signing in
 
-Your administrator creates your account, and you receive an email with a link to set your password. After signing in, go to **Settings → Security** to turn on two-factor authentication or add a passkey. Both are strongly recommended, because your account can read confidential reports.
+Your administrator creates your account, and you receive an email with a link to set your password. The first time you sign in, PitoVault takes you to **Settings → Security** to protect your account, because it can open confidential reports. The rest of the staff area stays closed until you set up one of these:
+
+- **An authenticator app** (select **Enable 2FA**): an app on your phone that shows a new code every 30 seconds. You then sign in with your password and a code. Save the recovery codes somewhere safe: each one lets you sign in once without your phone.
+- **A passkey** (select **Add passkey**): sign in with your fingerprint, face, screen lock or a security key. If a passkey is all you have, choose **Sign in with a passkey** every time, because your password alone won't open your account.
+
+Setting up both is safest, so you have a spare. You get an email whenever one is added. If it wasn't you, tell your administrator at once. You can't remove your only one, so add another first.
 
 ## Which cases you see
 
@@ -125,6 +130,12 @@ To get a notification on your device even when PitoVault is closed, open **Setti
 **Metrics** shows case counts and charts for the cases you can see, over a date range you choose: new reports, cases by status, category and department, and so on. You can export each section as a CSV file.
 
 ## Frequently asked questions
+
+### I lost my phone or passkey and can't sign in.
+If you saved recovery codes, select **login using a recovery code** on the code page and enter one. Otherwise ask an administrator to **reset your sign-in**. You will get an email to set a new password, and then set up an authenticator app or passkey again.
+
+### My passkey doesn't work on the Tor address.
+A passkey works only on the web address where it was added. To use the Tor address, set up an authenticator app.
 
 ### I was told a case was assigned to me but I can't find it.
 Check that **My Cases** isn't filtered: select **Clear filters**. If it still isn't there, the case may have been reassigned since. The case log shows who it went to.

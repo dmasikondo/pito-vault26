@@ -30,6 +30,7 @@ class StaffActivity extends Model
         'role' => 'Role',
         'department' => 'Department',
         'supervisor' => 'Supervisor',
+        'sign_in' => 'Sign-in',
     ];
 
     public function user(): BelongsTo

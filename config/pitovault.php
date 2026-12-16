@@ -45,6 +45,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Second sign-in step for staff
+    |--------------------------------------------------------------------------
+    |
+    | Staff must set up an authenticator app or a passkey before they can open
+    | the staff area. On by default, except in the local environment so the demo
+    | accounts stay easy to use. Set here and not on an admin page, so nobody
+    | who gets into an administrator's account can switch it off.
+    |
+    */
+
+    'require_second_factor' => (bool) env('PITOVAULT_REQUIRE_SECOND_FACTOR', env('APP_ENV', 'production') !== 'local'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Evidence attachments
     |--------------------------------------------------------------------------
     */

@@ -98,6 +98,7 @@ php artisan queue:flush          # or discard them
 | --- | --- |
 | `PITOVAULT_ENCRYPTION_KEY` | Report encryption key (created by `php artisan pitovault:key`). |
 | `PITOVAULT_ADMIN_EMAIL`, `PITOVAULT_ADMIN_PASSWORD` | The first super administrator, used by the seeder. |
+| `PITOVAULT_REQUIRE_SECOND_FACTOR` | Whether staff must set up an authenticator app or passkey before they can open the staff area (default: on, except when `APP_ENV=local`). Keep it on for a live site. |
 | `PITOVAULT_ONION_URL` | Tor address, shown on the home page when set. |
 | `PITOVAULT_POLICY_URL` | Link to your whistleblower policy, shown at the foot of the report form when set. |
 | `PITOVAULT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |
@@ -150,6 +151,17 @@ Push notifications use the queue like emails, so check the queue worker first. T
 
 ### New staff never receive their invitation
 Invitations don't use the queue, so the problem is the mail settings. Check `storage/logs/laravel.log` for the SMTP error, fix `.env`, run `php artisan config:clear`, then resend the invitation from the person's profile.
+
+### A staff member lost their phone or passkey
+An administrator selects **Reset sign-in** on their profile. If nobody can do that, for example because the only super administrator is locked out, run this on the server:
+
+```bash
+php artisan pitovault:reset-sign-in person@example.org
+```
+
+It removes their authenticator app and passkeys, signs them out and emails a set-password link, so the mail settings must work. The link expires after 60 minutes. Keep at least two super administrators, so one can always reset the other.
+
+Sessions are ended at once only with `SESSION_DRIVER=database`, the default.
 
 ### Integrity check failed
 Run the full check on the server:

@@ -65,6 +65,7 @@ The warning on the report form that spots details which could identify you runs 
 | Photo metadata | Removed on upload. |
 | Records over time | Every report, evidence file and case log entry is sealed into a chained-hash log. A daily check emails the latest seal code to administrators as an outside record. See [Integrity checks](admin-guide.md#integrity-checks). |
 | Emails to staff | Never include report content, only the case reference, category and priority. |
+| Staff sign-in | Needs an authenticator app or a passkey as well as, or instead of, a password. Staff are emailed when one is added. |
 | Staff access | Investigators see only their own cases, and supervisors only their team's. Reports about a department are kept away from its staff by default. |
 | Source code | Open source, so anyone can check how it works. |
 
@@ -77,7 +78,7 @@ Reports and evidence become permanently unreadable. Administrators are told to k
 ## For staff
 
 ### How should I secure my account?
-Turn on **two-factor authentication** or add a **passkey** under **Settings → Security**. Use a unique password. After five failed sign-in attempts in a minute, further attempts from the same device and address are briefly blocked.
+PitoVault requires an **authenticator app** or a **passkey** before you can open the staff area, so a stolen password alone is not enough. Set up both under **Settings → Security** if you can, so you have a spare. Use a unique password. After five failed sign-in attempts in a minute, further attempts from the same device and address are briefly blocked.
 
 ### Is it safe to download evidence?
 Downloads are decrypted for you, so a file on your computer is no longer protected. Open it on a work device, don't forward it, and delete it when you are done.

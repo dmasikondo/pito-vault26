@@ -37,7 +37,7 @@ new #[Title('Staff')] class extends Component {
         $search = trim($this->search);
 
         return User::query()
-            ->with(['roles', 'department', 'supervisor'])
+            ->with(['roles', 'department', 'supervisor', 'passkeys:id,user_id'])
             ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
                 ->where('first_name', 'like', "%{$search}%")
                 ->orWhere('last_name', 'like', "%{$search}%")
@@ -105,7 +105,12 @@ new #[Title('Staff')] class extends Component {
                         <flux:table.cell>{{ $member->roleLabels() ?: '—' }}</flux:table.cell>
                         <flux:table.cell>{{ $member->department?->name ?? '—' }}</flux:table.cell>
                         <flux:table.cell><x-staff.supervisor :member="$member" /></flux:table.cell>
-                        <flux:table.cell><x-staff.status-badge :member="$member" /></flux:table.cell>
+                        <flux:table.cell>
+                            <div class="flex flex-col items-start gap-1">
+                                <x-staff.status-badge :member="$member" />
+                                <x-staff.second-factor-badge :member="$member" />
+                            </div>
+                        </flux:table.cell>
                         <flux:table.cell>{{ $member->last_login_at?->diffForHumans() ?? __('Never') }}</flux:table.cell>
                         <flux:table.cell align="end"><x-staff.member-actions :member="$member" /></flux:table.cell>
                     </flux:table.row>

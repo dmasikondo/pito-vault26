@@ -7,7 +7,12 @@
 <x-list-card {{ $attributes }}>
     <x-slot:title><x-staff.user-link :user="$member" /></x-slot:title>
     <x-slot:subtitle>{{ $member->email }}</x-slot:subtitle>
-    <x-slot:badge><x-staff.status-badge :member="$member" /></x-slot:badge>
+    <x-slot:badge>
+        <div class="flex flex-col items-end gap-1">
+            <x-staff.status-badge :member="$member" />
+            <x-staff.second-factor-badge :member="$member" />
+        </div>
+    </x-slot:badge>
 
     <x-list-card.detail :label="__('Role')">{{ $member->roleLabels() ?: '—' }}</x-list-card.detail>
     <x-list-card.detail :label="__('Department')">{{ $member->department?->name ?? '—' }}</x-list-card.detail>

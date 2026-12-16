@@ -60,7 +60,7 @@ new #[Title('Staff profile')] class extends Component {
     #[Computed]
     public function member(): User
     {
-        return $this->user->fresh(['roles', 'department', 'supervisor']);
+        return $this->user->fresh(['roles', 'department', 'supervisor', 'passkeys:id,user_id']);
     }
 
     /**
@@ -175,11 +175,12 @@ new #[Title('Staff profile')] class extends Component {
             <div class="flex flex-wrap items-center gap-3">
                 <flux:heading size="xl" level="1" class="break-words">{{ $this->member->full_name }}</flux:heading>
                 <x-staff.status-badge :member="$this->member" />
+                <x-staff.second-factor-badge :member="$this->member" />
             </div>
             <flux:text class="mt-1 break-all">{{ $this->member->email }}</flux:text>
         </div>
 
-        <x-staff.member-actions :member="$this->member" />
+        <x-staff.member-actions :member="$this->member" with-reset />
     </div>
 
     <div class="grid gap-6 lg:grid-cols-3">
@@ -349,7 +350,7 @@ new #[Title('Staff profile')] class extends Component {
                                 </span>
                             </div>
                             <div class="shrink-0 text-xs text-zinc-500">
-                                {{ $change->actor?->full_name ?? __('Removed account') }} · <time datetime="{{ $change->created_at->toIso8601String() }}" title="{{ $change->created_at->format('j M Y, H:i') }}">{{ $change->created_at->diffForHumans() }}</time>
+                                {{ $change->actor?->full_name ?? __('Server or removed account') }} · <time datetime="{{ $change->created_at->toIso8601String() }}" title="{{ $change->created_at->format('j M Y, H:i') }}">{{ $change->created_at->diffForHumans() }}</time>
                             </div>
                         </li>
                     @endforeach

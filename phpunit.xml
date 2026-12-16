@@ -30,6 +30,7 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PITOVAULT_ENCRYPTION_KEY" value="base64:k2SGZR56GD15bbH5XGz4G+g2I4Gs0aMR5zXS0AYoX4Q="/>
+        <env name="PITOVAULT_REQUIRE_SECOND_FACTOR" value="false"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
