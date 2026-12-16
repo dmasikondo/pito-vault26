@@ -87,7 +87,7 @@ Open **Integrity** in the sidebar and select **Check now**. A check only reads r
 A check also runs automatically **every day at 06:00**, and every administrator gets the result by email. **Keep these emails.** Each one holds the latest seal code, which is a record outside the database: if someone rewrote the chain to hide a change, the codes would no longer match.
 
 ### When the integrity check fails
-1. **Don't try to correct the affected cases yourself.** The page lists what was found, with links to the cases involved.
+1. **Don't try to correct the affected cases yourself.** The page lists what was found, with links to the cases involved. A list of more than 25 problems scrolls inside its own box.
 2. Tell your technical administrator straight away and share the list. The same details are in the daily email and in-app notification.
 3. Keep the daily integrity emails. Comparing their seal codes helps show **when** the change happened.
 4. IT can run `php artisan pitovault:verify-integrity --files` on the server for the full list. See [Operations](operations.md#integrity-check-failed).

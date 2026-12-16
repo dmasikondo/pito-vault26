@@ -88,18 +88,26 @@ new #[Title('Integrity')] class extends Component {
 
         <flux:card>
             <flux:heading>{{ __('What was found') }}</flux:heading>
-            <ul class="mt-3 divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
-                @foreach ($check['problems'] as $problem)
-                    <li wire:key="problem-{{ $loop->index }}" class="flex flex-wrap items-start justify-between gap-2 py-2.5">
-                        <span>{{ $problem['message'] }}</span>
-                        @if ($problem['report_uuid'])
-                            <flux:link :href="route('staff.reports.show', $problem['report_uuid'])" wire:navigate class="shrink-0 font-mono text-sm">
-                                {{ $problem['case_reference'] }}
-                            </flux:link>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
+            {{-- A long list scrolls in its own box, so the next steps and "Check now" stay within reach --}}
+            <div
+                @if (count($check['problems']) > 25)
+                    role="region" tabindex="0" aria-label="{{ __('What was found') }}" data-problems-scroll
+                @endif
+                @class(['mt-3', 'max-h-[32rem] overflow-y-auto overscroll-contain pe-3' => count($check['problems']) > 25])
+            >
+                <ul class="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+                    @foreach ($check['problems'] as $problem)
+                        <li wire:key="problem-{{ $loop->index }}" class="flex flex-wrap items-start justify-between gap-2 py-2.5">
+                            <span>{{ $problem['message'] }}</span>
+                            @if ($problem['report_uuid'])
+                                <flux:link :href="route('staff.reports.show', $problem['report_uuid'])" wire:navigate class="shrink-0 font-mono text-sm">
+                                    {{ $problem['case_reference'] }}
+                                </flux:link>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
 
             <flux:separator class="my-4" />
 

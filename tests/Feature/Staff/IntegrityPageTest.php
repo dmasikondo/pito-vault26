@@ -81,6 +81,30 @@ class IntegrityPageTest extends TestCase
             ->assertSee('What to do next');
     }
 
+    public function test_the_problem_list_scrolls_only_when_it_has_more_than_25_entries(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        Report::factory()->count(25)->create();
+        $this->rewriteEveryReportBody();
+
+        $page = Livewire::actingAs($admin)->test('pages::staff.integrity.index')
+            ->call('runCheck')
+            ->assertSee('25 problems found')
+            ->assertDontSeeHtml('data-problems-scroll');
+
+        Report::factory()->create();
+        $this->rewriteEveryReportBody();
+
+        $page->call('runCheck')
+            ->assertSee('26 problems found')
+            ->assertSeeHtml('data-problems-scroll');
+    }
+
+    private function rewriteEveryReportBody(): void
+    {
+        DB::table('reports')->update(['body' => app(ReportEncrypter::class)->encryptString('Rewritten.')]);
+    }
+
     public function test_the_daily_check_result_is_shown_on_the_page(): void
     {
         $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
