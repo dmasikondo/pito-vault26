@@ -14,6 +14,8 @@ class ReportAttachmentController extends Controller
     /**
      * Decrypt an evidence file and send it as a download. It is never
      * rendered inline, so a crafted file cannot run in the staff browser.
+     * The case page's preview fetches this response and shows photos and
+     * PDFs from a local blob: URL (see x-report.file-preview-dialog).
      */
     public function show(Report $report, ReportAttachment $attachment, ReadReportAttachment $readAttachment): Response
     {

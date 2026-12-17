@@ -132,8 +132,8 @@ class ReportWorkflowTest extends TestCase
             ->assertSee('No update in 15 days')
             ->html();
 
-        // The badge appears once in the desktop table and once in the mobile card, for the stale case only.
-        $this->assertSame(2, substr_count($html, 'No update in 15 days'));
+        // One row per case on every screen size, so the badge appears once, for the stale case only.
+        $this->assertSame(1, substr_count($html, 'No update in 15 days'));
     }
 
     public function test_supervisor_list_shows_only_their_own_and_their_teams_cases(): void
@@ -796,7 +796,7 @@ class ReportWorkflowTest extends TestCase
 
         $this->actingAs($supervisor);
         Livewire::test('pages::staff.reports.show', ['report' => $report])
-            ->assertSee('Move to Closed')
+            ->assertSee('Close case')
             ->assertSee('Close this case? The reporter will see it as closed.')
             ->assertSee('Reason (required to resolve or close)');
     }

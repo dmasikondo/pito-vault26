@@ -50,10 +50,10 @@
             monthNames: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
             oldestYear: {{ min(\App\Http\Requests\StoreReportRequest::incidentYears()) }},
             categoryLabels: @js(collect(\App\Enums\ReportCategoryEnum::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])),
-            files: [],
-            fileError: '',
-            maxFiles: {{ (int) config('pitovault.attachments.max_files') }},
-            maxBytes: {{ (int) config('pitovault.attachments.max_kilobytes') * 1024 }},
+            ...evidenceFiles({
+                maxFiles: {{ (int) config('pitovault.attachments.max_files') }},
+                maxBytes: {{ (int) config('pitovault.attachments.max_kilobytes') * 1024 }},
+            }),
             uploading: false,
             uploadPercent: 0,
             submitError: '',
@@ -61,9 +61,6 @@
             waitingForConnection: false,
             offline: !navigator.onLine,
             errors: {},
-            allowedTypes: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
-            dragging: false,
-            previewing: null,
             leaving: false,
             lastEscape: 0,
             quickExitUrl: @js(config('pitovault.quick_exit_url')),
@@ -71,9 +68,6 @@
             identityPatterns: @js(\App\Support\IdentifyingDetails::patterns()),
 
             init() {
-                // With JavaScript on, files are sent from the list below, not from the input.
-                this.$refs.picker.removeAttribute('name');
-
                 window.addEventListener('beforeunload', (event) => {
                     if (!this.leaving && !this.uploading && this.hasUnsavedInput()) {
                         event.preventDefault();
@@ -148,54 +142,13 @@
             fieldValue(id) {
                 return document.getElementById(id)?.value.trim() || 'Not given';
             },
-            addFiles(fileList) {
-                const messages = [];
-
-                for (const file of Array.from(fileList)) {
-                    if (this.files.length >= this.maxFiles) {
-                        messages.push(`You can attach at most ${this.maxFiles} files.`);
-                        break;
-                    }
-                    if (!this.allowedTypes.includes(file.type)) {
-                        messages.push(`${file.name}: each file must be a photo (JPG, PNG or WEBP) or a PDF.`);
-                        continue;
-                    }
-                    if (file.size > this.maxBytes) {
-                        messages.push(`${file.name} is larger than 2 MB.`);
-                        continue;
-                    }
-                    // A local blob: URL lets the reporter preview the file without uploading or downloading it.
-                    this.files.push({
-                        file,
-                        isImage: file.type.startsWith('image/'),
-                        isPdf: file.type === 'application/pdf',
-                        previewUrl: URL.createObjectURL(file),
-                    });
-                }
-
-                this.fileError = messages.join(' ');
-            },
-            dropFiles(event) {
-                this.dragging = false;
-                if (!this.uploading) this.addFiles(event.dataTransfer.files);
-            },
-            removeFile(index) {
-                const [removed] = this.files.splice(index, 1);
-                URL.revokeObjectURL(removed.previewUrl);
-                this.fileError = '';
-            },
             preview(index) {
-                this.previewing = this.files[index];
-                this.$refs.previewDialog.showModal();
-            },
-            closePreview() {
-                this.$refs.previewDialog.close();
+                this.previewFile(index, 'Preview only. This file has not been sent yet.');
             },
             quickExit() {
                 this.leaving = true;
                 this.waitingForConnection = false;
-                this.files.forEach((entry) => URL.revokeObjectURL(entry.previewUrl));
-                this.files = [];
+                this.clearFiles();
                 this.$el.reset();
 
                 // Don't tell the exit site where the visitor came from.
@@ -207,14 +160,12 @@
                 window.location.replace(this.quickExitUrl);
             },
             escapePressed() {
-                if (this.$refs.previewDialog.open) return;
+                // The first Esc closes an open preview.
+                if (document.querySelector('dialog[open]')) return;
 
                 const now = Date.now();
                 if (now - this.lastEscape < 800) this.quickExit();
                 this.lastEscape = now;
-            },
-            formatSize(bytes) {
-                return (bytes / 1024 / 1024).toFixed(2) + ' MB';
             },
             fieldError(name) {
                 return (this.errors[name] ?? [])[0] ?? '';
@@ -243,8 +194,7 @@
                 }
 
                 const data = new FormData(this.$el);
-                data.delete('attachments[]');
-                this.files.forEach((entry) => data.append('attachments[]', entry.file));
+                this.appendFilesTo(data);
 
                 const xhr = new XMLHttpRequest();
                 xhr.open('POST', this.$el.action);
@@ -443,17 +393,19 @@
                     <label for="body" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
                         Full description <span class="text-red-500">*</span>
                     </label>
-                    <textarea
+                    <x-rich-text
                         id="body"
                         name="body"
+                        :value="(string) old('body')"
+                        x-model="body"
+                        x-on:input="clearError('body')"
                         rows="7"
                         maxlength="10000"
-                        x-model="body"
-                        @input="clearError('body')"
-                        aria-describedby="body-count"
+                        :counter="false"
+                        :invalid="$errors->has('body')"
+                        describedby="body-count"
                         placeholder="Describe what happened, who was involved, when, and where. Stick to facts you observed or have evidence of."
-                        class="w-full rounded-lg border @error('body') border-red-400 dark:border-red-600 @else border-zinc-300 dark:border-zinc-700 @enderror bg-white dark:bg-zinc-800 px-3.5 py-2.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none transition resize-y"
-                    >{{ old('body') }}</textarea>
+                    />
                     <p id="body-count" x-show="true" style="display: none" class="mt-1 flex justify-between gap-3 text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
                         <span x-text="body.trim().length < 50 ? 'At least 50 characters' : ''"></span>
                         <span x-text="body.length.toLocaleString() + ' / 10,000'"></span>
@@ -576,73 +528,8 @@
                         Evidence
                         <span class="text-xs font-normal text-zinc-400">(optional — up to {{ config('pitovault.attachments.max_files') }} files, 2 MB each)</span>
                     </label>
-                    {{-- Without JavaScript this is a normal multi-file input; with it, files are added one at a time below. --}}
-                    <input
-                        id="attachments"
-                        name="attachments[]"
-                        type="file"
-                        multiple
-                        accept="image/jpeg,image/png,image/webp,application/pdf"
-                        x-ref="picker"
-                        @change="addFiles($event.target.files); $event.target.value = ''"
-                        x-bind:class="'sr-only'"
-                        class="block w-full rounded-lg border @if ($errors->has('attachments') || $errors->has('attachments.*')) border-red-400 dark:border-red-600 @else border-zinc-300 dark:border-zinc-700 @endif bg-white dark:bg-zinc-800 text-sm text-zinc-700 dark:text-zinc-300 file:mr-3 file:border-0 file:bg-brand-50 file:px-3.5 file:py-2.5 file:text-sm file:font-medium file:text-brand-700 hover:file:bg-brand-100 dark:file:bg-brand-950 dark:file:text-brand-200"
-                    />
+                    <x-report.evidence-picker id="attachments" disabled="uploading" :invalid="$errors->has('attachments') || $errors->has('attachments.*')" />
 
-                    <ul x-show="files.length" style="display: none" class="mb-2 space-y-2">
-                        <template x-for="(entry, index) in files" :key="entry.file.name + entry.file.size + index">
-                            <li class="flex items-center gap-3 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-2">
-                                <button type="button" x-on:click="preview(index)" class="shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" :aria-label="'Preview ' + entry.file.name">
-                                    <template x-if="entry.isImage">
-                                        <img :src="entry.previewUrl" alt="" class="size-14 rounded-md object-cover ring-1 ring-zinc-200 transition hover:opacity-80 dark:ring-zinc-700" />
-                                    </template>
-                                    <template x-if="!entry.isImage">
-                                        <span class="flex size-14 items-center justify-center rounded-md bg-white ring-1 ring-zinc-200 transition hover:bg-brand-50 dark:bg-zinc-900 dark:ring-zinc-700">
-                                            <flux:icon.document-text class="size-7 text-red-500/80" />
-                                        </span>
-                                    </template>
-                                </button>
-                                <div class="min-w-0 flex-1">
-                                    <p class="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200" x-text="entry.file.name"></p>
-                                    <p class="text-xs text-zinc-500 dark:text-zinc-400" x-text="(entry.isPdf ? 'PDF · ' : 'Photo · ') + formatSize(entry.file.size)"></p>
-                                </div>
-                                <flux:button type="button" variant="ghost" size="sm" icon="eye" x-on:click="preview(index)">
-                                    <span class="hidden sm:inline">Preview</span>
-                                </flux:button>
-                                <flux:button type="button" variant="ghost" size="sm" icon="x-mark" x-on:click="removeFile(index)" x-bind:disabled="uploading" aria-label="Remove file" />
-                            </li>
-                        </template>
-                    </ul>
-
-                    {{-- Drop zone (JavaScript only; without it the plain file input above is used) --}}
-                    <div
-                        x-show="files.length < maxFiles"
-                        style="display: none"
-                        x-on:dragover.prevent="dragging = true"
-                        x-on:dragleave.prevent="dragging = false"
-                        x-on:drop.prevent="dropFiles($event)"
-                        class="flex flex-col items-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center transition"
-                        :class="dragging
-                            ? 'border-brand-500 bg-brand-50 dark:bg-brand-950/40'
-                            : 'border-zinc-300 bg-zinc-50/60 dark:border-zinc-700 dark:bg-zinc-800/30'"
-                    >
-                        <flux:icon.arrow-up-tray class="size-7 text-brand-500" />
-                        <p class="text-sm text-zinc-700 dark:text-zinc-300">
-                            <span class="font-medium">Drag and drop a file here</span>, or
-                        </p>
-                        <flux:button
-                            type="button"
-                            size="sm"
-                            icon="plus"
-                            x-on:click="$refs.picker.click()"
-                            x-bind:disabled="uploading"
-                        >
-                            <span x-text="files.length ? 'Add another file' : 'Choose a file'"></span>
-                        </flux:button>
-                    </div>
-                    <p x-show="true" style="display: none" class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400" x-text="files.length + ' of ' + maxFiles + ' files added' + (files.length ? ' · select a file to preview it' : '')"></p>
-
-                    <p x-show="fileError" x-text="fileError" class="mt-1.5 text-xs text-red-600 dark:text-red-400" role="alert"></p>
                     <template x-for="message in attachmentErrors()" :key="message">
                         <p class="mt-1 text-xs text-red-600 dark:text-red-400" x-text="message"></p>
                     </template>
@@ -733,8 +620,8 @@
                     </div>
                     <div class="flex items-start gap-3 px-4 py-3">
                         <span class="{{ $reviewLabel }}">Description</span>
-                        <span class="max-h-64 min-w-0 overflow-y-auto whitespace-pre-wrap break-words text-sm text-zinc-800 dark:text-zinc-200"
-                              x-text="step === 3 ? (document.getElementById('body')?.value || '—') : ''"></span>
+                        <div class="max-h-64 min-w-0 overflow-y-auto break-words text-sm text-zinc-800 dark:text-zinc-200 [&_li]:mt-0.5 [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5 [&>*+*]:mt-2"
+                             x-html="step === 3 ? (richTextFormat.toHtml(body) || '—') : ''"></div>
                         <button type="button" class="{{ $editLink }}" x-on:click="goTo(2, 'body')" x-bind:disabled="uploading">Edit<span class="sr-only"> description</span></button>
                     </div>
                     <div class="flex items-start gap-3 px-4 py-3 bg-zinc-50 dark:bg-zinc-800/50">
@@ -832,44 +719,7 @@
 
         </div>
 
-        {{-- File preview. Shows the file from a local blob: URL, so nothing is uploaded or downloaded. --}}
-        <dialog
-            x-ref="previewDialog"
-            x-on:close="previewing = null"
-            x-on:click.self="closePreview()"
-            aria-labelledby="preview-title"
-            class="m-auto w-[min(56rem,calc(100vw-2rem))] max-h-[calc(100vh-2rem)] overflow-hidden rounded-2xl bg-white p-0 text-zinc-900 shadow-2xl backdrop:bg-zinc-950/70 backdrop:backdrop-blur-sm dark:bg-zinc-900 dark:text-zinc-100"
-        >
-            <template x-if="previewing">
-                <div class="flex max-h-[calc(100vh-2rem)] flex-col">
-                    <div class="flex items-center gap-3 border-b border-zinc-200 px-4 py-3 dark:border-zinc-800">
-                        <div class="min-w-0 flex-1">
-                            <p id="preview-title" class="truncate font-semibold" x-text="previewing.file.name"></p>
-                            <p class="text-xs text-zinc-500 dark:text-zinc-400">
-                                <span x-text="formatSize(previewing.file.size)"></span>
-                                · Preview only. This file has not been sent yet.
-                            </p>
-                        </div>
-                        <flux:button type="button" variant="ghost" size="sm" icon="x-mark" x-on:click="closePreview()" aria-label="Close preview" />
-                    </div>
-
-                    <div class="min-h-0 flex-1 overflow-auto bg-zinc-100 dark:bg-zinc-950">
-                        <template x-if="previewing.isImage">
-                            <img :src="previewing.previewUrl" :alt="'Preview of ' + previewing.file.name" class="mx-auto max-h-[75vh] w-auto object-contain" />
-                        </template>
-                        <template x-if="previewing.isPdf">
-                            <iframe :src="previewing.previewUrl" :title="'Preview of ' + previewing.file.name" class="h-[75vh] w-full border-0 bg-white"></iframe>
-                        </template>
-                    </div>
-
-                    <div x-show="previewing.isPdf" class="border-t border-zinc-200 px-4 py-2.5 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                        PDF not showing?
-                        <a :href="previewing.previewUrl" target="_blank" rel="noopener" class="font-medium text-brand-700 hover:underline dark:text-brand-300">Open it in a new tab</a>.
-                        It still stays on your device.
-                    </div>
-                </div>
-            </template>
-        </dialog>
+        <x-report.file-preview-dialog note="Preview only. This file has not been sent yet." />
 
         <x-report.quick-exit />
 

@@ -57,6 +57,54 @@ class ReporterMessagesTest extends TestCase
             ->assertHeader('Cache-Control', 'no-store, private');
     }
 
+    public function test_the_reporter_sees_how_long_ago_the_report_and_messages_were_sent(): void
+    {
+        $this->travelTo(now()->setDate(2026, 11, 30)->setTime(12, 0));
+        $report = Report::factory()->create(['created_at' => now()->subDays(3)]);
+        ReportMessage::factory()->for($report)->fromStaff(User::factory()->create())->create(['created_at' => now()->subHours(2)]);
+
+        $this->track($report)
+            ->assertSee('27 Nov 2026, 12:00 CAT · 3 days ago')
+            ->assertSee('30 Nov 2026, 10:00 CAT · 2 hours ago');
+    }
+
+    public function test_the_page_points_the_reporter_to_a_reply_waiting_for_them(): void
+    {
+        $report = Report::factory()->withStatus(ReportStatusEnum::UNDER_REVIEW)->create();
+        ReportMessage::factory()->for($report)->create(['body' => 'First, from the reporter']);
+        ReportMessage::factory()->for($report)->fromStaff(User::factory()->create())->create(['body' => 'Which supplier was it?']);
+
+        $this->track($report)
+            ->assertSee('data-reply-waiting', false)
+            ->assertSee('The case handler has written to you.');
+
+        ReportMessage::factory()->for($report)->create(['body' => 'It was Acme.']);
+
+        $this->track($report)->assertDontSee('data-reply-waiting', false);
+    }
+
+    public function test_a_finished_case_does_not_ask_for_a_reply(): void
+    {
+        $report = Report::factory()->withStatus(ReportStatusEnum::RESOLVED)->create();
+        ReportMessage::factory()->for($report)->fromStaff(User::factory()->create())->create(['body' => 'Thank you, this is now resolved.']);
+
+        $this->track($report)
+            ->assertSee('Thank you, this is now resolved.')
+            ->assertDontSee('data-reply-waiting', false);
+    }
+
+    public function test_the_reporter_sees_formatting_but_never_html(): void
+    {
+        $report = Report::factory()->create();
+        ReportMessage::factory()->for($report)->fromStaff()->create(['body' => "Was it **this** supplier?\n1. <script>alert(1)</script>"]);
+
+        $this->track($report)
+            ->assertOk()
+            ->assertSee('Was it <strong>this</strong> supplier?', false)
+            ->assertSee('<ol><li>&lt;script&gt;alert(1)&lt;/script&gt;</li></ol>', false)
+            ->assertDontSee('<script>alert(1)', false);
+    }
+
     public function test_the_reporter_can_write_first_and_the_message_is_encrypted(): void
     {
         $report = Report::factory()->create();
@@ -77,9 +125,64 @@ class ReporterMessagesTest extends TestCase
     {
         $report = Report::factory()->create();
 
-        $this->send($report, json: true)->assertOk()->assertExactJson(['sent' => true]);
+        $this->send($report, json: true)
+            ->assertOk()
+            ->assertJsonPath('sent', true)
+            ->assertJsonStructure(['sent', 'submission_id']);
         $this->send($report, ['message' => ''], json: true)->assertUnprocessable()->assertJsonValidationErrors('message');
         $this->send($report, ['token' => 'AAAAAAAA-BBBBBBBB'], json: true)->assertNotFound();
+    }
+
+    public function test_an_open_tracking_page_receives_new_messages(): void
+    {
+        $report = Report::factory()->create();
+        $staff = User::factory()->create(['first_name' => 'Nomvula']);
+        $shown = ReportMessage::factory()->for($report)->create(['body' => 'My first message']);
+        ReportMessage::factory()->create(['body' => 'A message about somebody else']);
+
+        $this->latest($report, after: $shown->id)
+            ->assertOk()
+            ->assertExactJson(['latest_id' => $shown->id, 'open' => true])
+            ->assertHeader('Cache-Control', 'no-store, private');
+
+        $reply = ReportMessage::factory()->for($report)->fromStaff($staff)->create(['body' => 'Which supplier was it?']);
+
+        $response = $this->latest($report, after: $shown->id)
+            ->assertOk()
+            ->assertJsonPath('latest_id', $reply->id);
+
+        $this->assertStringContainsString('Which supplier was it?', $response->json('html'));
+        $this->assertStringContainsString('Case handler', $response->json('html'));
+        $this->assertStringNotContainsString('Nomvula', $response->json('html'));
+        $this->assertStringNotContainsString('somebody else', $response->json('html'));
+    }
+
+    public function test_new_messages_are_only_given_to_a_page_that_already_showed_the_report(): void
+    {
+        $report = Report::factory()->create();
+        ReportMessage::factory()->for($report)->fromStaff()->create(['body' => 'Which supplier was it?']);
+
+        foreach ([null, 'wrong', PublicFormLimits::proofFor('AAAAAAAA-BBBBBBBB')] as $proof) {
+            $this->post(route('report.track.messages.latest'), ['token' => $report->tracking_token, 'proof' => $proof], ['Accept' => 'application/json'])
+                ->assertNotFound()
+                ->assertDontSee('Which supplier was it?');
+        }
+    }
+
+    public function test_an_open_tracking_page_learns_the_case_was_finished(): void
+    {
+        $report = Report::factory()->withStatus(ReportStatusEnum::CLOSED)->create();
+
+        $this->latest($report)->assertOk()->assertJsonPath('open', false);
+    }
+
+    private function latest(Report $report, int $after = 0): TestResponse
+    {
+        return $this->post(route('report.track.messages.latest'), [
+            'token' => $report->tracking_token,
+            'proof' => PublicFormLimits::proofFor($report->tracking_token),
+            'after' => $after,
+        ], ['Accept' => 'application/json']);
     }
 
     public function test_files_sent_with_a_message_are_stored_encrypted_and_linked_to_it(): void

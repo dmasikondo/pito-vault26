@@ -44,13 +44,15 @@ Select **Submit a report** on the home page, or open `/report/submit`. Pick the 
 | Field | Required? | Tips |
 | --- | --- | --- |
 | **Subject** | Yes, 10–200 characters | A short summary, e.g. "Money asked for exam marks". |
-| **Full description** | Yes, 50–10,000 characters | What happened, who was involved, when and where, and how you know. Counters under the box show how much you've written. |
+| **Full description** | Yes, 50–10,000 characters | What happened, who was involved, when and where, and how you know. Counters under the box show how much you've written. Use the buttons above the box for **bold**, *italic*, underline, bullets and numbered lists. |
 | **Department** | No | The department the report is about. It keeps the case away from investigators in that department. |
 | **Specific place** | No | Up to 200 characters, e.g. "Workshop B". |
 | **Approximate date** | No | Choose a month and year, just a year, or **Earlier** for anything older than the years listed. Tick **It is still happening or happened more than once** if that applies. You can't choose an exact day. Leaving it out protects you. |
 | **Person or office involved** | No | Up to 200 characters. |
 | **Evidence** | No | Up to **2 files, 2 MB each**: photos (JPG, PNG, WEBP) or PDF documents. You can preview a file before you send it. |
 | **Preferred contact method** | No | Up to 200 characters. A way for investigators to reach you, e.g. a Signal username or an anonymous email address. **Never your real name.** |
+
+Formatting uses a few hidden characters, so it counts a little towards the character limits. Text you paste in keeps its words but loses its formatting, and pictures can't be pasted or dragged into the text: attach them under **Evidence**. If your browser has JavaScript turned off, you get a plain text box instead.
 
 > **Share only what is needed.** In a small department, a few extra details can identify you. Photos have hidden location and device details removed automatically, but PDFs can contain the author's name. Check a PDF's document properties before attaching it.
 
@@ -81,12 +83,15 @@ The confirmation page's address contains your token. On a shared device, clear t
 
 ## Tracking your report
 
-Open **Track a report** (`/report/track`) and enter your tracking token. The page shows:
+Open **Track a report** (`/report/track`) and enter your tracking token. The page shows, from the top:
 
-- the current stage and when it last changed
-- a timeline of the stages your report has passed through, with a plain explanation of each
-- your receipt code and whether your report still matches its seal
-- messages between you and the people handling your case
+- **where your case is now:** the current stage, how long it has been there, what it means, and how far along the stages it is
+- a notice when **the case handler has written to you** and is waiting for your reply
+- links to jump to each part of the page
+- **Messages** between you and the people handling your case
+- **Progress:** each stage your report has passed through, with when it was reached and a plain explanation
+- **Your report:** its category, subject, the person or office involved, when you submitted it and when the stage last changed
+- **Token and receipt:** your tracking token, your receipt code, and whether your report still matches its seal
 
 For your safety, the page never shows case notes or staff names. **Quick exit**, or **Esc** twice, takes you straight to an ordinary website.
 
@@ -94,20 +99,23 @@ For your safety, the page never shows case notes or staff names. **Quick exit**,
 
 Under **Messages** you can read questions from the people handling your case and reply, or write first to add something you left out. They appear only as **Case handler**, and they don't learn who you are unless you tell them.
 
-- A message can be up to 5,000 characters, with up to 2 files under the same rules as the report form.
+- The message box has the same formatting buttons as the description: bold, italic, underline, bullets and numbered lists.
+- A message can be up to 5,000 characters, with up to 2 files under the same rules as the report form. You can preview each file and remove it before you send. Once sent, the page shows only how many files went with the message, not the files.
 - Messages are encrypted. They can't be changed or deleted once sent.
-- **PitoVault can't alert you to a reply.** Check back every few days. **Check for new messages** reloads the page.
+- While the tracking page is open, new replies appear on their own within a few seconds. **Check for new messages** reloads the page, if your browser has JavaScript turned off.
+- **PitoVault can't alert you to a reply once you leave the page.** Check back every few days.
 - Staff can see when a message was sent. Avoid writing from work, or straight after a conversation about the case.
 - When a case is resolved or closed you can still read the messages, but not send more.
 
 ![The tracking page with numbered callouts.](assets/screenshots/report-tracking.png)
 
-1. Your tracking token.
-2. Your receipt code, and whether your report still matches its seal.
-3. When the status last changed.
+1. Where your case is now, and how far along it is.
+2. Links to each part of the page.
+3. Messages with the people handling your case, and the box to reply.
 4. The progress timeline.
-5. An outside body you can contact instead, if your organisation has set one up.
-6. Messages with the people handling your case, and the box to reply.
+5. Your report's details, including when the status last changed.
+6. Your tracking token and receipt code, and whether your report still matches its seal.
+7. An outside body you can contact instead, if your organisation has set one up.
 
 ![Case status flow: Submitted, Received, Under Review, Investigating, Resolved; any open case can be closed; resolved and closed cases can be reopened.](assets/img/status-flow.svg)
 

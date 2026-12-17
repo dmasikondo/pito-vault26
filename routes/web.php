@@ -25,6 +25,8 @@ Route::prefix('report')->name('report.')->group(function () {
     // Opening this address directly, e.g. by reloading from the address bar, starts again at the token form.
     Route::get('track/messages', [ReportController::class, 'trackForm']);
     Route::post('track/messages', [ReportController::class, 'message'])->middleware('throttle:report-token')->name('track.message');
+    // Polled by an open tracking page; it carries the token and proof in the body, never the address.
+    Route::post('track/messages/latest', [ReportController::class, 'latestMessages'])->middleware('throttle:report-token')->name('track.messages.latest');
 });
 
 // ── Authenticated staff area ──────────────────────────────────────────────────
