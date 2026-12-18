@@ -160,7 +160,16 @@ To get a notification on your device even when PitoVault is closed, open **Setti
 
 ## Metrics
 
-**Metrics** shows case counts and charts for the cases you can see, over a date range you choose: new reports, cases by status, category and department, and so on. You can export each section as a CSV file.
+**Metrics** shows figures for the cases you can see: administrators see the whole organisation, team supervisors their team, and investigators their own cases.
+
+- **Reporting period:** choose this week, this month, this quarter, the last 90 days, this year, the previous one of each, or a custom range. Every figure and chart updates, and the line under the heading shows the period and the one it is compared with.
+- **Reporting performance** covers the chosen period: new reports, cases resolved or closed, the resolution rate, and the median days to resolve and to pick up a case. Each card says how it changed against the previous period, in words: **Improved** or **Declined** where one direction is better, **More activity** or **Less activity** for new reports, which are neither good nor bad. A rate's change is in percentage points (*+15 pts*). A **—** means there was nothing to measure, never zero.
+- **Current position** shows open, high-priority and stale cases as they stand today, whatever period you chose.
+- **New reports and resolved over time** compares what came in with what was finished. Hover over or tap the chart for the exact numbers, and choose **Daily**, **Weekly** or **Monthly** where the period allows. The two lines count different cases.
+- **Operational insights** puts the figures into plain sentences, for example how many open cases have gone 14 days without a status change. They describe; they don't guess at causes.
+- **What came in** shows the period's new reports by their current status and by category, with each share. Select a status or category to open those cases.
+- **Show data** under each chart lists the exact numbers, with totals that match the cards.
+- **How these numbers are counted** explains every measure. **Export CSV** downloads the figures on screen, with the period they cover, and **Print** produces a report with the period, the figures, the data tables and the definitions.
 
 ## Frequently asked questions
 

@@ -23,6 +23,8 @@ class PeriodTest extends TestCase
             'last_week' => ['2026-11-09', '2026-11-15'],
             'this_month' => ['2026-11-01', '2026-11-30'],
             'last_month' => ['2026-10-01', '2026-10-31'],
+            'this_quarter' => ['2026-10-01', '2026-12-31'],
+            'last_quarter' => ['2026-07-01', '2026-09-30'],
             'last_90_days' => ['2026-08-21', '2026-11-18'],
             'this_year' => ['2026-01-01', '2026-12-31'],
             'last_year' => ['2025-01-01', '2025-12-31'],
@@ -90,5 +92,31 @@ class PeriodTest extends TestCase
     private function range(Period $period): array
     {
         return [$period->from->format('Y-m-d'), $period->to->format('Y-m-d')];
+    }
+
+    public function test_a_quarter_is_compared_with_the_quarter_before(): void
+    {
+        $previous = Period::preset('this_quarter')->previous();
+        $this->assertSame(['2026-07-01', '2026-09-30'], [$previous->from->format('Y-m-d'), $previous->to->format('Y-m-d')]);
+
+        $beforeLast = Period::preset('last_quarter')->previous();
+        $this->assertSame(['2026-04-01', '2026-06-30'], [$beforeLast->from->format('Y-m-d'), $beforeLast->to->format('Y-m-d')]);
+    }
+
+    public function test_the_trend_can_be_grouped_only_in_ways_that_suit_the_range(): void
+    {
+        $month = Period::preset('this_month');
+        $this->assertSame(['day', 'week'], $month->groupings());
+        $this->assertSame('week', $month->groupedBy('week')->granularity());
+        $this->assertSame(['period' => 'this_month', 'group' => 'week'], $month->groupedBy('week')->queryParams());
+
+        // Monthly does not suit one month, and the automatic grouping needs no parameter.
+        $this->assertSame('day', $month->groupedBy('month')->granularity());
+        $this->assertSame(['period' => 'this_month'], $month->groupedBy('day')->queryParams());
+        $this->assertSame('day', $month->groupedBy('nonsense')->granularity());
+
+        $year = Period::preset('this_year');
+        $this->assertSame(['week', 'month'], $year->groupings());
+        $this->assertCount(53, $year->groupedBy('week')->buckets());
     }
 }

@@ -19,10 +19,11 @@
 <div class="grid gap-4 lg:grid-cols-2">
     @foreach ($dimensions as $dimension)
         @php $rows = $metrics->breakdown($dimension); @endphp
-        <flux:card wire:key="breakdown-{{ $dimension->value }}">
+        <div wire:key="breakdown-{{ $dimension->value }}" class="rounded-xl border border-zinc-200 bg-white p-4 sm:p-5 print:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-900">
             @if ($dimension === MetricDimensionEnum::STATUS)
                 <x-chart.donut
                     :title="__('New reports by current status')"
+                    :description="__('Reports submitted in the period, by the status they have today. Select a status to open those cases.')"
                     :segments="array_map(fn (array $row): array => [
                         'label' => $row['label'],
                         'value' => $row['count'],
@@ -35,7 +36,9 @@
             @else
                 <x-chart.bars
                     :title="__('New reports by :dimension', ['dimension' => mb_strtolower($dimension->label())])"
+                    :description="$dimension->fixedOrder() === null ? __('Most first. Select a row to open those cases.') : __('Select a row to open those cases.')"
                     :series="[__('Cases')]"
+                    :shares="true"
                     :rows="array_map(fn (array $row): array => [
                         'label' => $row['label'],
                         'values' => [$row['count']],
@@ -44,6 +47,6 @@
                     :empty-message="$empty"
                 />
             @endif
-        </flux:card>
+        </div>
     @endforeach
 </div>
