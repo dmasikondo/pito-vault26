@@ -26,21 +26,36 @@ Supervisors and investigators belong to a **department**. A report about a depar
 
 ## Adding staff
 
-1. Go to **Staff → Add staff member**.
-2. Enter their name and email, and choose a role, a department, and a supervisor for investigators.
-3. Select **Create account**. They receive an email with a link to set their own password.
+1. Go to **Staff → Invite staff member**.
+2. Fill in **Personal information** (name and email), **System access** (the role) and **Organisation** (a department, and a supervisor for investigators).
+3. Select **Create account and send invitation**. They receive an email with a link to set their own password.
 
 ![The Add staff member form.](assets/screenshots/admin-add-staff.png)
 
-If the email doesn't arrive, open their profile and use the button to resend the invitation, then check the mail settings with IT (see [Mail](operations.md#mail)). Invitation emails are sent straight away, not through the queue.
+Until they first sign in, the account shows as **Invitation pending**. If the email doesn't arrive or the link has expired, choose **Resend invitation** from the **…** menu next to their name (or the button on their profile), then check the mail settings with IT (see [Mail](operations.md#mail)). The new link replaces the old one. Invitation emails are sent straight away, not through the queue.
+
+**Resend invitation** is only offered for active accounts that have never been signed in to. Once someone has signed in, use **Reset sign-in** instead (see below). Nobody can resend their own invitation.
+
+## Finding staff
+
+The **Staff** page starts with four counts: **Total staff**, **Active**, **Invitation pending** and **Deactivated**. Select one to list only those accounts.
+
+- Search by name or email. Press <kbd>/</kbd> to jump to the search box.
+- **Filter** narrows the list by status, role, department or supervisor (**No supervisor** lists investigators not yet in a team). Each filter shows as a chip you can remove, and **Clear filters** removes them all. The filters stay in the page address, so you can bookmark or share a filtered list.
+- **Last sign-in** shows *Today*, *Yesterday*, *3 days ago* or a date. Hover over it for the exact time. *Never* means the invitation hasn't been used.
+- On a phone each person is a card, with the same **…** menu.
 
 ## Editing and deactivating accounts
+
+Every account action is in the **…** menu next to a person's name, and on their profile. You only see the actions you are allowed to take. Deactivating, reactivating, resending an invitation and resetting sign-in all ask you to confirm first.
 
 - **Edit** a person's name, email, role, department or supervisor from their profile. Every change is recorded in the **Account history**.
   - Changing someone's email signs them out and sends a set-password link to the new address. The old address is told about the change.
   - Moving someone into the department of cases they hold shows a **Possible conflict of interest** warning. You can still save, but consider reassigning those cases.
-- **Deactivate** someone who leaves or should lose access. They are signed out at once and no longer appear for new assignments. Reassign their open cases: they stay assigned until you do.
-- **Reset sign-in**, on a person's profile, is for someone who lost their phone or passkey. It signs them out, removes their authenticator app and passkeys, stops their password working and emails them a link to set a new one. Check that the request really comes from them first, for example by phone or in person. It is recorded in the **Account history**. Administrators can reset supervisors and investigators; super administrators can reset everyone but themselves.
+- **Deactivate account** for someone who leaves or should lose access. They are signed out on every device at once and no longer appear for new assignments. Their reports, case notes and history are kept. If they hold open cases, the confirmation lists them. You can still deactivate straight away, but reassign those cases afterwards: they stay assigned until you do.
+- **Reactivate account** lets them sign in again with their existing password and second sign-in step.
+- **Reset sign-in** is for someone who lost their phone or passkey. It signs them out, removes their authenticator app and passkeys, stops their password working and emails them a link to set a new one. Check that the request really comes from them first, for example by phone or in person. Administrators can reset supervisors and investigators; super administrators can reset everyone but themselves.
+- Deactivations, reactivations, resent invitations and sign-in resets are all recorded in the **Account history**, with who did it. The profile's **Administration** panel shows who last changed the account and its recent access changes.
 - **No 2FA** in the **Staff** list marks people who have no authenticator app or passkey yet. They can't open any cases until they do. Follow up with them, because until then their password is all that protects the account.
 - Limits that protect the system:
   - Administrators can't edit or deactivate other administrators.
@@ -105,7 +120,7 @@ It is a sexual harassment report, automatic assignment is off, or no investigato
 Not from the app. Reports and case logs are permanent records, and removing one outside the app would break the integrity chain. Close the case with a reason instead.
 
 ### Someone left the organisation.
-Deactivate their account, then reassign their open cases. Their past case log entries stay, under their name.
+Choose **Deactivate account** from the **…** menu next to their name, then reassign the open cases the confirmation listed. Their past case log entries stay, under their name.
 
 ### Why can't I edit another administrator?
 Only super administrators can edit or deactivate administrators.

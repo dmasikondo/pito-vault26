@@ -7,9 +7,10 @@
     the view in place through its Livewire action when clicked.
 
     Each tile: array{key: string, label: string, count: int, href: string,
-    action: string, selected: bool, alertColor: ?string}
+    action: string, selected: bool, alertColor: ?string, icon?: string}
+    Pass columns with grid classes to change how many tiles sit in a row.
 --}}
-@props(['tiles', 'label', 'variant' => 'tiles'])
+@props(['tiles', 'label', 'variant' => 'tiles', 'columns' => 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-6'])
 
 @if ($variant === 'tabs')
     {{-- A compact row of tabs with counts, scrolling sideways on small screens. --}}
@@ -38,7 +39,7 @@
     </nav>
 @else
 
-<nav aria-label="{{ $label }}" {{ $attributes->class('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6') }}>
+<nav aria-label="{{ $label }}" {{ $attributes->class(['grid gap-3', $columns]) }}>
     @foreach ($tiles as $tile)
         <a
             wire:key="case-tile-{{ $tile['key'] }}"
@@ -51,7 +52,12 @@
                 'border-zinc-200 bg-white hover:border-zinc-300 hover:shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-500' => ! $tile['selected'],
             ])
         >
-            <span class="text-sm text-zinc-600 dark:text-zinc-400">{{ $tile['label'] }}</span>
+            <span class="flex items-center gap-1.5 text-sm text-zinc-600 dark:text-zinc-400">
+                @isset($tile['icon'])
+                    <flux:icon :name="$tile['icon']" variant="micro" class="size-4 shrink-0 text-zinc-400 dark:text-zinc-500" aria-hidden="true" />
+                @endisset
+                <span class="truncate">{{ $tile['label'] }}</span>
+            </span>
             <span @class([
                 'text-2xl font-semibold tabular-nums',
                 'text-red-700 dark:text-red-300' => $tile['count'] > 0 && $tile['alertColor'] === 'red',

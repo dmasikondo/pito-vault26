@@ -8,7 +8,7 @@ use Flux\Flux;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Add staff member')] class extends Component {
+new #[Title('Invite staff member')] class extends Component {
     use StaffAccountForm;
 
     public function mount(): void
@@ -45,12 +45,15 @@ new #[Title('Add staff member')] class extends Component {
     }
 }; ?>
 
-<div class="flex max-w-2xl flex-col gap-6">
+<div class="flex max-w-3xl flex-col gap-6">
     <div>
-        <flux:link :href="route('staff.users.index')" wire:navigate class="text-sm">← {{ __('Back to staff') }}</flux:link>
-        <flux:heading size="xl" level="1" class="mt-2">{{ __('Add staff member') }}</flux:heading>
+        <flux:link :href="route('staff.users.index')" wire:navigate variant="subtle" class="inline-flex items-center gap-1 text-sm">
+            <flux:icon.arrow-left variant="micro" class="size-4" aria-hidden="true" />
+            {{ __('Staff') }}
+        </flux:link>
+        <flux:heading size="xl" level="1" class="mt-2">{{ __('Invite staff member') }}</flux:heading>
         <flux:text class="mt-1">
-            {{ __('The new staff member receives an email with a link to set their own password.') }}
+            {{ __('The new staff member receives an email with a link to set their own password. The account shows as Invitation pending until they first sign in.') }}
         </flux:text>
     </div>
 
@@ -64,9 +67,9 @@ new #[Title('Add staff member')] class extends Component {
             :team-balance="$this->teamBalance"
         />
 
-        <div class="flex gap-3">
-            <flux:button type="submit" variant="primary">{{ __('Create account') }}</flux:button>
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
             <flux:button :href="route('staff.users.index')" wire:navigate variant="ghost">{{ __('Cancel') }}</flux:button>
+            <flux:button type="submit" variant="primary" icon="paper-airplane">{{ __('Create account and send invitation') }}</flux:button>
         </div>
     </form>
 </div>

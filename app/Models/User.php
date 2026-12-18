@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\RoleEnum;
+use App\Enums\StaffAccountStatusEnum;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -368,6 +369,19 @@ class User extends Authenticatable implements PasskeyUser
     }
 
     // ── State helpers ─────────────────────────────────────────────────────
+
+    /**
+     * Invited but has never signed in, so the set-password invitation may be sent again.
+     */
+    public function hasPendingInvitation(): bool
+    {
+        return $this->is_active && $this->last_login_at === null;
+    }
+
+    public function accountStatus(): StaffAccountStatusEnum
+    {
+        return StaffAccountStatusEnum::for($this);
+    }
 
     public function recordLogin(): void
     {

@@ -2,13 +2,17 @@
 
 namespace Tests\Feature\Staff;
 
+use App\Actions\Staff\CreateStaffMember;
 use App\Enums\RoleEnum;
 use App\Models\Department;
+use App\Models\Report;
 use App\Models\User;
 use App\Notifications\StaffInvitationNotification;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -194,40 +198,165 @@ class StaffManagementTest extends TestCase
             ->assertHasErrors(['email' => 'unique']);
     }
 
-    public function test_admin_deactivates_an_investigator(): void
+    public function test_admin_deactivates_an_investigator_after_confirming(): void
     {
-        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
-        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        config(['session.driver' => 'database']);
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['last_login_at' => now()]);
+        $openCase = Report::factory()->assignedTo($investigator)->create();
+        DB::table('sessions')->insert(['id' => 'open', 'user_id' => $investigator->id, 'payload' => '', 'last_activity' => time()]);
+        $this->actingAs($admin);
 
-        Livewire::test('pages::staff.users.index')
-            ->call('toggleActive', $investigator->uuid)
-            ->assertHasNoErrors();
+        $page = Livewire::test('pages::staff.users.index')
+            ->call('confirmAccountAction', 'deactivate', $investigator->uuid)
+            ->assertSet('accountAction', 'deactivate')
+            ->assertSee('Deactivate '.$investigator->full_name.'?')
+            ->assertSee('They hold 1 open case')
+            ->assertSee($openCase->reference);
+
+        $this->assertTrue($investigator->fresh()->is_active);
+
+        $page->call('performAccountAction')->assertHasNoErrors()->assertSet('accountAction', '');
 
         $this->assertFalse($investigator->fresh()->is_active);
+        $this->assertSame($investigator->id, $openCase->fresh()->assigned_to);
+        $this->assertDatabaseMissing('sessions', ['id' => 'open']);
+        $this->assertDatabaseHas('staff_activities', [
+            'user_id' => $investigator->id,
+            'actor_id' => $admin->id,
+            'field' => 'status',
+            'from_value' => 'Active',
+            'to_value' => 'Deactivated',
+        ]);
     }
 
-    public function test_admin_cannot_deactivate_another_admin(): void
+    public function test_admin_reactivates_a_deactivated_account(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->inactive()->create();
+        $this->actingAs($admin);
+
+        Livewire::test('pages::staff.users.index')
+            ->call('confirmAccountAction', 'reactivate', $investigator->uuid)
+            ->assertSee('Reactivate '.$investigator->full_name.'?')
+            ->call('performAccountAction');
+
+        $this->assertTrue($investigator->fresh()->is_active);
+        $this->assertDatabaseHas('staff_activities', ['user_id' => $investigator->id, 'actor_id' => $admin->id, 'field' => 'status', 'to_value' => 'Active']);
+    }
+
+    public function test_a_deactivated_account_cannot_sign_in(): void
+    {
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['last_login_at' => now()]);
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+
+        Livewire::test('pages::staff.users.index')
+            ->call('confirmAccountAction', 'deactivate', $investigator->uuid)
+            ->call('performAccountAction');
+
+        auth()->logout();
+        $this->post(route('login.store'), ['email' => $investigator->email, 'password' => 'password']);
+
+        $this->get(route('staff.reports.index'))->assertRedirect(route('login'));
+    }
+
+    public function test_admin_cannot_deactivate_another_admin_and_sees_why(): void
     {
         $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
         $otherAdmin = User::factory()->withRole(RoleEnum::ADMIN)->create();
 
         Livewire::test('pages::staff.users.index')
-            ->call('toggleActive', $otherAdmin->uuid)
-            ->assertForbidden();
+            ->call('confirmAccountAction', 'deactivate', $otherAdmin->uuid)
+            ->assertSet('accountAction', '')
+            ->assertSet('accountActionError', 'You do not have permission to do this.');
 
         $this->assertTrue($otherAdmin->fresh()->is_active);
     }
 
-    public function test_admin_resends_an_investigator_invitation(): void
+    public function test_nobody_can_deactivate_their_own_account(): void
+    {
+        $superadmin = User::factory()->withRole(RoleEnum::SUPERADMIN)->create();
+        $this->actingAs($superadmin);
+
+        Livewire::test('pages::staff.users.index')
+            ->call('confirmAccountAction', 'deactivate', $superadmin->uuid)
+            ->assertSet('accountActionError', 'You do not have permission to do this.');
+
+        $this->assertTrue($superadmin->fresh()->is_active);
+    }
+
+    public function test_an_unknown_account_action_is_refused(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::SUPERADMIN)->create());
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+
+        Livewire::test('pages::staff.users.index')
+            ->call('confirmAccountAction', 'delete', $investigator->uuid)
+            ->assertSet('accountAction', '')
+            ->assertSet('accountActionError', 'You do not have permission to do this.');
+
+        $this->assertModelExists($investigator);
+    }
+
+    public function test_the_action_waiting_for_confirmation_cannot_be_changed_from_the_browser(): void
     {
         $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
         $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
 
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::test('pages::staff.users.index')->set('accountActionUuid', $investigator->uuid);
+    }
+
+    public function test_admin_resends_an_investigator_invitation_after_confirming(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $this->actingAs($admin);
+        $accounts = User::count();
+
         Livewire::test('pages::staff.users.index')
-            ->call('resendInvitation', $investigator->uuid)
+            ->call('confirmAccountAction', 'resend', $investigator->uuid)
+            ->assertSee('Resend the invitation?')
+            ->assertSee($investigator->email)
+            ->call('performAccountAction')
             ->assertHasNoErrors();
 
         Notification::assertSentTo($investigator, StaffInvitationNotification::class);
+        $this->assertSame($accounts, User::count());
+        $this->assertDatabaseHas('staff_activities', ['user_id' => $investigator->id, 'actor_id' => $admin->id, 'field' => 'invitation', 'to_value' => 'Sent again']);
+    }
+
+    public function test_invitations_cannot_be_resent_once_used_after_deactivation_or_to_oneself(): void
+    {
+        $superadmin = User::factory()->withRole(RoleEnum::SUPERADMIN)->create();
+        $this->actingAs($superadmin);
+
+        foreach ([
+            User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['last_login_at' => now()]),
+            User::factory()->withRole(RoleEnum::INVESTIGATOR)->inactive()->create(),
+            $superadmin,
+        ] as $target) {
+            Livewire::test('pages::staff.users.index')
+                ->call('confirmAccountAction', 'resend', $target->uuid)
+                ->assertSet('accountAction', '')
+                ->assertSet('accountActionError', 'You do not have permission to do this.');
+        }
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_a_failed_invitation_email_is_explained_in_a_modal(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $this->mock(CreateStaffMember::class)->shouldReceive('resendInvitation')->andThrow(new \RuntimeException('Mail server down'));
+
+        Livewire::test('pages::staff.users.index')
+            ->call('confirmAccountAction', 'resend', $investigator->uuid)
+            ->call('performAccountAction')
+            ->assertSet('accountActionError', 'The invitation to '.$investigator->email.' could not be sent. Check the mail settings or try again in a few minutes.')
+            ->assertSee('That could not be done');
     }
 
     public function test_member_card_shows_the_staff_members_details_and_actions(): void
@@ -244,15 +373,30 @@ class StaffManagementTest extends TestCase
 
         $this->blade('<x-staff.member-card :member="$member" />', ['member' => $investigator->load(['roles', 'department', 'supervisor'])])
             ->assertSee('Tendai Moyo')
+            ->assertSee('TM')
             ->assertSee('tendai.moyo@example.org')
             ->assertSee(RoleEnum::INVESTIGATOR->label())
             ->assertSee('Procurement')
             ->assertSee('Chipo Mutasa')
-            ->assertSee('Active')
+            ->assertSee('Invitation pending')
             ->assertSee('Never')
-            ->assertSee('Resend invite')
-            ->assertSee('Deactivate')
-            ->assertSeeHtml('wire:click="toggleActive(\''.$investigator->uuid.'\')"');
+            ->assertSee('Actions for Tendai Moyo')
+            ->assertSee('Resend invitation')
+            ->assertSee('Deactivate account')
+            ->assertDontSee('Reset sign-in')
+            ->assertSeeHtml('wire:click="confirmAccountAction(\'deactivate\', \''.$investigator->uuid.'\')"');
+    }
+
+    public function test_member_menu_offers_reset_instead_of_resend_once_the_invitation_is_used(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['last_login_at' => now()->subDays(3)]);
+
+        $this->blade('<x-staff.member-card :member="$member" />', ['member' => $investigator->load(['roles', 'department', 'supervisor'])])
+            ->assertSee('Active')
+            ->assertSee('3 days ago')
+            ->assertSee('Reset sign-in')
+            ->assertDontSee('Resend invitation');
     }
 
     public function test_member_card_hides_actions_the_viewer_is_not_allowed_to_take(): void
@@ -262,9 +406,10 @@ class StaffManagementTest extends TestCase
 
         $this->blade('<x-staff.member-card :member="$member" />', ['member' => $otherAdmin->load(['roles', 'department', 'supervisor'])])
             ->assertSee($otherAdmin->full_name)
-            ->assertDontSee('Resend invite')
+            ->assertSee('View profile')
+            ->assertDontSee('Resend invitation')
             ->assertDontSee('Deactivate')
-            ->assertDontSeeHtml('wire:click');
+            ->assertDontSeeHtml('confirmAccountAction');
     }
 
     public function test_staff_list_renders_both_the_card_and_table_views(): void
@@ -277,7 +422,7 @@ class StaffManagementTest extends TestCase
             ->assertSeeHtml('wire:key="user-'.$investigator->id.'"');
     }
 
-    public function test_staff_list_shows_the_empty_message_in_both_views(): void
+    public function test_staff_list_shows_one_empty_message(): void
     {
         $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
 
@@ -285,7 +430,58 @@ class StaffManagementTest extends TestCase
             ->set('search', 'nobody-matches-this')
             ->html();
 
-        $this->assertSame(2, substr_count($html, 'No staff match these filters.'));
+        $this->assertSame(1, substr_count($html, 'No staff match these filters.'));
+    }
+
+    public function test_summary_counts_accounts_by_status_and_filters_when_chosen(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create(['last_login_at' => now()]);
+        $invited = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $deactivated = User::factory()->withRole(RoleEnum::INVESTIGATOR)->inactive()->create(['last_login_at' => now()]);
+        $this->actingAs($admin);
+
+        $page = Livewire::test('pages::staff.users.index')
+            ->assertSee(route('staff.users.index', ['status' => 'invited']), false);
+
+        $this->assertSame(['' => 3, 'active' => 1, 'invited' => 1, 'deactivated' => 1], $page->instance()->statusCounts);
+
+        $page->call('showStatus', 'invited')
+            ->assertSee($invited->email)
+            ->assertDontSee($deactivated->email)
+            ->assertDontSee($admin->email);
+
+        $page->call('showStatus', 'deactivated')
+            ->assertSee($deactivated->email)
+            ->assertDontSee($invited->email);
+    }
+
+    public function test_staff_list_filters_by_role_department_supervisor_and_full_name(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+        $procurement = Department::factory()->create();
+        $supervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create();
+        $teamMember = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['supervisor_id' => $supervisor->id, 'first_name' => 'Tendai', 'last_name' => 'Moyo']);
+        $loner = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['department_id' => $procurement->id]);
+
+        Livewire::test('pages::staff.users.index')
+            ->set('supervisor', $supervisor->uuid)
+            ->assertSee($teamMember->email)
+            ->assertDontSee($loner->email)
+            ->set('supervisor', 'none')
+            ->assertSee($loner->email)
+            ->assertDontSee($teamMember->email)
+            ->call('clearFilters')
+            ->set('department', (string) $procurement->id)
+            ->assertSee($loner->email)
+            ->assertDontSee($teamMember->email)
+            ->call('clearFilter', 'department')
+            ->set('role', RoleEnum::SUPERVISOR->value)
+            ->assertSee($supervisor->email)
+            ->assertDontSee($teamMember->email)
+            ->call('clearFilters')
+            ->set('search', 'tendai moyo')
+            ->assertSee($teamMember->email)
+            ->assertDontSee($loner->email);
     }
 
     public function test_invitation_link_lets_the_new_staff_member_set_a_password(): void
