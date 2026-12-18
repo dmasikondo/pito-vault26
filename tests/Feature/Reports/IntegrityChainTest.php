@@ -244,4 +244,39 @@ class IntegrityChainTest extends TestCase
 
         $seal->delete();
     }
+
+    public function test_each_finding_is_labelled_with_its_kind_and_record_type_without_changing_its_wording(): void
+    {
+        $report = $this->handledReport();
+        DB::table('reports')->where('id', $report->id)->update(['body' => app(ReportEncrypter::class)->encryptString('Nothing happened.')]);
+        // Insert before deleting, so the new row cannot reuse the deleted row's id.
+        DB::table('report_activities')->insert(['report_id' => $report->id, 'type' => 'note_added', 'created_at' => now(), 'updated_at' => now()]);
+        ReportActivity::query()->where('report_id', $report->id)->orderBy('id')->skip(1)->first()->delete();
+        Storage::disk('local')->put($report->attachments()->first()->path, app(ReportEncrypter::class)->encryptString('a different file'));
+
+        $labels = array_map(fn (IntegrityProblem $problem): array => [
+            $problem->message,
+            $problem->kind?->value,
+            $problem->recordType?->value,
+            $problem->sequence,
+        ], $this->chain()->verify(checkFiles: true)->problems);
+
+        $this->assertSame([
+            ['The report submission sealed in #1 has been changed since it was sealed.', 'record_changed', 'report', 1],
+            ['The evidence file sealed in #2 is missing or does not match its fingerprint.', 'file_mismatch', 'attachment', 2],
+            ['The case activity sealed in #4 has been deleted.', 'record_deleted', 'activity', 4],
+            ['Case activity #3 has no seal, so it was added outside the application.', 'record_unsealed', 'activity', null],
+        ], $labels);
+    }
+
+    public function test_chain_findings_are_labelled_as_such(): void
+    {
+        $this->handledReport();
+        DB::table('integrity_seals')->where('sequence', 2)->update(['hash' => str_repeat('a', 64)]);
+        DB::table('integrity_seals')->where('sequence', 4)->delete();
+
+        $kinds = array_map(fn (IntegrityProblem $problem): ?string => $problem->kind?->value, $this->chain()->verify()->problems);
+
+        $this->assertSame(['seal_altered', 'link_broken', 'chain_end', 'record_unsealed'], $kinds);
+    }
 }

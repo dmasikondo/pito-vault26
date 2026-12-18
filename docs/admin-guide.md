@@ -110,20 +110,31 @@ Every report, evidence file, message and case log entry is **sealed** when it is
 
 ![The Integrity page with numbered callouts.](assets/screenshots/admin-integrity.png)
 
-1. The latest result, from the page, the daily check or the command line.
-2. **Also check the evidence files**: slower, but it re-checks every file.
-3. **Check now**.
-4. The latest seal: its number and code, as in the daily email.
+1. **Status**: Verified, Verification failed, Attention required (the last check didn't finish, or no check has completed for over a day) or Not checked, with the number of discrepancies, when and how the last check ran, whether evidence files were included and how long it took.
+2. **Check now** recalculates every seal and checks the chain. It only reads records, so it is safe to run at any time.
+3. **Verify evidence files** does the same and also opens every stored evidence file to confirm it is the file that was uploaded. It takes longer, so it asks you to confirm first. The record check alone doesn't open the files.
+4. **Latest seal**: its number, when it was sealed and its full code, with a copy button. It is the code in the daily email.
 
-Open **Integrity** in the sidebar and select **Check now**. A check only reads records, so it is safe to run at any time. Tick **Also check the evidence files** to confirm every file is the one that was uploaded. This takes longer.
+**How record integrity works**, under the page heading, explains what is sealed and what a check compares. Sealing makes changes detectable; it doesn't prevent them.
 
-A check also runs automatically **every day at 06:00**, and every administrator gets the result by email. **Keep these emails.** Each one holds the latest seal code, which is a record outside the database: if someone rewrote the chain to hide a change, the codes would no longer match.
+Only one check started from the page runs at a time. If a check can't finish, the page says so instead of showing an old result as current, and the failure appears in **Verification history**.
+
+**Verification history** lists the last 100 runs from the page, the command line and the daily schedule: when, which kind of check, who started it, the result, how many records and discrepancies, and how long it took. History starts from this version; earlier runs weren't kept.
+
+**Automatic integrity monitoring** shows the schedule as the server has it (normally **every day at 06:00**), the next run, whether the result is emailed, and the latest automatic or command-line run. Every administrator gets the result by email. PitoVault queues these emails; it can't confirm they were delivered. **Keep these emails.** Each one holds the latest seal code, which is a record outside the database: if someone rewrote the chain to hide a change, the codes would no longer match.
 
 ### When the integrity check fails
-1. **Don't try to correct the affected cases yourself.** The page lists what was found, with links to the cases involved. A list of more than 25 problems scrolls inside its own box.
-2. Tell your technical administrator straight away and share the list. The same details are in the daily email and in-app notification.
-3. Keep the daily integrity emails. Comparing their seal codes helps show **when** the change happened.
-4. IT can run `php artisan pitovault:verify-integrity --files` on the server for the full list. See [Operations](operations.md#integrity-check-failed).
+
+The status panel also says how many sealed records are affected out of all sealed records checked (for example *3 of 40 sealed records affected*), and how many matched their seals. A record counts once however many findings it has, so this can be lower than the number of discrepancies. Records with no seal and problems with the chain itself (missing seals, a changed end of chain) are listed separately, because they are not part of the sealed total. If the run didn't include evidence files, their contents weren't checked.
+
+**What was found** summarises the discrepancies by record type (report submissions, case activities, evidence files, messages, and the chain and its seals) and by kind: changed since sealed, missing record, unexpected record (added outside PitoVault), evidence file mismatch, seal altered, broken link, seals missing, or end of chain mismatch. Select a type or kind to filter, search by case reference or seal number, and switch between **By report** (findings grouped under each case) and **All findings**. **Technical details** under each finding gives the seal number, when it was sealed and the finding code.
+
+1. **Don't try to correct the affected records yourself**, and don't edit, delete or recreate them or their evidence files.
+2. Tell your technical administrator straight away and share the findings. The same details are in the daily email and in-app notification.
+3. Keep the verification results, the daily integrity emails and the latest seal codes. Comparing seal codes helps show **when** the change happened.
+4. Let authorised technical staff investigate. IT can run `php artisan pitovault:verify-integrity --files` on the server for the full list. See [Operations](operations.md#integrity-check-failed).
+
+A mismatch shows that a record no longer matches its seal. On its own it doesn't show who made the change or whether it was intentional.
 
 The affected cases also show **Seal check failed** on their case page. The affected reporter's tracking page says their report could not be confirmed as unchanged.
 

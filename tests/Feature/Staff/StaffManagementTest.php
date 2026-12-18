@@ -6,8 +6,11 @@ use App\Actions\Staff\CreateStaffMember;
 use App\Enums\RoleEnum;
 use App\Models\Department;
 use App\Models\Report;
+use App\Models\Setting;
+use App\Models\StaffActivity;
 use App\Models\User;
 use App\Notifications\StaffInvitationNotification;
+use App\Support\Integrity\IntegrityCheckHistory;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -504,5 +507,58 @@ class StaffManagementTest extends TestCase
         });
 
         $this->assertTrue(auth()->attempt(['email' => $created->email, 'password' => 'a-new-password']));
+    }
+
+    public function test_names_are_shown_and_saved_with_capital_first_letters(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['first_name' => 'tendai', 'last_name' => 'moyo']);
+
+        $this->assertDatabaseHas('users', ['id' => $investigator->id, 'first_name' => 'Tendai', 'last_name' => 'Moyo']);
+
+        // An account saved in lower case before this rule still displays capitalised.
+        DB::table('users')->where('id', $investigator->id)->update(['first_name' => 'rudo', 'last_name' => 'van der merwe']);
+        $legacy = $investigator->fresh();
+
+        $this->assertSame('Rudo Van Der Merwe', $legacy->full_name);
+        $this->assertSame('RV', $legacy->initials());
+
+        Livewire::actingAs($admin)->test('pages::staff.users.index')
+            ->assertSee('Rudo Van Der Merwe')
+            ->assertDontSee('rudo van der merwe');
+    }
+
+    public function test_names_saved_as_text_before_capitalisation_are_shown_capitalised(): void
+    {
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        StaffActivity::create([
+            'user_id' => $investigator->id,
+            'actor_id' => $admin->id,
+            'field' => 'supervisor',
+            'from_value' => 'chipo mutasa',
+            'to_value' => 'farai ndlovu',
+        ]);
+        Setting::put(IntegrityCheckHistory::LOG_KEY, [[
+            'checked_at' => now()->toIso8601String(),
+            'checked_by' => 'rudo moyo',
+            'source' => 'page',
+            'files_checked' => false,
+            'outcome' => 'passed',
+            'seals_checked' => 0,
+            'problems' => 0,
+            'duration_ms' => 5,
+            'notified' => false,
+            'notified_count' => 0,
+            'error' => null,
+        ]]);
+
+        $this->actingAs($admin)->get(route('staff.users.show', $investigator))
+            ->assertSee('Chipo Mutasa → Farai Ndlovu')
+            ->assertDontSee('chipo mutasa');
+
+        $this->actingAs($admin)->get(route('staff.integrity'))
+            ->assertSee('Rudo Moyo')
+            ->assertDontSee('rudo moyo');
     }
 }
