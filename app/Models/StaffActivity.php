@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PersonName;
 use Database\Factories\StaffActivityFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -43,6 +44,28 @@ class StaffActivity extends Model
     public function actor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'actor_id');
+    }
+
+    /** Fields whose values are people's names, saved as text when the change was made. */
+    private const NAME_FIELDS = ['first_name', 'last_name', 'supervisor'];
+
+    /**
+     * The old value as people read it: names are capitalised like everywhere
+     * else, including changes recorded before names were capitalised on save.
+     */
+    public function displayFrom(): ?string
+    {
+        return $this->displayValue($this->from_value);
+    }
+
+    public function displayTo(): ?string
+    {
+        return $this->displayValue($this->to_value);
+    }
+
+    private function displayValue(?string $value): ?string
+    {
+        return in_array($this->field, self::NAME_FIELDS, true) ? PersonName::format($value) : $value;
     }
 
     public function fieldLabel(): string

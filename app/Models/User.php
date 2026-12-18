@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\RoleEnum;
 use App\Enums\StaffAccountStatusEnum;
+use App\Support\PersonName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -400,6 +401,26 @@ class User extends Authenticatable implements PasskeyUser
     {
         $this->update(['is_active' => false]);
         $this->pushSubscriptions()->delete();
+    }
+
+    /**
+     * Names are capitalised when saved and when read, so accounts saved
+     * before this rule display the same way (see PersonName).
+     */
+    protected function firstName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => PersonName::format($value),
+            set: fn (?string $value): ?string => PersonName::format($value),
+        );
+    }
+
+    protected function lastName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => PersonName::format($value),
+            set: fn (?string $value): ?string => PersonName::format($value),
+        );
     }
 
     protected function fullName(): Attribute

@@ -437,7 +437,7 @@ new #[Title('Staff profile')] class extends Component {
                                             @if ($change->from_value === null && $change->field === 'invitation')
                                                 {{ $change->to_value }}
                                             @else
-                                                {{ $change->from_value ?? __('none') }} → {{ $change->to_value ?? __('none') }}
+                                                {{ $change->displayFrom() ?? __('none') }} → {{ $change->displayTo() ?? __('none') }}
                                             @endif
                                         </span>
                                     </div>
