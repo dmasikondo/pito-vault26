@@ -136,6 +136,19 @@
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
     }
+
+    /*
+     * Tailwind 4 gives buttons the default arrow cursor. Show the pointing
+     * hand on everything clickable, as links already do, but not when disabled.
+     */
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    input:is([type='button'], [type='submit'], [type='reset'], [type='file']):not(:disabled),
+    input:not(:disabled)::file-selector-button,
+    select:not(:disabled),
+    summary {
+        cursor: pointer;
+    }
 }
 
 /*
@@ -220,4 +233,9 @@ select:focus[data-flux-control] {
     .viz details > summary {
         display: none;
     }
+}
+
+/* Alpine: keep x-cloak elements hidden until Alpine has started. */
+[x-cloak] {
+    display: none !important;
 }

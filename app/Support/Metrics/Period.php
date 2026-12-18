@@ -14,7 +14,10 @@ use Throwable;
  */
 final class Period
 {
-    public const PRESETS = ['this_week', 'last_week', 'this_month', 'last_month', 'last_90_days', 'this_year', 'last_year', 'custom'];
+    public const PRESETS = ['this_week', 'last_week', 'this_month', 'last_month', 'this_quarter', 'last_quarter', 'last_90_days', 'this_year', 'last_year', 'custom'];
+
+    /** How a trend can be grouped: by day, week or month. */
+    public const GROUPINGS = ['day', 'week', 'month'];
 
     public const DEFAULT_PRESET = 'this_month';
 
@@ -25,7 +28,46 @@ final class Period
         public readonly CarbonImmutable $from,
         public readonly CarbonImmutable $to,
         public readonly string $preset,
+        private readonly ?string $grouping = null,
     ) {}
+
+    /**
+     * The same period with the trend grouped by day, week or month. A grouping
+     * that does not suit the range (see groupings()) is ignored, so the trend
+     * falls back to the automatic one.
+     */
+    public function groupedBy(?string $grouping): self
+    {
+        $grouping = in_array($grouping, $this->groupings(), true) && $grouping !== $this->automaticGranularity() ? $grouping : null;
+
+        return new self($this->from, $this->to, $this->preset, $grouping);
+    }
+
+    /**
+     * Groupings that make a readable trend for this range: days up to about a
+     * quarter, weeks from two weeks to two years, months from two months.
+     *
+     * @return list<'day'|'week'|'month'>
+     */
+    public function groupings(): array
+    {
+        $days = $this->days();
+
+        return array_values(array_filter([
+            $days <= 92 ? 'day' : null,
+            $days >= 14 && $days <= 731 ? 'week' : null,
+            $days >= 56 ? 'month' : null,
+        ]));
+    }
+
+    public static function groupingLabel(string $grouping): string
+    {
+        return match ($grouping) {
+            'day' => __('Daily'),
+            'week' => __('Weekly'),
+            default => __('Monthly'),
+        };
+    }
 
     /**
      * Build a period from the page's preset and date inputs. Unknown presets
@@ -49,6 +91,8 @@ final class Period
             'this_week' => [$now->startOfWeek(), $now->endOfWeek()],
             'last_week' => [$now->subWeek()->startOfWeek(), $now->subWeek()->endOfWeek()],
             'last_month' => [$now->subMonthNoOverflow()->startOfMonth(), $now->subMonthNoOverflow()->endOfMonth()],
+            'this_quarter' => [$now->startOfQuarter(), $now->endOfQuarter()],
+            'last_quarter' => [$now->startOfQuarter()->subMonthsNoOverflow(3)->startOfQuarter(), $now->startOfQuarter()->subDay()->endOfQuarter()],
             'last_90_days' => [$now->subDays(89)->startOfDay(), $now->endOfDay()],
             'this_year' => [$now->startOfYear(), $now->endOfYear()],
             'last_year' => [$now->subYear()->startOfYear(), $now->subYear()->endOfYear()],
@@ -96,6 +140,7 @@ final class Period
         return match ($this->preset) {
             'this_week', 'last_week' => new self($this->from->subWeek(), $this->from->subWeek()->endOfWeek(), 'custom'),
             'this_month', 'last_month' => new self($this->from->subMonthNoOverflow()->startOfMonth(), $this->from->subMonthNoOverflow()->endOfMonth(), 'custom'),
+            'this_quarter', 'last_quarter' => new self($this->from->subMonthsNoOverflow(3)->startOfQuarter(), $this->from->subDay()->endOfQuarter(), 'custom'),
             'this_year', 'last_year' => new self($this->from->subYear()->startOfYear(), $this->from->subYear()->endOfYear(), 'custom'),
             default => new self($this->from->subDays($this->days()), $this->from->subDay()->endOfDay(), 'custom'),
         };
@@ -107,9 +152,19 @@ final class Period
     }
 
     /**
+     * How the trend is grouped: the chosen grouping, or one picked from the length.
+     *
      * @return 'day'|'week'|'month'
      */
     public function granularity(): string
+    {
+        return $this->grouping ?? $this->automaticGranularity();
+    }
+
+    /**
+     * @return 'day'|'week'|'month'
+     */
+    private function automaticGranularity(): string
     {
         return match (true) {
             $this->days() <= 31 => 'day',
@@ -178,6 +233,8 @@ final class Period
             'last_week' => __('Last week'),
             'this_month' => __('This month'),
             'last_month' => __('Last month'),
+            'this_quarter' => __('This quarter'),
+            'last_quarter' => __('Last quarter'),
             'last_90_days' => __('Last 90 days'),
             'this_year' => __('This year'),
             'last_year' => __('Last year'),
@@ -188,13 +245,14 @@ final class Period
     /**
      * Query parameters that recreate this period on the metrics page.
      *
-     * @return array{period: string, from?: string, to?: string}
+     * @return array{period: string, from?: string, to?: string, group?: string}
      */
     public function queryParams(): array
     {
-        return $this->preset === 'custom'
-            ? ['period' => 'custom', ...$this->rangeParams()]
-            : ['period' => $this->preset];
+        return [
+            ...($this->preset === 'custom' ? ['period' => 'custom', ...$this->rangeParams()] : ['period' => $this->preset]),
+            ...($this->grouping !== null ? ['group' => $this->grouping] : []),
+        ];
     }
 
     /**

@@ -31,35 +31,50 @@ If a case is reassigned away from you or your team while you have it open, the p
 
 ## Finding a case
 
-- **Case views** (the tiles at the top of the list) give quick counts and one-click filters.
+- **Case views** (the tabs at the top of the list) give quick counts and one-click filters.
+- Cases are **grouped by status**, in workflow order: Submitted, Received, Under Review, Investigating, Resolved, Closed. Each group shows its first 10 cases; select **Show more** for the rest. Select a group's heading to fold it away. Resolved and Closed start folded. If you choose a single status, the list is one plain list with pages instead.
+- Each row shows the priority (one to three bars, red for high), the case reference, the subject, category and department, how long the case has been in its status, the assignee's initials and when it was received. Select anywhere on the row to open the case. The list never shows the report's text.
 - **Search** by case reference (e.g. `WB-7K3QXM`) or by a tracking token, if a reporter has shared theirs with you.
-- **Filter** by status, category, department and priority. Supervisors can switch between **Whole team** and **Mine**.
+- **Filter** by status, priority, category and department. Supervisors can also switch between **Whole team** and **Mine**. Each filter you choose appears as a chip next to the button; select the **×** on a chip to remove just that filter.
+- **Sort** by priority (the default), newest, oldest, or longest in its status.
 - **Reply needed** shows open cases where the reporter wrote the last message. These cases carry a badge until someone replies or the case is finished.
 - The **Stale** filter shows open cases with no status change for 14 days or more (your installation may use a different number). These cases are also marked with a clock badge.
+- While the list is open it refreshes every 30 seconds. A blue dot marks a case that has a new message or case log entry since you opened the list.
+- **Keyboard shortcuts:** `/` jumps to the search box, `j` and `k` move down and up the list, `Enter` opens the selected case, and `?` shows these shortcuts.
 
-![The My cases list: count tiles at the top, filters, and a table of cases with status, time in status, priority and assignee.](assets/screenshots/staff-my-cases.png)
+![The My cases list: view tabs with counts at the top, the search and filter bar, and cases grouped by status.](assets/screenshots/staff-my-cases.png)
 
 ## The case page
 
-![A case page with numbered callouts.](assets/screenshots/staff-case-page.png)
+![A case page: the header with the progress steps, the tabs on the left and the properties panel on the right.](assets/screenshots/staff-case-page.png)
 
-1. Subject, case reference and badges for status, priority, category and stale cases.
-2. The integrity badge: **Sealed · unchanged** or **Seal check failed**.
-3. Evidence files to download.
-4. Add a note to the case log. The full history is listed underneath.
-5. **Status**: the moves you are allowed to make, and the reason box.
-6. **Assignment**: supervisors and admins can change it here.
-7. **Priority**.
-8. Messages with the reporter. They see everything written here.
+**At the top:**
 
-| Section | What's there |
+- **← Back to reports** returns to the list as you left it, with your filters and sort order.
+- The subject and case reference. The copy button next to the reference copies only the reference.
+- Badges for priority and the integrity seal (**Sealed · unchanged** or **Seal check failed**, see [Integrity](#what-does-seal-check-failed-mean)), plus **Reply needed** or a stale badge when they apply.
+- The **progress steps**: Submitted, Received, Under Review, Investigating, Resolved. Steps the case has reached are ticked; point at one to see when it was reached. The current step is outlined. A closed case shows the steps it reached, then a red **Closed**.
+
+**On the left, four tabs** hold the case information:
+
+| Tab | What's there |
 | --- | --- |
-| Header | Subject, case reference, status, priority, category, a stale badge if one applies, and the assignee. |
-| **Report details** | What the reporter wrote, decrypted for you: incident date, department, place, person or office involved, contact method, and the description. A badge shows **Sealed · unchanged** or **Seal check failed**. See [Integrity](#what-does-seal-check-failed-mean). |
-| **Evidence** | Files sent with the report or later with a message, with a download button and fingerprint for each. |
-| **Messages with the reporter** | Your conversation with the reporter. **They see everything written here.** See [Messages with the reporter](#messages-with-the-reporter). |
-| **Case log** | Every note, status change, assignment and priority change, with who made it and when. **Internal only: never shown to the reporter.** |
-| **Status**, **Assignment** and **Priority** | Actions you are allowed to take. Anything you can't do is hidden or explained. |
+| **Overview** | What the reporter wrote, decrypted for you: when it was received, incident date, department, place, person or office involved, contact method, and the full description. |
+| **Evidence** | Files sent with the report or later with a message, with **Preview** and **Download** buttons and a fingerprint for each. **Preview** shows a photo or PDF on the page without saving it to your device. |
+| **Messages** | Your conversation with the reporter. **They see everything written here.** An amber dot on the tab means the reporter is waiting for a reply. See [Messages with the reporter](#messages-with-the-reporter). |
+| **Case log** | Every note, status change, assignment and priority change, with who made it and when, grouped by day. Use the buttons above it to show only notes, status changes, assignments or priority changes. The end of the log says whether everything still matches its seal. **Internal only: never shown to the reporter.** |
+
+The address of the page shows which tab is open (for example `#messages`), so a link can open a case on a given tab. Opening a notification about a reporter's message opens the **Messages** tab.
+
+**On the right, the properties panel:**
+
+- **Next step**: the current status, how long the case has been in it, what the stage means, and the moves you are allowed to make, with the reason box.
+- **Assignment**: supervisors and admins can change it here.
+- **Priority**, category, department, when the case was received, how long it has been in its status, and the seal.
+
+Anything you can't do is hidden or explained. On a phone the panel comes after the tabs: the **Status, next step and assignment** link under the progress steps jumps to it.
+
+**Keyboard shortcuts:** `1` to `4` switch between the tabs, `m` jumps to the message box, `n` jumps to the note box, `Esc` goes back to the list (when nothing on the page is selected), and `?` shows these shortcuts.
 
 The page refreshes itself. If a colleague changes the case while you have it open, a banner tells you what changed. If you then try to act on out-of-date information, the action stops and the page shows the latest state instead.
 
@@ -72,7 +87,7 @@ Some changes happen automatically:
 - **Submitted → Received** happens the first time someone who may work the case opens it.
 - **Received → Under Review** happens when the assigned investigator adds their first note.
 
-Use the buttons in the **Status** box for everything else. Who can make each change:
+Use the buttons under **Next step** for everything else. Who can make each change:
 
 | Change | Assigned investigator | Supervisor of the case, or an admin |
 | --- | --- | --- |
@@ -81,18 +96,20 @@ Use the buttons in the **Status** box for everything else. Who can make each cha
 | Reopen a resolved or closed case | ❌ | ✅ |
 
 - **A reason is required** to resolve or close a case, so every finished case has a recorded outcome. For other changes it is optional. Either way, it goes into the case log.
-- Closing a case asks for confirmation, because the reporter will see it as closed.
+- **Close case** asks for confirmation, because the reporter will see it as closed.
 - The reporter's tracking page shows the stage and your messages to them. Your reason and notes are never shown.
 
 ## Adding notes
 
-Write findings, interview summaries and next steps in **Add a note** (up to 5,000 characters; **Ctrl+Enter** adds it). Notes cannot be edited or deleted once added. Like everything in the case log, they are sealed into the tamper-evident record. If you need to correct one, add a new note that does so.
+Write findings, interview summaries and next steps in **Add a note** (up to 5,000 characters; **Ctrl+Enter** adds it). The buttons above the box add bold, italic, underline, bullets and numbered lists. **Ctrl+B**, **Ctrl+I** and **Ctrl+U** work too. Pasted text loses its formatting, and pictures can't be pasted in. Notes cannot be edited or deleted once added. Like everything in the case log, they are sealed into the tamper-evident record. If you need to correct one, add a new note that does so.
 
 ## Messages with the reporter
 
-Use **Write to the reporter** to ask for a detail or say what happens next. The reporter reads it on their tracking page with their token, and can reply and send files without saying who they are.
+Use **Write to the reporter** to ask for a detail or say what happens next. It has the same formatting buttons as notes, and the reporter sees the formatting. The reporter reads it on their tracking page with their token, and can reply and send files without saying who they are.
 
-- **The reporter sees everything in this box.** Keep findings and names in the case log. You are asked to confirm before sending, because messages can't be changed or deleted.
+- **The reporter sees everything in this box.** Keep findings and names in the case log. Select **Send to reporter**, then **Send** in the box that asks you to confirm, because messages can't be changed or deleted.
+- New messages appear on the case page within a few seconds, without reloading. A reporter who has their tracking page open sees your message the same way.
+- Files the reporter sends with a message show under it, with **Preview** and **Download**.
 - The reporter sees **Case handler**, never your name. Colleagues who can open the case see who wrote each message.
 - Anyone who can open the case can write: the assigned investigator, their supervisor and administrators.
 - **Never ask who they are,** or for details that would show it. Ask about what happened, where and when.
@@ -108,7 +125,7 @@ Files are stored encrypted and decrypted only when you download them. Photo meta
 
 ## Assigning and reassigning
 
-Supervisors (for their team's cases) and administrators (for any case) see an **Assignment** box.
+Supervisors (for their team's cases) and administrators (for any case) see an **Assignment** section in the properties panel on the right of the case page.
 
 - Select the box under **Assigned to** and search by name, email, role or department. Each person is listed with their email address, so you can tell apart colleagues with similar names.
 - Choose an active investigator or supervisor and select **Save assignment**. Choosing **Unassigned** returns the case to the pool, which only administrators can see.
@@ -119,7 +136,7 @@ Supervisors (for their team's cases) and administrators (for any case) see an **
 
 ## Priority
 
-Priority is **Low**, **Medium** or **High**. Sexual harassment and health and safety reports start as High, and everything else starts as Medium. Supervisors and administrators can change it in the **Priority** box, and the change is saved at once and logged.
+Priority is **Low**, **Medium** or **High**. Sexual harassment and health and safety reports start as High, and everything else starts as Medium. Supervisors and administrators can change it in the **Priority** row of the properties panel, and the change is saved at once and logged.
 
 ## Notifications
 
@@ -143,7 +160,16 @@ To get a notification on your device even when PitoVault is closed, open **Setti
 
 ## Metrics
 
-**Metrics** shows case counts and charts for the cases you can see, over a date range you choose: new reports, cases by status, category and department, and so on. You can export each section as a CSV file.
+**Metrics** shows figures for the cases you can see: administrators see the whole organisation, team supervisors their team, and investigators their own cases.
+
+- **Reporting period:** choose this week, this month, this quarter, the last 90 days, this year, the previous one of each, or a custom range. Every figure and chart updates, and the line under the heading shows the period and the one it is compared with.
+- **Reporting performance** covers the chosen period: new reports, cases resolved or closed, the resolution rate, and the median days to resolve and to pick up a case. Each card says how it changed against the previous period, in words: **Improved** or **Declined** where one direction is better, **More activity** or **Less activity** for new reports, which are neither good nor bad. A rate's change is in percentage points (*+15 pts*). A **—** means there was nothing to measure, never zero.
+- **Current position** shows open, high-priority and stale cases as they stand today, whatever period you chose.
+- **New reports and resolved over time** compares what came in with what was finished. Hover over or tap the chart for the exact numbers, and choose **Daily**, **Weekly** or **Monthly** where the period allows. The two lines count different cases.
+- **Operational insights** puts the figures into plain sentences, for example how many open cases have gone 14 days without a status change. They describe; they don't guess at causes.
+- **What came in** shows the period's new reports by their current status and by category, with each share. Select a status or category to open those cases.
+- **Show data** under each chart lists the exact numbers, with totals that match the cards.
+- **How these numbers are counted** explains every measure. **Export CSV** downloads the figures on screen, with the period they cover, and **Print** produces a report with the period, the figures, the data tables and the definitions.
 
 ## Frequently asked questions
 

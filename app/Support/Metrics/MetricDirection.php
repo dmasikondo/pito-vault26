@@ -41,6 +41,43 @@ final class MetricDirection
     }
 
     /**
+     * The change between two periods in words, so colour is never the only
+     * signal: Improved or Declined for measures with a better direction,
+     * More or Less activity for plain volumes such as new reports (more
+     * reports is neither good nor bad), Unchanged, or No comparison when
+     * either period has no figure.
+     */
+    public static function outcome(string $metric, int|float|null $current, int|float|null $previous): string
+    {
+        if ($current === null || $previous === null) {
+            return __('No comparison');
+        }
+
+        if ((float) $current === (float) $previous) {
+            return __('Unchanged');
+        }
+
+        return match (self::compare($metric, $current, $previous)) {
+            self::BETTER => __('Improved'),
+            self::WORSE => __('Declined'),
+            default => $current > $previous ? __('More activity') : __('Less activity'),
+        };
+    }
+
+    /**
+     * The unit a change is shown in. A rate's change is the difference in
+     * percentage points (14% → 29% is +15 pts), never a percentage of itself.
+     */
+    public static function changeUnit(string $metric): string
+    {
+        return match ($metric) {
+            'resolution_rate', 'finish_rate' => ' '.__('pts'),
+            'days_to_resolve', 'days_to_pick_up' => ' '.__('days'),
+            default => '',
+        };
+    }
+
+    /**
      * A number for display: whole numbers without decimals, others to one place.
      */
     public static function format(int|float|null $value): string

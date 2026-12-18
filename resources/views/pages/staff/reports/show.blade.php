@@ -56,6 +56,10 @@ new #[Title('Report')] class extends Component {
     #[Locked]
     public ?int $updateBannerMessageId = null;
 
+    /** Where "Back to reports" leads: the list as the user left it, filters included. */
+    #[Locked]
+    public string $backUrl = '';
+
     /**
      * Log entries that change how the case is handled. Acting on a page that
      * has not shown the latest of these could repeat or undo someone's work.
@@ -75,6 +79,18 @@ new #[Title('Report')] class extends Component {
         $this->report = $report;
         $this->syncFormState();
         $this->markCaseSeen();
+        $this->backUrl = $this->listUrlFrom((string) request()->headers->get('referer'));
+    }
+
+    /**
+     * The reports list address the user came from, so going back keeps their
+     * filters. Any other address gives the plain list.
+     */
+    private function listUrlFrom(string $referer): string
+    {
+        $list = route('staff.reports.index');
+
+        return $referer === $list || str_starts_with($referer, $list.'?') ? $referer : $list;
     }
 
     /**
@@ -113,6 +129,10 @@ new #[Title('Report')] class extends Component {
 
         if ($newestMessageByOthers !== null) {
             $this->updateBannerMessageId = $newestMessageByOthers->id;
+        }
+
+        if ($this->seenMessageId > $previouslySeenMessageId) {
+            $this->dispatch('conversation-updated');
         }
     }
 
@@ -459,8 +479,9 @@ new #[Title('Report')] class extends Component {
 
         $this->message = '';
         $this->refreshReport();
+        $this->dispatch('conversation-updated');
 
-        Flux::toast(variant: 'success', text: __('Message sent. The reporter will see it when they next track their report.'));
+        Flux::toast(variant: 'success', text: __('Message sent. The reporter will see it on their tracking page.'));
     }
 
     /**
@@ -624,6 +645,44 @@ new #[Title('Report')] class extends Component {
     }
 
     /**
+     * When the case last reached each status, for the status stepper.
+     *
+     * @return array<string, CarbonInterface>
+     */
+    #[Computed]
+    public function statusTimeline(): array
+    {
+        return $this->report->statusTimeline();
+    }
+
+    /**
+     * The case log grouped by the day each entry was made, newest day first.
+     *
+     * @return array<int, array{label: string, date: string, activities: Collection<int, ReportActivity>}>
+     */
+    #[Computed]
+    public function caseLogDays(): array
+    {
+        return $this->activities
+            ->groupBy(fn (ReportActivity $activity): string => $activity->created_at->toDateString())
+            ->map(function (Collection $activities, string $date): array {
+                $day = $activities->first()->created_at;
+
+                return [
+                    'label' => match (true) {
+                        $day->isToday() => __('Today'),
+                        $day->isYesterday() => __('Yesterday'),
+                        default => $day->format('l j M Y'),
+                    },
+                    'date' => $date,
+                    'activities' => $activities,
+                ];
+            })
+            ->values()
+            ->all();
+    }
+
+    /**
      * @return Collection<int, ReportMessage>
      */
     #[Computed]
@@ -749,7 +808,71 @@ new #[Title('Report')] class extends Component {
     }
 }; ?>
 
-<div class="flex flex-col gap-6" wire:poll.20s.visible="checkForUpdates">
+<div
+    class="flex flex-col gap-6"
+    wire:poll.10s.visible="checkForUpdates"
+    x-data="{
+        tabs: ['overview', 'evidence', 'messages', 'log'],
+        tab: 'overview',
+        init() {
+            this.fromHash();
+        },
+        fromHash() {
+            const name = window.location.hash.slice(1);
+
+            if (this.tabs.includes(name)) {
+                this.show(name);
+            }
+        },
+        show(name) {
+            this.tab = name;
+            history.replaceState(history.state, '', '#' + name);
+
+            if (name === 'messages') {
+                this.$nextTick(() => window.dispatchEvent(new CustomEvent('conversation-updated')));
+            }
+        },
+        step(event, direction) {
+            const next = this.tabs[(this.tabs.indexOf(this.tab) + direction + this.tabs.length) % this.tabs.length];
+
+            this.show(next);
+            this.$nextTick(() => document.getElementById('tab-' + next)?.focus());
+        },
+        focusEditor(name, id) {
+            this.show(name);
+            this.$nextTick(() => document.getElementById(id)?.focus());
+        },
+        typing(event) {
+            const target = event.target;
+
+            return target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+        },
+        shortcut(event) {
+            if (event.ctrlKey || event.metaKey || event.altKey || this.typing(event) || document.querySelector('dialog[open]')) {
+                return;
+            }
+
+            if (['1', '2', '3', '4'].includes(event.key)) {
+                event.preventDefault();
+                this.show(this.tabs[Number(event.key) - 1]);
+            } else if (event.key === 'm' && document.getElementById('staff-message')) {
+                event.preventDefault();
+                this.focusEditor('messages', 'staff-message');
+            } else if (event.key === 'n' && document.getElementById('case-note')) {
+                event.preventDefault();
+                this.focusEditor('log', 'case-note');
+            } else if (event.key === '?') {
+                event.preventDefault();
+                $flux.modal('case-shortcuts').show();
+            } else if (event.key === 'Escape' && (document.activeElement === document.body || document.activeElement === null)) {
+                event.preventDefault();
+                Livewire.navigate(@js($backUrl ?: route('staff.reports.index')));
+            }
+        },
+    }"
+    x-on:hashchange.window="fromHash()"
+    x-on:keydown.window="shortcut($event)"
+>
     @if ($this->updateBanner)
         <flux:callout icon="arrow-path" color="sky">
             <flux:callout.text>
@@ -761,17 +884,49 @@ new #[Title('Report')] class extends Component {
         </flux:callout>
     @endif
 
-    <div class="flex flex-wrap items-start justify-between gap-4">
-        <div class="min-w-0">
-            <flux:link :href="route('staff.reports.index')" wire:navigate class="text-sm">
+    {{-- ── Header ───────────────────────────────────────────────────── --}}
+    <header class="flex flex-col gap-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <flux:link :href="$backUrl ?: route('staff.reports.index')" wire:navigate class="text-sm" data-back-to-list>
                 ← {{ __('Back to reports') }}
             </flux:link>
-            <flux:heading size="xl" level="1" class="mt-2">{{ $report->subject }}</flux:heading>
+
+            <flux:modal.trigger name="case-shortcuts">
+                <flux:button size="sm" variant="ghost" icon="command-line" class="hidden sm:inline-flex">
+                    {{ __('Shortcuts') }}
+                    <kbd class="ms-1 rounded border border-zinc-300 px-1 font-mono text-xs text-zinc-500 dark:border-zinc-600">?</kbd>
+                </flux:button>
+            </flux:modal.trigger>
+        </div>
+
+        <div class="min-w-0">
+            <flux:heading size="xl" level="1">{{ $report->subject }}</flux:heading>
             <div class="mt-2 flex flex-wrap items-center gap-2">
-                <span class="font-mono text-sm text-zinc-500">{{ $report->reference }}</span>
-                <flux:badge size="sm" :color="$report->status->color()">{{ $report->status->label() }}</flux:badge>
+                <span class="inline-flex items-center gap-1" x-data="{ copied: false }">
+                    <span class="font-mono text-sm text-zinc-500 dark:text-zinc-400">{{ $report->reference }}</span>
+                    <button
+                        type="button"
+                        class="inline-flex items-center rounded p-0.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 focus-visible:outline-2 focus-visible:outline-brand-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                        x-on:click="navigator.clipboard.writeText(@js($report->reference)).then(() => { copied = true; setTimeout(() => copied = false, 2000) })"
+                        x-bind:aria-label="copied ? @js(__('Reference copied')) : @js(__('Copy the case reference'))"
+                        title="{{ __('Copy the case reference') }}"
+                    >
+                        <span x-show="! copied"><flux:icon.clipboard-document variant="micro" class="size-4" /></span>
+                        <span x-show="copied" x-cloak class="text-green-600"><flux:icon.check variant="micro" class="size-4" /></span>
+                    </button>
+                    <span x-show="copied" class="text-xs text-green-700 dark:text-green-400" role="status">{{ __('Copied') }}</span>
+                </span>
+
                 <flux:badge size="sm" :color="$report->priorityColor()">{{ __(':priority priority', ['priority' => $report->priorityLabel()]) }}</flux:badge>
-                <flux:badge size="sm">{{ $report->category->label() }}</flux:badge>
+
+                @if ($this->integrity->passed())
+                    <flux:tooltip :content="__('The report, its evidence and its activity log match their seals in the tamper-evident chain. Reporter receipt code: :code', ['code' => $this->receiptCode ?? '—'])">
+                        <flux:badge size="sm" color="green" icon="check-badge" data-integrity="passed">{{ __('Sealed · unchanged') }}</flux:badge>
+                    </flux:tooltip>
+                @else
+                    <flux:badge size="sm" color="red" icon="exclamation-triangle" data-integrity="failed">{{ __('Seal check failed') }}</flux:badge>
+                @endif
+
                 @if ($report->needsReply())
                     <flux:badge size="sm" color="amber" icon="chat-bubble-left-right">{{ __('Reply needed') }}</flux:badge>
                 @endif
@@ -781,255 +936,384 @@ new #[Title('Report')] class extends Component {
                     </flux:badge>
                 @endif
             </div>
-            <flux:text size="sm" class="mt-2">
-                @if ($report->assignee)
-                    {{ __('Assigned to') }} <x-staff.user-link :user="$report->assignee" />@if ($report->isAssignedTo(auth()->user())) {{ __('(me)') }}@endif
-                @else
-                    <span class="text-zinc-400">{{ __('Unassigned') }}</span>
-                @endif
-            </flux:text>
         </div>
-    </div>
+
+        <div class="rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-900">
+            <x-staff.status-stepper :status="$report->status" :timeline="$this->statusTimeline" />
+        </div>
+
+        <a href="#case-properties" class="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand-700 hover:underline lg:hidden dark:text-brand-300">
+            <flux:icon.adjustments-horizontal variant="micro" class="size-4" />
+            {{ __('Status, next step and assignment') }}
+            <flux:icon.arrow-down variant="micro" class="size-4" />
+        </a>
+    </header>
+
+    @unless ($this->integrity->passed())
+        <flux:callout variant="danger" icon="exclamation-triangle">
+            <flux:callout.heading>{{ __('This case does not match its seals') }}</flux:callout.heading>
+            <flux:callout.text>
+                <ul class="list-disc ps-4">
+                    @foreach ($this->integrity->problems as $problem)
+                        <li>{{ $problem->message }}</li>
+                    @endforeach
+                </ul>
+            </flux:callout.text>
+        </flux:callout>
+    @endunless
 
     <div class="grid gap-6 lg:grid-cols-3">
-        {{-- ── Report content & activity ─────────────────────────────── --}}
-        <div class="flex flex-col gap-6 lg:col-span-2">
-            <flux:card>
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <flux:heading size="lg">{{ __('Report details') }}</flux:heading>
-                    @if ($this->integrity->passed())
-                        <flux:tooltip :content="__('The report, its evidence and its activity log match their seals in the tamper-evident chain. Reporter receipt code: :code', ['code' => $this->receiptCode ?? '—'])">
-                            <flux:badge size="sm" color="green" icon="check-badge" data-integrity="passed">{{ __('Sealed · unchanged') }}</flux:badge>
-                        </flux:tooltip>
-                    @else
-                        <flux:badge size="sm" color="red" icon="exclamation-triangle" data-integrity="failed">{{ __('Seal check failed') }}</flux:badge>
-                    @endif
-                </div>
-
-                @unless ($this->integrity->passed())
-                    <flux:callout variant="danger" icon="exclamation-triangle" class="mt-4">
-                        <flux:callout.heading>{{ __('This case does not match its seals') }}</flux:callout.heading>
-                        <flux:callout.text>
-                            <ul class="list-disc ps-4">
-                                @foreach ($this->integrity->problems as $problem)
-                                    <li>{{ $problem->message }}</li>
-                                @endforeach
-                            </ul>
-                        </flux:callout.text>
-                    </flux:callout>
-                @endunless
-
-                <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
-                    <div>
-                        <dt class="text-zinc-500">{{ __('Received') }}</dt>
-                        <dd>{{ $report->created_at->format('j M Y, H:i') }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-zinc-500">{{ __('Incident date') }}</dt>
-                        <dd>{{ $report->incident_date ?: '—' }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-zinc-500">{{ __('Department') }}</dt>
-                        <dd>{{ $report->department?->name ?? __('Not specified') }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-zinc-500">{{ __('Specific place') }}</dt>
-                        <dd>{{ $report->incident_location ?: '—' }}</dd>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <dt class="text-zinc-500">{{ __('Person or office involved') }}</dt>
-                        <dd>{{ $report->organisation_involved ?: '—' }}</dd>
-                    </div>
-                    <div class="sm:col-span-2">
-                        <dt class="text-zinc-500">{{ __('Reporter contact (optional)') }}</dt>
-                        <dd>{{ $report->contact_hint ?: __('None provided — reporter is fully anonymous.') }}</dd>
-                    </div>
-                </dl>
-
-                <flux:separator class="my-4" />
-
-                <div class="whitespace-pre-line text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">{{ $report->body }}</div>
-            </flux:card>
-
-            <flux:card>
-                <flux:heading size="lg">{{ __('Evidence') }}</flux:heading>
-                <flux:text class="mt-1">{{ __('Files are stored encrypted. Photo metadata was removed on upload.') }}</flux:text>
-
-                @if ($report->attachments->isEmpty())
-                    <flux:text class="mt-4">{{ __('No files were attached.') }}</flux:text>
-                @else
-                    <ul class="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
-                        @foreach ($report->attachments as $attachment)
-                            <li wire:key="attachment-{{ $attachment->id }}" class="flex flex-wrap items-center justify-between gap-3 py-3">
-                                <div class="flex min-w-0 items-center gap-3">
-                                    <flux:icon :name="$attachment->isImage() ? 'photo' : 'document-text'" class="size-5 shrink-0 text-zinc-400" />
-                                    <div class="min-w-0">
-                                        <p class="text-sm font-medium">{{ __('Evidence :number', ['number' => $loop->iteration]) }}</p>
-                                        <p class="font-mono text-xs text-zinc-500" title="{{ __('SHA-256 fingerprint') }}">
-                                            {{ strtoupper($attachment->extension()) }} · {{ $attachment->humanSize() }} · {{ substr($attachment->sha256, 0, 12) }}…
-                                        </p>
-                                        @if ($attachment->report_message_id)
-                                            <p class="text-xs text-zinc-500">{{ __('Sent with a message on :date', ['date' => $attachment->created_at->format('j M Y')]) }}</p>
-                                        @endif
-                                    </div>
-                                </div>
-                                <flux:button
-                                    size="sm"
-                                    icon="arrow-down-tray"
-                                    :href="route('staff.reports.attachments.show', [$report, $attachment])"
-                                >
-                                    {{ __('Download') }}
-                                </flux:button>
-                            </li>
-                        @endforeach
-                    </ul>
-                @endif
-            </flux:card>
-
-            {{-- Blue edge and an eye badge, so it is never mistaken for the internal case log below. --}}
-            <flux:card id="messages" class="scroll-mt-6 border-l-4! border-l-brand-500!">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <flux:heading size="lg">{{ __('Messages with the reporter') }}</flux:heading>
-                    <flux:badge size="sm" color="sky" icon="eye">{{ __('The reporter will see this') }}</flux:badge>
-                </div>
-                <flux:text class="mt-1">{{ __('The reporter reads messages with their tracking token. They are never told your name, and can\'t be alerted, so a reply may take time.') }}</flux:text>
-
-                @if ($this->conversation->isEmpty())
-                    <flux:text class="mt-4">{{ __('No messages yet.') }}</flux:text>
-                @else
-                    <ol class="mt-4 flex max-h-96 flex-col gap-4 overflow-y-auto pr-1" tabindex="0" aria-label="{{ __('Messages') }}" x-data x-init="$el.scrollTop = $el.scrollHeight">
-                        @foreach ($this->conversation as $item)
-                            <li wire:key="message-{{ $item->id }}" @class(['flex', 'justify-end' => ! $item->from_reporter])>
-                                <div @class([
-                                    'max-w-[85%] rounded-2xl px-4 py-3',
-                                    'bg-zinc-100 dark:bg-zinc-700' => $item->from_reporter,
-                                    'bg-brand-50 dark:bg-brand-950/50' => ! $item->from_reporter,
-                                ])>
-                                    <div class="text-xs font-semibold">
-                                        @if ($item->from_reporter)
-                                            {{ __('Reporter') }}
-                                        @else
-                                            <x-staff.user-link :user="$item->user" :fallback="__('Former staff member')" />
-                                        @endif
-                                    </div>
-                                    <p class="mt-1 whitespace-pre-line break-words text-sm text-zinc-800 dark:text-zinc-100">{{ $item->body }}</p>
-                                    @foreach ($report->attachments as $attachment)
-                                        @if ($attachment->report_message_id === $item->id)
-                                            <flux:link :href="route('staff.reports.attachments.show', [$report, $attachment])" class="mt-2 flex items-center gap-1 text-xs">
-                                                <flux:icon.paper-clip variant="micro" class="size-4" />
-                                                {{ __('Download evidence :number', ['number' => $loop->iteration]) }}
-                                            </flux:link>
-                                        @endif
-                                    @endforeach
-                                    <time class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400" datetime="{{ $item->created_at->toIso8601String() }}">{{ $item->created_at->format('j M Y, H:i') }}</time>
-                                </div>
-                            </li>
-                        @endforeach
-                    </ol>
-                @endif
-
-                @can('sendMessage', $report)
-                    <div class="mt-4 flex flex-col gap-3">
-                        <flux:textarea
-                            wire:model="message"
-                            :label="__('Write to the reporter')"
-                            :description="__('Never ask who they are. Don\'t include names, internal findings or anything you would keep in the case log.')"
-                            rows="3"
-                            maxlength="{{ App\Models\ReportMessage::MAX_LENGTH }}"
-                            :placeholder="__('Ask for a detail, or tell them what happens next…')"
-                        />
-                        <div>
-                            <flux:button
-                                variant="primary"
-                                size="sm"
-                                icon="paper-airplane"
-                                wire:click="sendMessage"
-                                wire:confirm="{{ __('Send this to the reporter? They will be able to read it, and it can\'t be changed or deleted.') }}"
-                            >{{ __('Send to reporter') }}</flux:button>
-                        </div>
-                    </div>
-                @else
-                    <flux:text class="mt-4">{{ __('This case is finished, so no more messages can be sent. Reopen the case to write to the reporter.') }}</flux:text>
-                @endcan
-            </flux:card>
-
-            <flux:card>
-                <flux:heading size="lg">{{ __('Case log') }}</flux:heading>
-                <flux:text class="mt-1">{{ __('Internal only — never shown to the reporter.') }}</flux:text>
-
-                @can('addNote', $report)
-                    <form
-                        wire:submit="addNote"
-                        x-data
-                        x-on:keydown.ctrl.enter.prevent="$wire.addNote()"
-                        x-on:keydown.meta.enter.prevent="$wire.addNote()"
-                        class="mt-4 flex flex-col gap-3"
+        {{-- ── Case information, in tabs ─────────────────────────────── --}}
+        <div class="flex min-w-0 flex-col gap-4 lg:col-span-2">
+            <div role="tablist" aria-label="{{ __('Case information') }}" class="-mx-1 flex gap-1 overflow-x-auto border-b border-zinc-200 px-1 dark:border-zinc-700">
+                @foreach ([
+                    'overview' => ['label' => __('Overview'), 'count' => null, 'icon' => 'document-text'],
+                    'evidence' => ['label' => __('Evidence'), 'count' => $report->attachments->count(), 'icon' => 'paper-clip'],
+                    'messages' => ['label' => __('Messages'), 'count' => $this->conversation->count(), 'icon' => 'chat-bubble-left-right'],
+                    'log' => ['label' => __('Case log'), 'count' => $this->activities->count(), 'icon' => 'clipboard-document-list'],
+                ] as $name => $tabInfo)
+                    <button
+                        type="button"
+                        role="tab"
+                        wire:ignore.self
+                        id="tab-{{ $name }}"
+                        aria-controls="panel-{{ $name }}"
+                        x-bind:aria-selected="(tab === '{{ $name }}').toString()"
+                        x-bind:tabindex="tab === '{{ $name }}' ? 0 : -1"
+                        x-on:click="show('{{ $name }}')"
+                        x-on:keydown.arrow-right.prevent="step($event, 1)"
+                        x-on:keydown.arrow-left.prevent="step($event, -1)"
+                        x-bind:class="tab === '{{ $name }}'
+                            ? 'border-brand-600 font-medium text-zinc-900 dark:border-brand-400 dark:text-white'
+                            : 'border-transparent text-zinc-600 hover:border-zinc-300 hover:text-zinc-900 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-white'"
+                        class="-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm whitespace-nowrap transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600"
                     >
-                        <flux:textarea
-                            wire:model="note"
-                            :label="__('Add a note')"
-                            :description="$this->firstNoteStartsReview ? __('Your first note will move this case to Under Review.') : null"
-                            rows="3"
-                            maxlength="5000"
-                            :placeholder="__('Findings, interview summaries, next steps…')"
-                        />
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <flux:button type="submit" variant="primary" size="sm">{{ __('Add note') }}</flux:button>
-                            <flux:text size="sm">
-                                {{ __('Ctrl+Enter to add') }} · <span x-text="($wire.note ?? '').length">0</span> / 5000
-                            </flux:text>
-                        </div>
-                    </form>
-                @endcan
+                        <flux:icon :name="$tabInfo['icon']" variant="micro" class="size-4" />
+                        {{ $tabInfo['label'] }}
+                        @if ($tabInfo['count'] !== null)
+                            <span class="rounded-full bg-zinc-100 px-1.5 py-0.5 text-xs font-medium tabular-nums text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">{{ $tabInfo['count'] }}</span>
+                        @endif
+                        @if ($name === 'messages' && $report->needsReply())
+                            <span class="size-2 rounded-full bg-amber-500" title="{{ __('Reply needed') }}"><span class="sr-only">{{ __('Reply needed') }}</span></span>
+                        @endif
+                    </button>
+                @endforeach
+            </div>
 
-                <ol class="mt-6 flex flex-col gap-4">
-                    @forelse ($this->activities as $activity)
-                        <li wire:key="activity-{{ $activity->id }}" class="flex gap-3">
-                            <flux:icon :name="$activity->type->icon()" variant="mini" class="mt-0.5 shrink-0 text-zinc-400" />
-                            <div class="min-w-0 flex-1">
-                                <div class="text-sm">
-                                    @if ($activity->is_automatic)
-                                        <span class="font-medium">{{ __('System') }}</span>
-                                    @else
-                                        <x-staff.user-link :user="$activity->user" :fallback="__('Former staff member')" class="font-medium" />
-                                    @endif
-                                    <span class="text-zinc-500">· {{ $activity->type->label() }}</span>
-                                    @if ($this->activitySummaries[$activity->id] ?? '')
-                                        <span class="text-zinc-500">· {{ $this->activitySummaries[$activity->id] }}</span>
-                                    @endif
-                                </div>
-                                @if ($activity->body)
-                                    <p class="mt-1 whitespace-pre-line text-sm text-zinc-700 dark:text-zinc-300">{{ $activity->body }}</p>
-                                @endif
-                                <time class="text-xs text-zinc-500" datetime="{{ $activity->created_at->toIso8601String() }}">
-                                    {{ $activity->created_at->format('j M Y, H:i') }}
-                                </time>
+            {{-- Overview --}}
+            <section id="panel-overview" role="tabpanel" wire:ignore.self aria-labelledby="tab-overview" x-show="tab === 'overview'" tabindex="0" class="focus-visible:outline-2 focus-visible:outline-brand-600">
+                <flux:card>
+                    <flux:heading size="lg">{{ __('Report details') }}</flux:heading>
+
+                    <dl class="mt-4 grid gap-4 text-sm sm:grid-cols-2">
+                        <div>
+                            <dt class="text-zinc-500"><x-detail-label icon="inbox-arrow-down">{{ __('Received') }}</x-detail-label></dt>
+                            <dd><x-timestamp :at="$report->created_at" /></dd>
+                        </div>
+                        <div>
+                            <dt class="text-zinc-500"><x-detail-label icon="calendar-days">{{ __('Incident date') }}</x-detail-label></dt>
+                            <dd>{{ $report->incident_date ?: '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-zinc-500"><x-detail-label icon="building-office-2">{{ __('Department') }}</x-detail-label></dt>
+                            <dd>{{ $report->department?->name ?? __('Not specified') }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-zinc-500"><x-detail-label icon="map-pin">{{ __('Specific place') }}</x-detail-label></dt>
+                            <dd>{{ $report->incident_location ?: '—' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-zinc-500"><x-detail-label icon="user-circle">{{ __('Person or office involved') }}</x-detail-label></dt>
+                            <dd>{{ $report->organisation_involved ?: '—' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-zinc-500"><x-detail-label :icon="$report->contact_hint ? 'chat-bubble-oval-left-ellipsis' : 'shield-check'">{{ __('Reporter contact (optional)') }}</x-detail-label></dt>
+                            <dd>{{ $report->contact_hint ?: __('None provided — reporter is fully anonymous.') }}</dd>
+                        </div>
+                    </dl>
+
+                    <flux:separator class="my-4" />
+
+                    <h3 class="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"><x-detail-label icon="document-text">{{ __('Full description') }}</x-detail-label></h3>
+                    <x-formatted-text :text="$report->body" class="mt-2 max-w-prose text-sm leading-relaxed text-zinc-800 dark:text-zinc-200" />
+                </flux:card>
+            </section>
+
+            {{-- Evidence --}}
+            <section id="panel-evidence" role="tabpanel" wire:ignore.self aria-labelledby="tab-evidence" x-show="tab === 'evidence'" tabindex="0" class="focus-visible:outline-2 focus-visible:outline-brand-600">
+                <flux:card>
+                    <flux:heading size="lg">{{ __('Evidence') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Files are stored encrypted. Photo metadata was removed on upload.') }}</flux:text>
+
+                    @if ($report->attachments->isEmpty())
+                        <div class="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-200 px-4 py-8 text-center dark:border-zinc-700">
+                            <flux:icon.paper-clip class="size-7 text-zinc-300 dark:text-zinc-600" />
+                            <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ __('No files were attached.') }}</p>
+                            <flux:text size="sm">{{ __('Files the reporter sends later with a message will appear here too.') }}</flux:text>
+                        </div>
+                    @else
+                        <ul class="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
+                            @foreach ($report->attachments as $attachment)
+                                <li wire:key="attachment-{{ $attachment->id }}" class="flex flex-wrap items-center justify-between gap-3 py-3">
+                                    <div class="flex min-w-0 items-center gap-3">
+                                        <flux:icon :name="$attachment->isImage() ? 'photo' : 'document-text'" class="size-5 shrink-0 text-zinc-400" />
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-medium">{{ __('Evidence :number', ['number' => $loop->iteration]) }}</p>
+                                            <p class="font-mono text-xs text-zinc-500" title="{{ __('SHA-256 fingerprint') }}">
+                                                {{ strtoupper($attachment->extension()) }} · {{ $attachment->humanSize() }} · {{ substr($attachment->sha256, 0, 12) }}…
+                                            </p>
+                                            @if ($attachment->report_message_id)
+                                                <p class="text-xs text-zinc-500">{{ __('Sent with a message on :date', ['date' => $attachment->created_at->format('j M Y')]) }}</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <x-staff.evidence-preview-button :report="$report" :attachment="$attachment" :number="$loop->iteration" />
+                                        <flux:button
+                                            size="sm"
+                                            icon="arrow-down-tray"
+                                            :href="route('staff.reports.attachments.show', [$report, $attachment])"
+                                        >
+                                            {{ __('Download') }}
+                                        </flux:button>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </flux:card>
+            </section>
+
+            {{-- Messages: blue edge and an eye badge, so it is never mistaken for the internal case log. --}}
+            <section id="panel-messages" role="tabpanel" wire:ignore.self aria-labelledby="tab-messages" x-show="tab === 'messages'" tabindex="0" class="focus-visible:outline-2 focus-visible:outline-brand-600">
+                <flux:card class="border-l-4! border-l-brand-500!">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <flux:heading size="lg">{{ __('Messages with the reporter') }}</flux:heading>
+                        <flux:badge size="sm" color="sky" icon="eye">{{ __('The reporter will see this') }}</flux:badge>
+                    </div>
+                    <flux:text class="mt-1">{{ __('The reporter reads messages with their tracking token. They are never told your name, and can\'t be alerted, so a reply may take time.') }}</flux:text>
+
+                    @if ($this->conversation->isEmpty())
+                        <div class="mt-4 flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-200 px-4 py-8 text-center dark:border-zinc-700">
+                            <flux:icon.chat-bubble-left-right class="size-7 text-zinc-300 dark:text-zinc-600" />
+                            <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ __('No messages yet.') }}</p>
+                            <flux:text size="sm">{{ $report->isOpen() ? __('Ask the reporter for a detail, or tell them what happens next. They read it with their tracking token.') : __('No messages were exchanged on this case.') }}</flux:text>
+                        </div>
+                    @else
+                        <ol class="mt-4 flex max-h-96 flex-col gap-4 overflow-y-auto pr-1" tabindex="0" aria-label="{{ __('Messages') }}" x-data x-init="$el.scrollTop = $el.scrollHeight" x-on:conversation-updated.window="$nextTick(() => $el.scrollTop = $el.scrollHeight)">
+                            @foreach ($this->conversation as $item)
+                                <li wire:key="message-{{ $item->id }}" @class(['flex', 'justify-end' => ! $item->from_reporter])>
+                                    <div @class([
+                                        'max-w-[85%] rounded-2xl px-4 py-3',
+                                        'bg-zinc-100 dark:bg-zinc-700' => $item->from_reporter,
+                                        'bg-brand-50 dark:bg-brand-950/50' => ! $item->from_reporter,
+                                    ])>
+                                        <div class="text-xs font-semibold">
+                                            @if ($item->from_reporter)
+                                                {{ __('Reporter') }}
+                                            @else
+                                                <x-staff.user-link :user="$item->user" :fallback="__('Former staff member')" />
+                                            @endif
+                                        </div>
+                                        <x-formatted-text :text="$item->body" class="mt-1 text-sm text-zinc-800 dark:text-zinc-100" />
+                                        @foreach ($report->attachments as $attachment)
+                                            @if ($attachment->report_message_id === $item->id)
+                                                <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                                    <span class="flex items-center gap-1 font-medium">
+                                                        <flux:icon.paper-clip variant="micro" class="size-4" />
+                                                        {{ __('Evidence :number', ['number' => $loop->iteration]) }}
+                                                    </span>
+                                                    <x-staff.evidence-preview-button :report="$report" :attachment="$attachment" :number="$loop->iteration" link />
+                                                    <flux:link :href="route('staff.reports.attachments.show', [$report, $attachment])">{{ __('Download') }}</flux:link>
+                                                </div>
+                                            @endif
+                                        @endforeach
+                                        <x-timestamp :at="$item->created_at" class="mt-1 block text-xs text-zinc-500 dark:text-zinc-400" />
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ol>
+                    @endif
+
+                    @can('sendMessage', $report)
+                        <div class="mt-4 flex flex-col gap-3">
+                            <x-rich-text
+                                id="staff-message"
+                                wire:model="message"
+                                :label="__('Write to the reporter')"
+                                :description="__('Never ask who they are. Don\'t include names, internal findings or anything you would keep in the case log.')"
+                                rows="3"
+                                :maxlength="App\Models\ReportMessage::MAX_LENGTH"
+                                :placeholder="__('Ask for a detail, or tell them what happens next…')"
+                            />
+                            <div>
+                                <flux:modal.trigger name="confirm-send-message">
+                                    <flux:button variant="primary" size="sm" icon="paper-airplane">{{ __('Send to reporter') }}</flux:button>
+                                </flux:modal.trigger>
                             </div>
-                        </li>
-                    @empty
-                        <flux:text>{{ __('No activity yet.') }}</flux:text>
-                    @endforelse
-                </ol>
-            </flux:card>
+                        </div>
+
+                        <flux:modal name="confirm-send-message" class="md:w-96">
+                            <div class="space-y-6">
+                                <div>
+                                    <flux:heading size="lg">{{ __('Send this to the reporter?') }}</flux:heading>
+                                    <flux:text class="mt-2">{{ __('They will be able to read it, and it can\'t be changed or deleted.') }}</flux:text>
+                                </div>
+                                <div class="flex justify-end gap-2">
+                                    <flux:modal.close>
+                                        <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                                    </flux:modal.close>
+                                    <flux:button
+                                        variant="primary"
+                                        icon="paper-airplane"
+                                        wire:click="sendMessage"
+                                        x-on:click="$flux.modal('confirm-send-message').close()"
+                                    >{{ __('Send') }}</flux:button>
+                                </div>
+                            </div>
+                        </flux:modal>
+                    @else
+                        <flux:text class="mt-4">{{ __('This case is finished, so no more messages can be sent. Reopen the case to write to the reporter.') }}</flux:text>
+                    @endcan
+                </flux:card>
+            </section>
+
+            {{-- Case log: the internal audit trail --}}
+            <section id="panel-log" role="tabpanel" wire:ignore.self aria-labelledby="tab-log" x-show="tab === 'log'" tabindex="0" class="focus-visible:outline-2 focus-visible:outline-brand-600" x-data="{ logFilter: 'all' }">
+                <flux:card>
+                    <flux:heading size="lg">{{ __('Case log') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Internal only — never shown to the reporter.') }}</flux:text>
+
+                    @can('addNote', $report)
+                        <form
+                            wire:submit="addNote"
+                            x-data
+                            x-on:keydown.ctrl.enter.prevent="$wire.addNote()"
+                            x-on:keydown.meta.enter.prevent="$wire.addNote()"
+                            class="mt-4 flex flex-col gap-3"
+                        >
+                            <x-rich-text
+                                id="case-note"
+                                wire:model="note"
+                                :label="__('Add a note')"
+                                :description="$this->firstNoteStartsReview ? __('Your first note will move this case to Under Review.') : null"
+                                rows="3"
+                                maxlength="5000"
+                                :counter="false"
+                                :placeholder="__('Findings, interview summaries, next steps…')"
+                            />
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <flux:button type="submit" variant="primary" size="sm">{{ __('Add note') }}</flux:button>
+                                <flux:text size="sm">
+                                    {{ __('Ctrl+Enter to add') }} · <span x-text="($wire.note ?? '').length">0</span> / 5000
+                                </flux:text>
+                            </div>
+                        </form>
+                    @endcan
+
+                    @if ($this->activities->isNotEmpty())
+                        <div class="mt-6 flex flex-wrap items-center gap-1.5" role="group" aria-label="{{ __('Show entries of one kind') }}">
+                            @foreach ([
+                                'all' => __('All'),
+                                App\Enums\ReportActivityTypeEnum::NOTE_ADDED->value => __('Notes'),
+                                App\Enums\ReportActivityTypeEnum::STATUS_CHANGED->value => __('Status'),
+                                App\Enums\ReportActivityTypeEnum::ASSIGNED->value => __('Assignment'),
+                                App\Enums\ReportActivityTypeEnum::PRIORITY_CHANGED->value => __('Priority'),
+                            ] as $filterValue => $filterLabel)
+                                <button
+                                    type="button"
+                                    wire:ignore.self
+                                    x-on:click="logFilter = '{{ $filterValue }}'"
+                                    x-bind:aria-pressed="(logFilter === '{{ $filterValue }}').toString()"
+                                    x-bind:class="logFilter === '{{ $filterValue }}'
+                                        ? 'border-brand-600 bg-brand-50 text-brand-800 dark:border-brand-400 dark:bg-brand-950/40 dark:text-brand-200'
+                                        : 'border-zinc-200 text-zinc-600 hover:border-zinc-300 dark:border-zinc-700 dark:text-zinc-300 dark:hover:border-zinc-500'"
+                                    class="rounded-full border px-2.5 py-0.5 text-xs font-medium transition focus-visible:outline-2 focus-visible:outline-brand-600"
+                                >{{ $filterLabel }}</button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div class="mt-4 flex flex-col gap-6">
+                        @forelse ($this->caseLogDays as $day)
+                            <section wire:key="log-day-{{ $day['date'] }}" aria-label="{{ $day['label'] }}" data-log-day="{{ $day['date'] }}">
+                                <h3 class="mb-3 text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">{{ $day['label'] }}</h3>
+                                <ol class="relative flex flex-col gap-4 border-s border-zinc-200 ps-6 dark:border-zinc-700">
+                                    @foreach ($day['activities'] as $activity)
+                                        <li
+                                            wire:key="activity-{{ $activity->id }}"
+                                            wire:ignore.self
+                                            class="relative"
+                                            data-type="{{ $activity->type->value }}"
+                                            x-show="logFilter === 'all' || logFilter === '{{ $activity->type->value }}'"
+                                        >
+                                            <span class="absolute -start-[2.15rem] top-0 flex size-6 items-center justify-center rounded-full bg-white ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-700">
+                                                <flux:icon :name="$activity->type->icon()" variant="micro" class="size-3.5 text-zinc-500" />
+                                            </span>
+                                            <div class="min-w-0">
+                                                <div class="text-sm">
+                                                    @if ($activity->is_automatic)
+                                                        <span class="font-medium">{{ __('System') }}</span>
+                                                    @else
+                                                        <x-staff.user-link :user="$activity->user" :fallback="__('Former staff member')" class="font-medium" />
+                                                    @endif
+                                                    <span class="text-zinc-500">· {{ $activity->type->label() }}</span>
+                                                    @if ($this->activitySummaries[$activity->id] ?? '')
+                                                        <span class="text-zinc-500">· {{ $this->activitySummaries[$activity->id] }}</span>
+                                                    @endif
+                                                </div>
+                                                @if ($activity->body)
+                                                    <x-formatted-text :text="$activity->body" class="mt-1 text-sm text-zinc-700 dark:text-zinc-300" />
+                                                @endif
+                                                <x-timestamp :at="$activity->created_at" class="text-xs text-zinc-500" />
+                                            </div>
+                                        </li>
+                                    @endforeach
+                                </ol>
+                            </section>
+                        @empty
+                            <div class="flex flex-col items-center gap-2 rounded-xl border border-dashed border-zinc-200 px-4 py-8 text-center dark:border-zinc-700">
+                                <flux:icon.clipboard-document-list class="size-7 text-zinc-300 dark:text-zinc-600" />
+                                <p class="text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ __('No activity yet.') }}</p>
+                                <flux:text size="sm">{{ __('Notes, status changes, assignments and priority changes will be listed here.') }}</flux:text>
+                            </div>
+                        @endforelse
+                    </div>
+
+                    <div @class([
+                        'mt-6 flex items-center gap-2 rounded-lg px-3 py-2 text-xs',
+                        'bg-green-50 text-green-800 dark:bg-green-950/30 dark:text-green-300' => $this->integrity->passed(),
+                        'bg-red-50 text-red-800 dark:bg-red-950/30 dark:text-red-300' => ! $this->integrity->passed(),
+                    ])>
+                        <flux:icon :name="$this->integrity->passed() ? 'check-badge' : 'exclamation-triangle'" variant="micro" class="size-4 shrink-0" />
+                        @if ($this->integrity->passed())
+                            {{ __('Seals checked when this page loaded: every entry in this log, the report and its evidence match their seals.') }}
+                        @else
+                            {{ __('Seals checked when this page loaded: this case does not match its seals. See the warning at the top of the page.') }}
+                        @endif
+                    </div>
+                </flux:card>
+            </section>
         </div>
 
-        {{-- ── Case management sidebar ───────────────────────────────── --}}
-        <div class="flex flex-col gap-6 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto">
-            <flux:card>
-                <flux:heading size="lg">{{ __('Status') }}</flux:heading>
+        {{-- ── Properties and the next step ─────────────────────────── --}}
+        <aside id="case-properties" class="flex scroll-mt-6 flex-col gap-6 lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto" aria-label="{{ __('Case properties and actions') }}">
+            <flux:card class="p-0!">
+                {{-- Next step --}}
+                <div class="flex flex-col gap-3 p-4">
+                    <h2 class="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400">{{ __('Next step') }}</h2>
 
-                <div class="mt-3 flex flex-col gap-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <flux:badge size="sm" :color="$report->status->color()">{{ $report->status->label() }}</flux:badge>
-                        <flux:text size="sm" title="{{ $this->statusChangedAt->format('j M Y, H:i') }}">
-                            {{ __('Since :date (:ago)', ['date' => $this->statusChangedAt->format('j M Y'), 'ago' => $this->statusChangedAt->diffForHumans()]) }}
-                        </flux:text>
+                    <div class="flex flex-col gap-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <flux:badge size="sm" :color="$report->status->color()">{{ $report->status->label() }}</flux:badge>
+                            <flux:text size="sm" title="{{ $this->statusChangedAt->format('j M Y, H:i') }}">
+                                {{ __('Since :date (:ago)', ['date' => $this->statusChangedAt->format('j M Y'), 'ago' => $this->statusChangedAt->diffForHumans()]) }}
+                            </flux:text>
+                        </div>
+                        <flux:text size="sm">{{ $this->statusGuidance }}</flux:text>
                     </div>
-                    <flux:text size="sm">{{ $this->statusGuidance }}</flux:text>
-                </div>
 
-                @if (count($this->availableTransitions) > 0)
-                    <div class="mt-4 flex flex-col gap-3">
+                    @if (count($this->availableTransitions) > 0)
                         <flux:textarea
                             wire:model="statusReason"
                             :label="$this->statusReasonRequired ? __('Reason (required to resolve or close)') : __('Reason (optional, recorded in the case log)')"
@@ -1037,85 +1321,178 @@ new #[Title('Report')] class extends Component {
                         />
                         <div class="flex flex-wrap gap-2" wire:loading.class="pointer-events-none opacity-60" wire:target="changeStatus">
                             @foreach ($this->availableTransitions as $transition)
-                                <flux:button
-                                    wire:key="transition-{{ $transition->value }}"
-                                    wire:click="changeStatus('{{ $transition->value }}')"
-                                    :wire:confirm="$transition === App\Enums\ReportStatusEnum::CLOSED ? __('Close this case? The reporter will see it as closed.') : null"
-                                    size="sm"
-                                    :variant="$transition === App\Enums\ReportStatusEnum::CLOSED ? 'danger' : 'primary'"
-                                >
-                                    @if ($report->status->isActive())
-                                        {{ __('Move to :status', ['status' => $transition->label()]) }}
-                                    @else
-                                        {{ __('Reopen as :status', ['status' => $transition->label()]) }}
-                                    @endif
-                                </flux:button>
+                                @if ($transition === App\Enums\ReportStatusEnum::CLOSED)
+                                    <flux:modal.trigger name="confirm-close-case" wire:key="transition-{{ $transition->value }}">
+                                        <flux:button size="sm" variant="danger" icon="x-circle">{{ __('Close case') }}</flux:button>
+                                    </flux:modal.trigger>
+                                @else
+                                    <flux:button
+                                        wire:key="transition-{{ $transition->value }}"
+                                        wire:click="changeStatus('{{ $transition->value }}')"
+                                        size="sm"
+                                        variant="primary"
+                                    >
+                                        @if ($report->status->isActive())
+                                            {{ __('Move to :status', ['status' => $transition->label()]) }}
+                                        @else
+                                            {{ __('Reopen as :status', ['status' => $transition->label()]) }}
+                                        @endif
+                                    </flux:button>
+                                @endif
                             @endforeach
                         </div>
                         @if ($this->statusActionsHint)
                             <flux:text size="sm">{{ $this->statusActionsHint }}</flux:text>
                         @endif
-                    </div>
-                @else
-                    <flux:text size="sm" class="mt-4">{{ $this->statusActionsHint ?? __('No status changes available to you.') }}</flux:text>
-                @endif
-            </flux:card>
 
-            <flux:card>
-                <flux:heading size="lg">{{ __('Assignment') }}</flux:heading>
-
-                @can('assign', $report)
-                    <form wire:submit="assign" class="mt-4 flex flex-col gap-3">
-                        <x-staff.assignee-picker
-                            :staff="$this->assignableStaff"
-                            :selected="$this->selectedAssignee"
-                            :report-department-id="$report->department_id"
-                        />
-
-                        @if ($report->department_id !== null && ($this->hiddenSameDepartmentCount > 0 || $includeSameDepartment))
-                            <flux:checkbox
-                                wire:model.live="includeSameDepartment"
-                                :label="__('Show staff from :department', ['department' => $report->department?->name])"
-                                :description="$includeSameDepartment
-                                    ? __('Assigning one of them requires a reason, recorded in the case log.')
-                                    : trans_choice(':count person is hidden because this case is about their department.|:count people are hidden because this case is about their department.', $this->hiddenSameDepartmentCount, ['count' => $this->hiddenSameDepartmentCount])"
-                            />
+                        @if (in_array(App\Enums\ReportStatusEnum::CLOSED, $this->availableTransitions, strict: true))
+                            <flux:modal name="confirm-close-case" class="md:w-96">
+                                <div class="space-y-6">
+                                    <div>
+                                        <flux:heading size="lg">{{ __('Close this case?') }}</flux:heading>
+                                        <flux:text class="mt-2">{{ __('Close this case? The reporter will see it as closed.') }}</flux:text>
+                                        <flux:text class="mt-2">{{ __('The reason you gave above is recorded in the case log. A supervisor can reopen the case later.') }}</flux:text>
+                                    </div>
+                                    <div class="flex justify-end gap-2">
+                                        <flux:modal.close>
+                                            <flux:button variant="ghost">{{ __('Cancel') }}</flux:button>
+                                        </flux:modal.close>
+                                        <flux:button
+                                            variant="danger"
+                                            icon="x-circle"
+                                            wire:click="changeStatus('{{ App\Enums\ReportStatusEnum::CLOSED->value }}')"
+                                            x-on:click="$flux.modal('confirm-close-case').close()"
+                                        >{{ __('Close case') }}</flux:button>
+                                    </div>
+                                </div>
+                            </flux:modal>
                         @endif
+                    @else
+                        <flux:text size="sm">{{ $this->statusActionsHint ?? __('No status changes available to you.') }}</flux:text>
+                    @endif
+                </div>
 
-                        @if ($this->selectedNeedsReason)
-                            <flux:textarea
-                                wire:model="assignmentReason"
-                                :label="__('Reason for assigning someone from the same department')"
-                                rows="3"
-                                required
-                            />
-                        @endif
-                        <div>
-                            <flux:button type="submit" size="sm" :disabled="! $this->assignmentChanged">{{ __('Save assignment') }}</flux:button>
-                        </div>
-                    </form>
-                @else
-                    <flux:text class="mt-2"><x-staff.user-link :user="$report->assignee" :fallback="__('Unassigned')" />@if ($report->isAssignedTo(auth()->user())) {{ __('(me)') }}@endif</flux:text>
-                @endcan
-            </flux:card>
+                <flux:separator />
 
-            <flux:card>
-                <flux:heading size="lg">{{ __('Priority') }}</flux:heading>
+                {{-- Properties --}}
+                <dl class="flex flex-col divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
+                    <div class="flex flex-col gap-2 px-4 py-3">
+                        <dt class="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"><x-detail-label icon="user">{{ __('Assignment') }}</x-detail-label></dt>
+                        <dd>
+                            @can('assign', $report)
+                                <form wire:submit="assign" class="flex flex-col gap-3">
+                                    <x-staff.assignee-picker
+                                        :staff="$this->assignableStaff"
+                                        :selected="$this->selectedAssignee"
+                                        :report-department-id="$report->department_id"
+                                    />
 
-                @can('changePriority', $report)
-                    <div class="mt-4">
-                        <flux:select wire:model.live="priority" :aria-label="__('Priority')">
-                            @foreach (App\Models\Report::PRIORITIES as $priorityOption)
-                                <flux:select.option wire:key="priority-{{ $priorityOption }}" :value="$priorityOption">
-                                    {{ App\Models\Report::labelForPriority($priorityOption) }}
-                                </flux:select.option>
-                            @endforeach
-                        </flux:select>
+                                    @if ($report->department_id !== null && ($this->hiddenSameDepartmentCount > 0 || $includeSameDepartment))
+                                        <flux:checkbox
+                                            wire:model.live="includeSameDepartment"
+                                            :label="__('Show staff from :department', ['department' => $report->department?->name])"
+                                            :description="$includeSameDepartment
+                                                ? __('Assigning one of them requires a reason, recorded in the case log.')
+                                                : trans_choice(':count person is hidden because this case is about their department.|:count people are hidden because this case is about their department.', $this->hiddenSameDepartmentCount, ['count' => $this->hiddenSameDepartmentCount])"
+                                        />
+                                    @endif
+
+                                    @if ($this->selectedNeedsReason)
+                                        <flux:textarea
+                                            wire:model="assignmentReason"
+                                            :label="__('Reason for assigning someone from the same department')"
+                                            rows="3"
+                                            required
+                                        />
+                                    @endif
+                                    <div>
+                                        <flux:button type="submit" size="sm" :disabled="! $this->assignmentChanged">{{ __('Save assignment') }}</flux:button>
+                                    </div>
+                                </form>
+                            @else
+                                <x-staff.user-link :user="$report->assignee" :fallback="__('Unassigned')" />@if ($report->isAssignedTo(auth()->user())) {{ __('(me)') }}@endif
+                            @endcan
+                        </dd>
                     </div>
-                @else
-                    <flux:text class="mt-2">{{ $report->priorityLabel() }}</flux:text>
-                @endcan
+
+                    <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+                        <dt class="text-zinc-500 dark:text-zinc-400"><x-detail-label icon="chart-bar">{{ __('Priority') }}</x-detail-label></dt>
+                        <dd class="min-w-0">
+                            @can('changePriority', $report)
+                                <flux:select size="sm" wire:model.live="priority" :aria-label="__('Priority')" class="min-w-32">
+                                    @foreach (App\Models\Report::PRIORITIES as $priorityOption)
+                                        <flux:select.option wire:key="priority-{{ $priorityOption }}" :value="$priorityOption">
+                                            {{ App\Models\Report::labelForPriority($priorityOption) }}
+                                        </flux:select.option>
+                                    @endforeach
+                                </flux:select>
+                            @else
+                                <flux:badge size="sm" :color="$report->priorityColor()">{{ $report->priorityLabel() }}</flux:badge>
+                            @endcan
+                        </dd>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+                        <dt class="text-zinc-500 dark:text-zinc-400"><x-detail-label :icon="$report->category->icon()">{{ __('Category') }}</x-detail-label></dt>
+                        <dd class="text-end">{{ $report->category->label() }}</dd>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+                        <dt class="text-zinc-500 dark:text-zinc-400"><x-detail-label icon="building-office-2">{{ __('Department') }}</x-detail-label></dt>
+                        <dd class="text-end">{{ $report->department?->name ?? __('Not specified') }}</dd>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+                        <dt class="text-zinc-500 dark:text-zinc-400"><x-detail-label icon="inbox-arrow-down">{{ __('Received') }}</x-detail-label></dt>
+                        <dd class="text-end">
+                            <time datetime="{{ $report->created_at->toIso8601String() }}" title="{{ $report->created_at->format('j M Y, H:i') }}">{{ $report->created_at->diffForHumans() }}</time>
+                        </dd>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+                        <dt class="text-zinc-500 dark:text-zinc-400"><x-detail-label icon="clock">{{ __('In status') }}</x-detail-label></dt>
+                        <dd class="text-end"><x-staff.status-age :report="$report" /></dd>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-3 px-4 py-2.5">
+                        <dt class="text-zinc-500 dark:text-zinc-400"><x-detail-label icon="finger-print">{{ __('Seal') }}</x-detail-label></dt>
+                        <dd class="text-end">
+                            @if ($this->integrity->passed())
+                                <span class="inline-flex items-center gap-1 text-green-700 dark:text-green-400" title="{{ __('Reporter receipt code: :code', ['code' => $this->receiptCode ?? '—']) }}">
+                                    <flux:icon.check-badge variant="micro" class="size-4" /> {{ __('Unchanged') }}
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 text-red-700 dark:text-red-400">
+                                    <flux:icon.exclamation-triangle variant="micro" class="size-4" /> {{ __('Check failed') }}
+                                </span>
+                            @endif
+                        </dd>
+                    </div>
+                </dl>
             </flux:card>
+        </aside>
+    </div>
+
+    <flux:modal name="case-shortcuts" class="md:w-96">
+        <div class="flex flex-col gap-4">
+            <flux:heading size="lg">{{ __('Keyboard shortcuts') }}</flux:heading>
+            <dl class="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-sm">
+                @foreach ([
+                    ['1 – 4', __('Overview, Evidence, Messages, Case log')],
+                    ['m', __('Write to the reporter')],
+                    ['n', __('Add a note to the case log')],
+                    ['Esc', __('Back to the reports list')],
+                    ['?', __('Show these shortcuts')],
+                ] as [$key, $description])
+                    <dt><kbd class="rounded border border-zinc-300 px-1.5 py-0.5 font-mono text-xs dark:border-zinc-600">{{ $key }}</kbd></dt>
+                    <dd class="text-zinc-600 dark:text-zinc-300">{{ $description }}</dd>
+                @endforeach
+            </dl>
         </div>
+    </flux:modal>
+
+    {{-- One preview for every evidence file. Kept out of Livewire's updates so a poll can't close it. --}}
+    <div wire:ignore>
+        <x-report.file-preview-dialog :note="__('Decrypted in your browser only. Nothing is saved to this device.')" />
     </div>
 </div>

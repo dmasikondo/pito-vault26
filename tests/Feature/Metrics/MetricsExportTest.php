@@ -3,6 +3,7 @@
 namespace Tests\Feature\Metrics;
 
 use App\Enums\RoleEnum;
+use App\Models\Department;
 use App\Models\Report;
 use App\Models\User;
 use Carbon\CarbonImmutable;
@@ -63,5 +64,37 @@ class MetricsExportTest extends TestCase
         $this->get(route('staff.metrics.export', ['section' => 'staff']))->assertOk();
         $this->get(route('staff.metrics.export', ['section' => 'teams']))->assertOk();
         $this->get('/staff/metrics/export/everything')->assertNotFound();
+    }
+
+    public function test_exports_say_what_they_cover_and_give_rate_changes_in_points(): void
+    {
+        Report::factory()->create();
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+
+        $csv = $this->get(route('staff.metrics.export', ['section' => 'overview', 'period' => 'this_month', 'group' => 'week']))->streamedContent();
+
+        $this->assertStringStartsWith('Scope,"Whole organisation"', $csv);
+        $this->assertStringContainsString('Period,"1 – 30 Nov 2026",2026-11-01,2026-11-30', $csv);
+        $this->assertStringContainsString('"Compared with","1 – 31 Oct 2026",2026-10-01,2026-10-31', $csv);
+        $this->assertStringContainsString('Change,"Change unit",Outcome', $csv);
+        $this->assertStringContainsString('"New reports",1,0,1,count,"More activity"', $csv);
+        $this->assertStringContainsString('"Resolution rate (%)",0,,,"percentage points","No comparison"', $csv);
+        $this->assertStringContainsString('"Week starting","New reports","Resolved or closed"', $csv);
+        $this->assertStringContainsString('2026-11-16,1,0', $csv);
+    }
+
+    public function test_breakdowns_include_shares_and_typed_names_cannot_run_as_formulas(): void
+    {
+        $department = Department::factory()->create(['name' => '=HYPERLINK("https://evil.test","Click")']);
+        Report::factory()->create(['department_id' => $department->id]);
+        Report::factory()->create(['department_id' => null]);
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+
+        $csv = $this->get(route('staff.metrics.export', ['section' => 'reports']))->streamedContent();
+
+        $this->assertStringContainsString('Breakdown,Value,"New reports","Share of new reports (%)"', $csv);
+        $this->assertStringContainsString(',1,50', $csv);
+        $this->assertStringContainsString('"\'=HYPERLINK(', $csv);
+        $this->assertStringNotContainsString(',"=HYPERLINK(', $csv);
     }
 }

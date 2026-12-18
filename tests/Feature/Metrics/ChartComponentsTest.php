@@ -61,9 +61,10 @@ class ChartComponentsTest extends TestCase
         );
 
         $view->assertSee('<polyline', false)
-            ->assertSee('2 Nov — Received: 3, Resolved: 1')
+            ->assertSee('x-text="points[active]?.label"', false)
+            ->assertSee('\u0022v\u0022:[3,1]', false)
             ->assertSee('var(--viz-series-2)', false)
-            ->assertSeeInOrder(['Show data', '1 Nov', '1', '0']);
+            ->assertSeeInOrder(['Show data', '1 Nov', '1', '0', 'Total', '6', '5']);
     }
 
     public function test_donut_lists_each_part_with_its_share(): void
@@ -96,5 +97,36 @@ class ChartComponentsTest extends TestCase
         $worse->assertSee('9.5 days')->assertSee('+2.5 days vs previous period')->assertSee('text-red-700', false);
 
         $this->blade('<x-metrics.stat label="Open now" :value="4" />')->assertSee('4')->assertDontSee('vs previous period');
+    }
+
+    public function test_stat_names_the_outcome_and_shows_rate_changes_in_points(): void
+    {
+        $this->blade('<x-metrics.stat label="Rate" metric="resolution_rate" unit="%" :comparison="[\'current\' => 14, \'previous\' => 29, \'change\' => -15.0]" />')
+            ->assertSee('14%')
+            ->assertSee('Declined')
+            ->assertSee('−15 pts vs previous period')
+            ->assertDontSee('−15% vs');
+
+        $this->blade('<x-metrics.stat label="New" metric="received" :comparison="[\'current\' => 9, \'previous\' => 7, \'change\' => 2.0]" />')
+            ->assertSee('More activity')
+            ->assertDontSee('text-green-700', false)
+            ->assertDontSee('text-red-700', false);
+
+        $this->blade('<x-metrics.stat label="Days" metric="days_to_resolve" :comparison="[\'current\' => null, \'previous\' => 4.1, \'change\' => null]" />')
+            ->assertSee('—')
+            ->assertSee('No comparison');
+
+        $this->blade('<x-metrics.stat label="Same" metric="finished" :comparison="[\'current\' => 1, \'previous\' => 1, \'change\' => 0.0]" />')
+            ->assertSee('Unchanged');
+    }
+
+    public function test_bars_can_show_each_share_and_a_total(): void
+    {
+        $this->blade('<x-chart.bars title="By category" :series="[\'Cases\']" :rows="$rows" :shares="true" />', ['rows' => [
+            ['label' => 'Fraud', 'values' => [3]],
+            ['label' => 'Theft', 'values' => [1]],
+        ]])
+            ->assertSee('Fraud: Cases 3 (75%)')
+            ->assertSeeInOrder(['Show data', 'Share', 'Fraud', '3', '75%', 'Theft', '1', '25%', 'Total', '4', '100%']);
     }
 }

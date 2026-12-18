@@ -137,6 +137,16 @@ class MetricsScope
         ];
     }
 
+    /**
+     * Factual statements about these cases, for the Operational insights section.
+     *
+     * @return list<array{key: string, tone: 'warning'|'info', icon: string, text: string, href: ?string}>
+     */
+    public function insights(): array
+    {
+        return (new MetricsInsights($this))->all();
+    }
+
     public function staffMetrics(): StaffMetrics
     {
         return new StaffMetrics($this->period);

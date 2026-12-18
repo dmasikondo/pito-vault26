@@ -153,13 +153,19 @@ new #[Title('Edit staff member')] class extends Component {
     }
 }; ?>
 
-<div class="flex max-w-2xl flex-col gap-6">
+<div class="flex max-w-3xl flex-col gap-6">
     <div>
-        <flux:link :href="route('staff.users.show', $user)" wire:navigate class="text-sm">← {{ __('Back to profile') }}</flux:link>
-        <flux:heading size="xl" level="1" class="mt-2">{{ __('Edit :name', ['name' => $user->full_name]) }}</flux:heading>
-        <flux:text class="mt-1">
-            {{ __('Every change is recorded in the account history.') }}
-        </flux:text>
+        <flux:link :href="route('staff.users.show', $user)" wire:navigate variant="subtle" class="inline-flex items-center gap-1 text-sm">
+            <flux:icon.arrow-left variant="micro" class="size-4" aria-hidden="true" />
+            {{ $user->full_name }}
+        </flux:link>
+        <div class="mt-3 flex items-center gap-4">
+            <x-staff.member-avatar :member="$user" size="lg" />
+            <div class="min-w-0">
+                <flux:heading size="xl" level="1" class="break-words">{{ __('Edit :name', ['name' => $user->full_name]) }}</flux:heading>
+                <flux:text class="mt-1">{{ __('Every change is recorded in the account history.') }}</flux:text>
+            </div>
+        </div>
     </div>
 
     <form wire:submit="save" class="flex flex-col gap-6">
@@ -202,11 +208,11 @@ new #[Title('Edit staff member')] class extends Component {
             </flux:callout>
         @endif
 
-        <div class="flex gap-3">
+        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <flux:button :href="route('staff.users.show', $user)" wire:navigate variant="ghost">{{ __('Cancel') }}</flux:button>
             <flux:button type="submit" variant="primary">
                 {{ $confirmDepartmentConflicts && $this->conflictingCases->isNotEmpty() ? __('Save anyway') : __('Save changes') }}
             </flux:button>
-            <flux:button :href="route('staff.users.show', $user)" wire:navigate variant="ghost">{{ __('Cancel') }}</flux:button>
         </div>
     </form>
 </div>

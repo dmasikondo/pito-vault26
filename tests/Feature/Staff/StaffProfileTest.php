@@ -218,9 +218,10 @@ class StaffProfileTest extends TestCase
         $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
 
         Livewire::test('pages::staff.users.show', ['user' => $investigator])
-            ->call('toggleActive', $investigator->uuid)
+            ->call('confirmAccountAction', 'deactivate', $investigator->uuid)
+            ->call('performAccountAction')
             ->assertHasNoErrors()
-            ->assertSee('Deactivated');
+            ->assertSee('This account is deactivated');
 
         $this->assertFalse($investigator->fresh()->is_active);
     }
@@ -231,11 +232,11 @@ class StaffProfileTest extends TestCase
         $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
 
         Livewire::test('pages::staff.users.index')
-            ->call('toggleActive', (string) $investigator->id)
+            ->call('confirmAccountAction', 'deactivate', (string) $investigator->id)
             ->assertNotFound();
 
         Livewire::test('pages::staff.users.index')
-            ->call('toggleActive', 'not-a-uuid')
+            ->call('confirmAccountAction', 'deactivate', 'not-a-uuid')
             ->assertNotFound();
 
         $this->assertTrue($investigator->fresh()->is_active);
