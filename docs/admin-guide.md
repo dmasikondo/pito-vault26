@@ -30,7 +30,7 @@ Supervisors and investigators belong to a **department**. A report about a depar
 2. Fill in **Personal information** (name and email), **System access** (the role) and **Organisation** (a department, and a supervisor for investigators).
 3. Select **Create account and send invitation**. They receive an email with a link to set their own password.
 
-![The Add staff member form.](assets/screenshots/admin-add-staff.png)
+![The Invite staff member form, grouped into personal information, system access and organisation.](assets/screenshots/admin-add-staff.png)
 
 Until they first sign in, the account shows as **Invitation pending**. If the email doesn't arrive or the link has expired, choose **Resend invitation** from the **…** menu next to their name (or the button on their profile), then check the mail settings with IT (see [Mail](operations.md#mail)). The new link replaces the old one. Invitation emails are sent straight away, not through the queue.
 
