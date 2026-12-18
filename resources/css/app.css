@@ -234,3 +234,8 @@ select:focus[data-flux-control] {
         display: none;
     }
 }
+
+/* Alpine: keep x-cloak elements hidden until Alpine has started. */
+[x-cloak] {
+    display: none !important;
+}

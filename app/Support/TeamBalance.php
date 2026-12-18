@@ -62,19 +62,80 @@ class TeamBalance
     }
 
     /**
-     * Dropdown text for a supervisor, e.g. "Chipo Mutasa — 4 investigators · too many".
+     * Dropdown text for a supervisor, e.g. "Chipo Mutasa — 3 investigators · Below fair share".
      * Expects the supervisor to be loaded with a `team_count`.
      */
     public function optionLabel(User $supervisor): string
     {
         $teamSize = (int) $supervisor->team_count;
-        $label = $supervisor->full_name.' — '.trans_choice(':count investigator|:count investigators', $teamSize, ['count' => $teamSize]);
+
+        return $supervisor->full_name.' — '.trans_choice(':count investigator|:count investigators', $teamSize, ['count' => $teamSize])
+            .' · '.$this->positionLabel($teamSize);
+    }
+
+    /**
+     * Where a team stands against the fair share, in words for lists and dropdowns.
+     */
+    public function positionLabel(int $teamSize): string
+    {
+        return match ($this->statusFor($teamSize)) {
+            self::TOO_MANY => __('Above fair share'),
+            self::TOO_FEW => __('Below fair share'),
+            default => __('At fair share'),
+        };
+    }
+
+    /**
+     * Badge text for a team, e.g. "Too many (+2)", "Too few (−1)" or "Balanced".
+     */
+    public function statusLabel(int $teamSize): string
+    {
+        $difference = $this->differenceFor($teamSize);
 
         return match ($this->statusFor($teamSize)) {
-            self::TOO_MANY => $label.' · '.__('too many'),
-            self::TOO_FEW => $label.' · '.__('too few'),
-            default => $label,
+            self::TOO_MANY => __('Too many (+:count)', ['count' => $difference]),
+            self::TOO_FEW => __('Too few (:count)', ['count' => '−'.abs($difference)]),
+            default => __('Balanced'),
         };
+    }
+
+    public function statusColor(int $teamSize): string
+    {
+        return match ($this->statusFor($teamSize)) {
+            self::TOO_MANY => 'red',
+            self::TOO_FEW => 'amber',
+            default => 'green',
+        };
+    }
+
+    public function statusIcon(int $teamSize): string
+    {
+        return match ($this->statusFor($teamSize)) {
+            self::TOO_MANY => 'arrow-trending-up',
+            self::TOO_FEW => 'arrow-trending-down',
+            default => 'check-circle',
+        };
+    }
+
+    /**
+     * How many teams are above and below the fair share.
+     *
+     * @param  iterable<int, User>  $supervisors  loaded with a `team_count`
+     * @return array{above: int, below: int}
+     */
+    public function spread(iterable $supervisors): array
+    {
+        $spread = ['above' => 0, 'below' => 0];
+
+        foreach ($supervisors as $supervisor) {
+            match ($this->statusFor((int) $supervisor->team_count)) {
+                self::TOO_MANY => $spread['above']++,
+                self::TOO_FEW => $spread['below']++,
+                default => null,
+            };
+        }
+
+        return $spread;
     }
 
     /**

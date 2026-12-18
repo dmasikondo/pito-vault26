@@ -7,6 +7,8 @@ use App\Models\Department;
 use App\Models\Report;
 use App\Models\ReportActivity;
 use App\Models\ReportMessage;
+use App\Models\User;
+use App\Enums\RoleEnum;
 use App\Support\Metrics\Period;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -41,6 +43,10 @@ new #[Title('Reports')] class extends Component {
     /** all | mine (supervisors and admins) | unassigned (admins only) */
     #[Url]
     public string $assignment = 'all';
+
+    /** A supervisor's uuid: their own cases and their team's (admins only). */
+    #[Url]
+    public string $team = '';
 
     /** Received between these dates (Y-m-d), e.g. from a metrics chart link. */
     #[Url]
@@ -77,7 +83,7 @@ new #[Title('Reports')] class extends Component {
 
     public function updated(string $property): void
     {
-        if (in_array($property, ['search', 'status', 'category', 'priority', 'department', 'assignment', 'from', 'to', 'sort'], strict: true)) {
+        if (in_array($property, ['search', 'status', 'category', 'priority', 'department', 'assignment', 'team', 'from', 'to', 'sort'], strict: true)) {
             $this->resetPage();
             $this->groupLimits = [];
         }
@@ -214,6 +220,10 @@ new #[Title('Reports')] class extends Component {
             $chips[] = ['key' => 'assignment', 'label' => __('Unassigned')];
         }
 
+        if ($this->teamSupervisor) {
+            $chips[] = ['key' => 'team', 'label' => __('Team: :name', ['name' => $this->teamSupervisor->full_name])];
+        }
+
         return $chips;
     }
 
@@ -222,7 +232,7 @@ new #[Title('Reports')] class extends Component {
      */
     public function clearFilter(string $filter): void
     {
-        if (in_array($filter, ['search', 'status', 'category', 'priority', 'department', 'assignment'], strict: true)) {
+        if (in_array($filter, ['search', 'status', 'category', 'priority', 'department', 'assignment', 'team'], strict: true)) {
             $this->reset($filter);
             $this->resetPage();
             $this->groupLimits = [];
@@ -244,6 +254,7 @@ new #[Title('Reports')] class extends Component {
             'category' => $this->category,
             'department' => $this->department,
             'assignment' => $this->assignment === 'all' ? '' : $this->assignment,
+            'team' => $this->teamSupervisor ? $this->team : '',
             'from' => $this->receivedBetween ? $this->from : '',
             'to' => $this->receivedBetween ? $this->to : '',
         ]);
@@ -270,7 +281,7 @@ new #[Title('Reports')] class extends Component {
 
     public function clearFilters(): void
     {
-        $this->reset('search', 'status', 'category', 'priority', 'department', 'assignment', 'from', 'to');
+        $this->reset('search', 'status', 'category', 'priority', 'department', 'assignment', 'team', 'from', 'to');
         $this->resetPage();
         $this->groupLimits = [];
     }
@@ -295,7 +306,7 @@ new #[Title('Reports')] class extends Component {
     {
         return $this->search !== '' || $this->status !== '' || $this->category !== ''
             || $this->priority !== '' || $this->department !== '' || $this->assignment !== 'all'
-            || $this->receivedBetween !== null;
+            || $this->teamSupervisor !== null || $this->receivedBetween !== null;
     }
 
     #[Computed]
@@ -342,7 +353,7 @@ new #[Title('Reports')] class extends Component {
     private function hasOtherFilters(): bool
     {
         return $this->search !== '' || $this->category !== '' || $this->department !== '' || $this->assignment !== 'all'
-            || $this->receivedBetween !== null;
+            || $this->teamSupervisor !== null || $this->receivedBetween !== null;
     }
 
     /**
@@ -363,6 +374,7 @@ new #[Title('Reports')] class extends Component {
             ->when(ctype_digit($this->department), fn ($query) => $query->where('department_id', (int) $this->department))
             ->when($user->isSupervisor() && $this->assignment === 'mine', fn ($query) => $query->where('assigned_to', $user->id))
             ->when($user->isAdmin() && $this->assignment === 'unassigned', fn ($query) => $query->unassigned())
+            ->when($this->teamSupervisor, fn ($query, User $supervisor) => $query->assignedToTeam($supervisor))
             ->when($this->receivedBetween, fn ($query, Period $range) => $query->whereBetween('reports.created_at', [$range->from, $range->to]));
     }
 
@@ -400,6 +412,40 @@ new #[Title('Reports')] class extends Component {
             'waiting' => $query->orderBy('status_changed_at')->oldest('reports.id'),
             default => $query->orderByDesc('priority')->latest('reports.created_at')->latest('reports.id'),
         };
+    }
+
+    /**
+     * The supervisor whose team the list is narrowed to. Only administrators
+     * filter by team; for anyone else the filter is ignored.
+     */
+    #[Computed]
+    public function teamSupervisor(): ?User
+    {
+        if ($this->team === '' || ! Auth::user()->isAdmin()) {
+            return null;
+        }
+
+        return $this->supervisors->firstWhere('uuid', $this->team);
+    }
+
+    /**
+     * Supervisors offered in the Team filter, for administrators.
+     *
+     * @return Collection<int, User>
+     */
+    #[Computed]
+    public function supervisors(): Collection
+    {
+        if (! Auth::user()->isAdmin()) {
+            return new Collection;
+        }
+
+        return User::query()
+            ->withRole(RoleEnum::SUPERVISOR)
+            ->orderByDesc('is_active')
+            ->orderBy('first_name')
+            ->orderBy('last_name')
+            ->get(['id', 'uuid', 'first_name', 'last_name', 'is_active']);
     }
 
     /**
@@ -543,6 +589,19 @@ new #[Title('Reports')] class extends Component {
                     </flux:menu.radio.group>
                 </flux:menu.submenu>
 
+                @if (auth()->user()->isAdmin() && $this->supervisors->isNotEmpty())
+                    <flux:menu.submenu :heading="__('Team')" icon="user-group">
+                        <flux:menu.radio.group wire:model.live="team">
+                            <flux:menu.radio value="">{{ __('Any team') }}</flux:menu.radio>
+                            @foreach ($this->supervisors as $teamOption)
+                                <flux:menu.radio wire:key="team-{{ $teamOption->uuid }}" :value="$teamOption->uuid">
+                                    {{ $teamOption->full_name }}{{ $teamOption->is_active ? '' : ' ('.__('deactivated').')' }}
+                                </flux:menu.radio>
+                            @endforeach
+                        </flux:menu.radio.group>
+                    </flux:menu.submenu>
+                @endif
+
                 @if (auth()->user()->isSupervisor())
                     <flux:menu.submenu :heading="__('Assigned to')" icon="user">
                         <flux:menu.radio.group wire:model.live="assignment">
@@ -595,7 +654,7 @@ new #[Title('Reports')] class extends Component {
             <flux:text size="sm" class="tabular-nums">
                 {{ trans_choice(':count case|:count cases', $this->total, ['count' => $this->total]) }}
             </flux:text>
-            <span class="sr-only" role="status" wire:loading wire:target="search,status,category,priority,department,assignment,sort,showScope,clearFilters,clearFilter,clearReceivedBetween">{{ __('Updating the list…') }}</span>
+            <span class="sr-only" role="status" wire:loading wire:target="search,status,category,priority,department,assignment,team,sort,showScope,clearFilters,clearFilter,clearReceivedBetween">{{ __('Updating the list…') }}</span>
             @if ($this->hasFilters)
                 <flux:button size="sm" variant="ghost" icon="x-mark" wire:click="clearFilters">{{ __('Clear filters') }}</flux:button>
             @endif
@@ -604,7 +663,7 @@ new #[Title('Reports')] class extends Component {
 
     {{-- ── The cases ────────────────────────────────────────────────── --}}
     {{-- Placeholder rows while the list updates, so the layout doesn't jump. --}}
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" wire:loading.block wire:target="search,status,category,priority,department,assignment,sort,showScope,clearFilters,clearFilter,clearReceivedBetween" aria-hidden="true">
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" wire:loading.block wire:target="search,status,category,priority,department,assignment,team,sort,showScope,clearFilters,clearFilter,clearReceivedBetween" aria-hidden="true">
         <flux:skeleton.group animate="shimmer">
             <div class="border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 dark:border-zinc-700 dark:bg-zinc-800">
                 <flux:skeleton class="h-5 w-32" />
@@ -622,7 +681,7 @@ new #[Title('Reports')] class extends Component {
         </flux:skeleton.group>
     </div>
 
-    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" wire:loading.remove wire:target="search,status,category,priority,department,assignment,sort,showScope,clearFilters,clearFilter,clearReceivedBetween">
+    <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-900" wire:loading.remove wire:target="search,status,category,priority,department,assignment,team,sort,showScope,clearFilters,clearFilter,clearReceivedBetween">
         @if ($this->grouped)
             @forelse ($this->groups as $group)
                 <section

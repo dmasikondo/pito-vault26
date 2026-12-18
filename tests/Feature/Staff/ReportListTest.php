@@ -126,4 +126,38 @@ class ReportListTest extends TestCase
         $this->assertSame(1, substr_count($html, 'data-new-activity'));
         $this->assertMatchesRegularExpression('/Busy case<\/span>(?:(?!data-case-row).)*data-new-activity/s', $html);
     }
+
+    public function test_admins_can_narrow_the_list_to_one_team(): void
+    {
+        $supervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create(['first_name' => 'Chipo', 'last_name' => 'Mutasa']);
+        $teamMember = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['supervisor_id' => $supervisor->id]);
+        $outsider = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $supervisorsCase = Report::factory()->assignedTo($supervisor)->create();
+        $teamCase = Report::factory()->assignedTo($teamMember)->create();
+        $otherCase = Report::factory()->assignedTo($outsider)->create();
+
+        Livewire::actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create())
+            ->withQueryParams(['team' => $supervisor->uuid])
+            ->test('pages::staff.reports.index')
+            ->assertSee('Team: Chipo Mutasa')
+            ->assertSee($supervisorsCase->reference)
+            ->assertSee($teamCase->reference)
+            ->assertDontSee($otherCase->reference)
+            ->call('clearFilter', 'team')
+            ->assertSee($otherCase->reference);
+    }
+
+    public function test_the_team_filter_is_ignored_for_supervisors(): void
+    {
+        $supervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create();
+        $otherSupervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create();
+        $teamMember = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['supervisor_id' => $supervisor->id]);
+        $teamCase = Report::factory()->assignedTo($teamMember)->create();
+
+        Livewire::actingAs($supervisor)
+            ->withQueryParams(['team' => $otherSupervisor->uuid])
+            ->test('pages::staff.reports.index')
+            ->assertDontSee('Team:')
+            ->assertSee($teamCase->reference);
+    }
 }

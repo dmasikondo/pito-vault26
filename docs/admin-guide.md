@@ -65,13 +65,29 @@ Every account action is in the **…** menu next to a person's name, and on thei
 
 ## Building teams
 
-Go to **Teams** to place each investigator in a supervisor's team. A supervisor sees and manages the cases of the investigators in their team.
+Go to **Teams** to place each investigator in a supervisor's team and keep the work fairly spread. A supervisor sees and manages the cases of the investigators in their team.
 
-- The page shows each team's size against a **fair share** and flags teams as **Too many**, **Too few** or **Balanced**.
-- **Team comparison** shows total, open and high-priority cases, stale cases, and resolution rate per team. Green is better than the average team and red is worse.
-- **Investigators without a supervisor** lists anyone not yet in a team, including investigators whose supervisor was deactivated.
+- **The overview** at the top shows how many supervisors and investigators there are, the **fair share** (active investigators divided by active supervisors), how many investigators have no supervisor, the team cases still open and the overall resolution rate. Select **Without a supervisor** to jump to the list of people who need a team.
+- **Team size** draws one bar per supervisor against a line at the fair share. Each team is labelled **Too few**, **Balanced** or **Too many**, with the difference in brackets.
+- **Needs attention** lists only what needs a decision: teams away from the fair share, teams with cases that have gone 14 days without a status change, teams with more open cases per investigator than the average team, and teams resolving fewer cases than average. Select an item to open those cases.
+- **Team comparison** shows each team's total, open and high-priority cases, open cases per investigator, cases with no recent update, resolved cases and resolution rate. Select a column heading to sort, and hover over the ⓘ for what a column means. Numbers are links to the matching cases on **All reports**. Markers only appear where they mean something, with a legend under the table:
+  - ⚠ cases with no update in 14 days, or more open cases per investigator than the average team;
+  - ↑ or ↓ a resolution rate above or below the average team.
+  Team size and caseload are different things: a team at its fair share can still be overloaded if its cases are many or urgent.
+- **Teams** lists every supervisor. Open one to see its investigators, with their open and stale cases. On a phone this list shows the figures from the comparison table.
 
-![The Teams page: summary tiles, the team comparison table and investigators without a supervisor.](assets/screenshots/admin-teams.png)
+### Moving and removing investigators
+
+Use the **…** menu next to an investigator:
+
+- **Move to another team…** shows how each team's size would change, for example *3 → 4 investigators · At fair share*. Their open cases move with them and count towards the new team.
+- **Remove from team** asks you to confirm. They keep their account and their cases, and appear under **Investigators without a supervisor** until you assign them again.
+
+**Investigators without a supervisor** lists anyone not yet in a team, including investigators whose supervisor was deactivated. Choose a supervisor (each option says whether that team is below, at or above the fair share) and select **Assign**. Nothing moves until you confirm, and nothing moves automatically.
+
+Every assignment, move and removal is recorded in the investigator's **Account history** with who made it.
+
+![The Teams page: the workload overview, team size against the fair share, needs attention, the team comparison table, the teams list and investigators without a supervisor.](assets/screenshots/admin-teams.png)
 
 ## Case assignment
 
@@ -80,7 +96,7 @@ Go to **Teams** to place each investigator in a supervisor's team. A supervisor 
 - **Automatic assignment** is set at **Settings → Case assignment** and is shown on the dashboard. When it is on, each new report goes to the active investigator **outside the report's department** with the fewest open cases.
 - **Sexual harassment reports are never assigned automatically.** Every administrator is notified, and one of you chooses a suitable handler.
 - **No eligible investigator:** if nobody outside the department is available, administrators are notified to assign the case by hand.
-- To assign by hand, filter **All Reports** by **Unassigned** (the assignment filter on the right), open the case and use the **Assignment** box. Assigning someone from the report's own department requires a written reason.
+- To assign by hand, filter **All Reports** by **Unassigned** (the assignment filter on the right), open the case and use the **Assignment** box. Administrators can also filter **All Reports** by **Team** to see the cases held by one supervisor and their investigators. Assigning someone from the report's own department requires a written reason.
 
 ![The All reports list as an administrator sees it, with the Everyone, Mine and Unassigned filter.](assets/screenshots/admin-all-reports.png)
 
