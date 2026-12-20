@@ -185,7 +185,7 @@ class ReportTrackingTest extends TestCase
         $this->post(route('report.track.submit'), ['token' => $report->tracking_token])
             ->assertOk()
             ->assertSee('aria-label="Copy tracking token"', escape: false)
-            ->assertSee("Keep this token safe. It's the only way to check your report.", escape: false);
+            ->assertSee("Keep this token safe. It's the only way to check your report.");
     }
 
     // ── Model helpers ─────────────────────────────────────────────────────────

@@ -6,29 +6,41 @@
  * Files stay in the page's memory. Each gets a local blob: URL so it can be
  * previewed (see the report.file-preview-dialog component) without being
  * uploaded or downloaded.
+ *
+ * `messages` holds the translated error texts (see the report views), with
+ * :count and :name placeholders. English is used for any not given.
  */
-window.evidenceFiles = ({ maxFiles, maxBytes, allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'] }) => ({
+const defaultMessages = {
+    tooMany: 'You can attach at most :count files.',
+    wrongType: ':name: each file must be a photo (JPG, PNG or WEBP) or a PDF.',
+    tooLarge: ':name is larger than 2 MB.',
+};
+
+const fill = (text, values) => Object.entries(values).reduce((result, [key, value]) => result.replaceAll(`:${key}`, value), text);
+
+window.evidenceFiles = ({ maxFiles, maxBytes, allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'], messages = {} }) => ({
     files: [],
     fileError: '',
     dragging: false,
     maxFiles,
     maxBytes,
     allowedTypes,
+    fileMessages: { ...defaultMessages, ...messages },
 
     addFiles(fileList) {
         const messages = [];
 
         for (const file of Array.from(fileList)) {
             if (this.files.length >= this.maxFiles) {
-                messages.push(`You can attach at most ${this.maxFiles} files.`);
+                messages.push(fill(this.fileMessages.tooMany, { count: this.maxFiles }));
                 break;
             }
             if (!this.allowedTypes.includes(file.type)) {
-                messages.push(`${file.name}: each file must be a photo (JPG, PNG or WEBP) or a PDF.`);
+                messages.push(fill(this.fileMessages.wrongType, { name: file.name }));
                 continue;
             }
             if (file.size > this.maxBytes) {
-                messages.push(`${file.name} is larger than 2 MB.`);
+                messages.push(fill(this.fileMessages.tooLarge, { name: file.name }));
                 continue;
             }
             this.files.push({

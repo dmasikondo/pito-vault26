@@ -23,13 +23,20 @@ class IdentifyingDetails
     ];
 
     /**
-     * The patterns, keyed by the phrase shown to the reporter.
+     * The patterns, keyed by the phrase shown to the reporter, in the
+     * current language.
      *
      * @return array<string, string>
      */
     public static function patterns(): array
     {
-        return self::PATTERNS;
+        $patterns = [];
+
+        foreach (self::PATTERNS as $label => $pattern) {
+            $patterns[__($label)] = $pattern;
+        }
+
+        return $patterns;
     }
 
     /**

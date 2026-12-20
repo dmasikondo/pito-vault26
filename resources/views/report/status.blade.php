@@ -1,6 +1,6 @@
 @use('App\Enums\ReportStatusEnum')
 
-<x-layouts::public title="Report status">
+<x-layouts::public title="{{ __('Report status') }}">
 
 @php
 
@@ -60,7 +60,7 @@
 
     {{-- Where the case stands --}}
     <div class="mb-6">
-        <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Report status</p>
+        <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">{{ __('Report status') }}</p>
         <h1 class="mt-1 text-2xl font-bold text-zinc-900 dark:text-white">{{ $report->status->label() }}</h1>
     </div>
 
@@ -73,7 +73,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <x-report.tracking-badge :report="$report" />
                     <span class="text-xs text-zinc-500 dark:text-zinc-400">
-                        since <time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->format('d M Y, H:i T') }}">{{ $statusChangedAt->diffForHumans() }}</time>
+                        {!! __('since :time', ['time' => '<time datetime="'.e($statusChangedAt->toIso8601String()).'" title="'.e($statusChangedAt->translatedFormat('d M Y, H:i T')).'">'.e($statusChangedAt->diffForHumans()).'</time>']) !!}
                     </span>
                 </div>
                 <p class="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{{ $report->status->reporterDescription() }}</p>
@@ -94,9 +94,9 @@
         </div>
         <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
             @if ($isClosed)
-                This case is closed.
+                {{ __('This case is closed.') }}
             @else
-                Step {{ $currentIdx + 1 }} of {{ count($timeline) }}
+                {{ __('Step :current of :total', ['current' => $currentIdx + 1, 'total' => count($timeline)]) }}
             @endif
         </p>
     </div>
@@ -104,13 +104,13 @@
     @if ($replyWaiting)
         <a href="#messages" class="mb-6 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 transition hover:border-blue-300 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100" data-reply-waiting>
             <flux:icon.chat-bubble-left-right class="size-5 shrink-0" />
-            <span class="flex-1"><span class="font-semibold">The case handler has written to you.</span> Read their message and reply below.</span>
+            <span class="flex-1"><span class="font-semibold">{{ __('The case handler has written to you.') }}</span> {{ __('Read their message and reply below.') }}</span>
             <flux:icon.arrow-down variant="micro" class="size-4 shrink-0" />
         </a>
     @endif
 
     {{-- Jump to a section --}}
-    <nav aria-label="On this page" class="mb-8 flex flex-wrap gap-2 text-xs">
+    <nav aria-label="{{ __('On this page') }}" class="mb-8 flex flex-wrap gap-2 text-xs">
         @foreach ([
             ['#messages', 'chat-bubble-left-right', 'Messages'.($messages->isNotEmpty() ? ' ('.$messages->count().')' : '')],
             ['#progress', 'list-bullet', 'Progress'],
@@ -127,7 +127,7 @@
     <x-report.conversation :report="$report" :messages="$messages" :draft="$draft" :sent="$messageSent" :errors="$errors" />
 
     {{-- Status timeline --}}
-    <h2 id="progress" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">Progress</h2>
+    <h2 id="progress" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">{{ __('Progress') }}</h2>
 
     <div class="mb-8 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 card-stack p-6">
         <ol class="relative space-y-6 before:absolute before:left-[1.1875rem] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-zinc-200 dark:before:bg-zinc-700">
@@ -171,11 +171,11 @@
 
                             @if ($step['at'])
                                 <span class="text-xs text-zinc-500 dark:text-zinc-400">
-                                    {{ $state === 'current' ? 'since' : '·' }}
-                                    <time datetime="{{ $step['at']->toIso8601String() }}" title="{{ $step['at']->format('d M Y, H:i T') }}">{{ $step['at']->diffForHumans() }}</time>
+                                    @php($stepTime = '<time datetime="'.e($step['at']->toIso8601String()).'" title="'.e($step['at']->translatedFormat('d M Y, H:i T')).'">'.e($step['at']->diffForHumans()).'</time>')
+                                    {!! $state === 'current' ? __('since :time', ['time' => $stepTime]) : '· '.$stepTime !!}
                                 </span>
                             @elseif ($state === 'skipped')
-                                <span class="text-xs text-zinc-400 dark:text-zinc-500">· Not reached</span>
+                                <span class="text-xs text-zinc-400 dark:text-zinc-500">· {{ __('Not reached') }}</span>
                             @endif
                         </p>
                         <p @class([
@@ -190,13 +190,13 @@
     </div>
 
     {{-- What the reporter sent --}}
-    <h2 id="your-report" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">Your report</h2>
+    <h2 id="your-report" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">{{ __('Your report') }}</h2>
 
     <dl class="mb-8 divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white card-stack dark:divide-zinc-800 dark:border-zinc-700 dark:bg-zinc-900">
         @foreach (array_filter([
-            ['icon' => $report->category->icon(), 'label' => 'Category', 'value' => $report->category->label()],
-            ['icon' => 'document-text', 'label' => 'Subject', 'value' => $report->subject],
-            $report->organisation_involved ? ['icon' => 'user-circle', 'label' => 'Person or office involved', 'value' => $report->organisation_involved] : null,
+            ['icon' => $report->category->icon(), 'label' => __('Category'), 'value' => $report->category->label()],
+            ['icon' => 'document-text', 'label' => __('Subject'), 'value' => $report->subject],
+            $report->organisation_involved ? ['icon' => 'user-circle', 'label' => __('Person or office involved'), 'value' => $report->organisation_involved] : null,
         ]) as $row)
             <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
                 <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label :icon="$row['icon']">{{ $row['label'] }}</x-detail-label></dt>
@@ -204,38 +204,38 @@
             </div>
         @endforeach
         <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
-            <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="paper-airplane">Submitted</x-detail-label></dt>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="paper-airplane">{{ __('Submitted') }}</x-detail-label></dt>
             <dd><x-timestamp :at="$report->created_at" format="d M Y, H:i T" class="text-sm text-zinc-700 dark:text-zinc-300" /></dd>
         </div>
         <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
-            <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="clock">Status last changed</x-detail-label></dt>
-            <dd><time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->format('d M Y, H:i T') }}" class="text-sm text-zinc-700 dark:text-zinc-300">{{ $statusChangedAt->diffForHumans() }}</time></dd>
+            <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="clock">{{ __('Status last changed') }}</x-detail-label></dt>
+            <dd><time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->translatedFormat('d M Y, H:i T') }}" class="text-sm text-zinc-700 dark:text-zinc-300">{{ $statusChangedAt->diffForHumans() }}</time></dd>
         </div>
     </dl>
 
     {{-- The two codes the reporter needs to keep --}}
-    <h2 id="keep-safe" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">Token and receipt</h2>
+    <h2 id="keep-safe" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">{{ __('Token and receipt') }}</h2>
 
     <div class="mb-8 grid gap-4 {{ $receipt ? 'sm:grid-cols-2' : '' }}">
         <div class="rounded-2xl border border-zinc-200 bg-white p-5 card-stack dark:border-zinc-700 dark:bg-zinc-900">
-            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="key">Your tracking token</x-detail-label></p>
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="key">{{ __('Your tracking token') }}</x-detail-label></p>
             <x-report.token-copy :token="$report->tracking_token" size="sm" />
-            <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Keep this token safe. It's the only way to check your report. Anyone who has it can read and send messages here.</p>
+            <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{{ __('Keep this token safe. It\'s the only way to check your report. Anyone who has it can read and send messages here.') }}</p>
         </div>
 
         @if ($receipt)
             <div class="rounded-2xl border border-zinc-200 bg-white p-5 card-stack dark:border-zinc-700 dark:bg-zinc-900">
-                <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="finger-print">Receipt code</x-detail-label></p>
-                <x-report.token-copy :token="$receipt->receiptCode()" label="receipt code" size="sm" />
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="finger-print">{{ __('Receipt code') }}</x-detail-label></p>
+                <x-report.token-copy :token="$receipt->receiptCode()" label="{{ __('receipt code') }}" size="sm" />
                 @if ($integrity->passed())
                     <p class="mt-2 flex items-start gap-1.5 text-xs text-green-700 dark:text-green-400" data-integrity="passed">
                         <flux:icon.check-badge variant="micro" class="mt-px size-4 shrink-0" />
-                        <span>Your report matches its seal and has not been changed since you submitted it. This code should match the one you saved.</span>
+                        <span>{{ __('Your report matches its seal and has not been changed since you submitted it. This code should match the one you saved.') }}</span>
                     </p>
                 @else
                     <p class="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400" data-integrity="failed" role="alert">
                         <flux:icon.exclamation-triangle variant="micro" class="mt-px size-4 shrink-0" />
-                        <span>We could not confirm that your report is unchanged since you submitted it. Our administrators run this check every day and are alerted to problems.</span>
+                        <span>{{ __('We could not confirm that your report is unchanged since you submitted it. Our administrators run this check every day and are alerted to problems.') }}</span>
                     </p>
                 @endif
             </div>
@@ -246,24 +246,23 @@
     <div class="flex items-start gap-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 p-4">
         <flux:icon.lock-closed class="mt-0.5 size-5 shrink-0 text-zinc-400" />
         <p class="text-xs text-zinc-500 dark:text-zinc-400">
-            For your safety, this page never shows staff names or internal case notes.
-            We can't alert you to new messages, so please check back. If you gave a contact method, investigators may also use that.
+            {{ __('For your safety, this page never shows staff names or internal case notes. We can\'t alert you to new messages, so please check back. If you gave a contact method, investigators may also use that.') }}
         </p>
     </div>
 
     @if (config('pitovault.outside_contact'))
         <p class="mt-4 text-xs text-zinc-500 dark:text-zinc-400" data-outside-contact>
-            Prefer to report outside the organisation? {{ config('pitovault.outside_contact') }}
+            {{ __('Prefer to report outside the organisation?') }} {{ config('pitovault.outside_contact') }}
         </p>
     @endif
 
     {{-- Actions --}}
     <div class="mt-8 flex flex-col gap-3 sm:flex-row">
         <flux:button :href="route('report.track')" variant="ghost" class="w-full sm:w-auto">
-            Track another report
+            {{ __('Track another report') }}
         </flux:button>
         <flux:button :href="route('report.create')" variant="primary" class="w-full sm:w-auto">
-            Submit a new report
+            {{ __('Submit a new report') }}
         </flux:button>
     </div>
 

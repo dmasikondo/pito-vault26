@@ -78,7 +78,7 @@ class HomepageTest extends TestCase
 
         $this->get(route('offline.home'))
             ->assertOk()
-            ->assertSee("You're offline. This is a saved copy of the homepage.", escape: false)
+            ->assertSee("You're offline. This is a saved copy of the homepage.")
             ->assertSee('Tracking needs an internet connection.')
             ->assertSee('href="'.route('report.create').'"', escape: false)
             ->assertDontSee('AAAAAAAA-BBBBBBBB')

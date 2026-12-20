@@ -43,7 +43,7 @@
         class="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-red-900/30 transition hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-500"
     >
         <flux:icon.arrow-right-start-on-rectangle variant="micro" class="size-4" />
-        Quick exit
+        {{ __('Quick exit') }}
     </a>
-    <span x-show="true" style="display: none" class="rounded bg-white/80 px-1.5 text-[11px] text-zinc-500 backdrop-blur dark:bg-zinc-900/80 dark:text-zinc-400">or press Esc twice</span>
+    <span x-show="true" style="display: none" class="rounded bg-white/80 px-1.5 text-[11px] text-zinc-500 backdrop-blur dark:bg-zinc-900/80 dark:text-zinc-400">{{ __('or press Esc twice') }}</span>
 </div>

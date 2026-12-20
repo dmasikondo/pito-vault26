@@ -14,12 +14,12 @@ enum ReportStatusEnum: string
     public function label(): string
     {
         return match ($this) {
-            self::SUBMITTED => 'Submitted',
-            self::RECEIVED => 'Received',
-            self::UNDER_REVIEW => 'Under Review',
-            self::INVESTIGATING => 'Investigating',
-            self::RESOLVED => 'Resolved',
-            self::CLOSED => 'Closed',
+            self::SUBMITTED => __('Submitted'),
+            self::RECEIVED => __('Received'),
+            self::UNDER_REVIEW => __('Under Review'),
+            self::INVESTIGATING => __('Investigating'),
+            self::RESOLVED => __('Resolved'),
+            self::CLOSED => __('Closed'),
         };
     }
 
@@ -41,12 +41,12 @@ enum ReportStatusEnum: string
     public function reporterDescription(): string
     {
         return match ($this) {
-            self::SUBMITTED => 'Your report has been sent and is waiting to be picked up by staff.',
-            self::RECEIVED => 'A member of staff has opened your report.',
-            self::UNDER_REVIEW => 'Staff are assessing the information to decide on the next steps.',
-            self::INVESTIGATING => 'A formal investigation is under way.',
-            self::RESOLVED => 'The investigation is complete and the case has been concluded.',
-            self::CLOSED => 'The case has been closed. This can happen when a report is a duplicate, outside our remit, or cannot be taken further.',
+            self::SUBMITTED => __('Your report has been sent and is waiting to be picked up by staff.'),
+            self::RECEIVED => __('A member of staff has opened your report.'),
+            self::UNDER_REVIEW => __('Staff are assessing the information to decide on the next steps.'),
+            self::INVESTIGATING => __('A formal investigation is under way.'),
+            self::RESOLVED => __('The investigation is complete and the case has been concluded.'),
+            self::CLOSED => __('The case has been closed. This can happen when a report is a duplicate, outside our remit, or cannot be taken further.'),
         };
     }
 

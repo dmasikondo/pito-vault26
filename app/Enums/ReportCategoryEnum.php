@@ -25,18 +25,18 @@ enum ReportCategoryEnum: string
     public function label(): string
     {
         return match ($this) {
-            self::CORRUPTION => 'Bribery & Corruption',
-            self::FRAUD => 'Fraud',
-            self::PROCUREMENT_FRAUD => 'Procurement Fraud',
-            self::MISUSE_OF_FUNDS => 'Misuse of College Funds',
-            self::THEFT_OF_PROPERTY => 'Theft of College Property',
-            self::ACADEMIC_MISCONDUCT => 'Exam & Academic Misconduct',
-            self::NEPOTISM => 'Nepotism & Favouritism',
-            self::ABUSE_OF_POWER => 'Abuse of Power',
-            self::SEXUAL_HARASSMENT => 'Sexual Harassment',
-            self::BULLYING_DISCRIMINATION => 'Bullying, Discrimination & Victimisation',
-            self::HEALTH_AND_SAFETY => 'Health & Safety',
-            self::OTHER => 'Other',
+            self::CORRUPTION => __('Bribery & Corruption'),
+            self::FRAUD => __('Fraud'),
+            self::PROCUREMENT_FRAUD => __('Procurement Fraud'),
+            self::MISUSE_OF_FUNDS => __('Misuse of College Funds'),
+            self::THEFT_OF_PROPERTY => __('Theft of College Property'),
+            self::ACADEMIC_MISCONDUCT => __('Exam & Academic Misconduct'),
+            self::NEPOTISM => __('Nepotism & Favouritism'),
+            self::ABUSE_OF_POWER => __('Abuse of Power'),
+            self::SEXUAL_HARASSMENT => __('Sexual Harassment'),
+            self::BULLYING_DISCRIMINATION => __('Bullying, Discrimination & Victimisation'),
+            self::HEALTH_AND_SAFETY => __('Health & Safety'),
+            self::OTHER => __('Other'),
         };
     }
 
@@ -47,18 +47,18 @@ enum ReportCategoryEnum: string
     public function description(): string
     {
         return match ($this) {
-            self::CORRUPTION => 'Bribes, kickbacks or payments demanded for a service.',
-            self::FRAUD => 'Forged documents, fake claims or falsified records.',
-            self::PROCUREMENT_FRAUD => 'Rigged tenders, inflated prices or ghost suppliers.',
-            self::MISUSE_OF_FUNDS => 'College money spent for private or unapproved purposes.',
-            self::THEFT_OF_PROPERTY => 'Equipment, tools, fuel or supplies taken or misused.',
-            self::ACADEMIC_MISCONDUCT => 'Leaked papers, paid-for marks, impersonation or fake certificates.',
-            self::NEPOTISM => 'Jobs, places or rooms given to relatives or friends.',
-            self::ABUSE_OF_POWER => 'Officials using their position for personal gain.',
-            self::SEXUAL_HARASSMENT => 'Unwanted sexual conduct, including demands for sexual favours in exchange for marks.',
-            self::BULLYING_DISCRIMINATION => 'Targeting, unfair treatment or punishment for speaking up.',
-            self::HEALTH_AND_SAFETY => 'Unsafe workshops, labs, hostels or canteen hygiene.',
-            self::OTHER => 'Any other wrongdoing not listed here.',
+            self::CORRUPTION => __('Bribes, kickbacks or payments demanded for a service.'),
+            self::FRAUD => __('Forged documents, fake claims or falsified records.'),
+            self::PROCUREMENT_FRAUD => __('Rigged tenders, inflated prices or ghost suppliers.'),
+            self::MISUSE_OF_FUNDS => __('College money spent for private or unapproved purposes.'),
+            self::THEFT_OF_PROPERTY => __('Equipment, tools, fuel or supplies taken or misused.'),
+            self::ACADEMIC_MISCONDUCT => __('Leaked papers, paid-for marks, impersonation or fake certificates.'),
+            self::NEPOTISM => __('Jobs, places or rooms given to relatives or friends.'),
+            self::ABUSE_OF_POWER => __('Officials using their position for personal gain.'),
+            self::SEXUAL_HARASSMENT => __('Unwanted sexual conduct, including demands for sexual favours in exchange for marks.'),
+            self::BULLYING_DISCRIMINATION => __('Targeting, unfair treatment or punishment for speaking up.'),
+            self::HEALTH_AND_SAFETY => __('Unsafe workshops, labs, hostels or canteen hygiene.'),
+            self::OTHER => __('Any other wrongdoing not listed here.'),
         };
     }
 

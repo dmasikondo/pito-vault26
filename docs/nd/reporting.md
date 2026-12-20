@@ -7,12 +7,12 @@ lang: nd
 
 # Ukubika udaba
 
-**Ulimi:** [English](../reporting.md) · [chiShona](../sn/reporting.md) · isiNdebele · [Français](../fr/reporting.md) · [Português](../pt/reporting.md)
+**Ulimi:** [English](../reporting.md) · [chiShona](../sn/reporting.md) · isiNdebele · [Français](../fr/reporting.md) · [Português](../pt/reporting.md) · [Español](../es/reporting.md)
 
 > ⚠️ **Lokhu kuyinguqulo esalungiswayo: sicela ihlolwe ngumuntu okhuluma isiNdebele ngaphambi kokuthi ithenjwe.**
 > *Draft translation: please have a native speaker review before relying on it.* Nxa kukhona okungacaci, landela [inguqulo yesiNgisi](../reporting.md).
 >
-> Uhlelo lubonakala ngesiNgisi, ngakho amagama asesikrinini abhalwe **ngesiNgisi**, lokuhunyushwa kwawo phakathi kwemabhulakethi.
+> Amakhasi okubika angabonakala ngesiNdebele: khetha **isiNdebele** kumenyu yolimi phezulu ekhasini. Amagama asesikrinini abhalwe lapha **ngesiNgisi**, lokuhunyushwa kwawo phakathi kwemabhulakethi, okungahluka kancane kulokho okubonakala ngesiNdebele.
 
 Lumhlahlandlela ngowaloba ngubani ofuna ukubika okubi. Kawudingi i-akhawunti, njalo kawuke ubuzwe ibizo lakho.
 
@@ -24,6 +24,7 @@ Lumhlahlandlela ngowaloba ngubani ofuna ukubika okubi. Kawudingi i-akhawunti, nj
 
 - **Sebenzisa umshini lenethiwekhi ozethembayo.** Ifoni yakho elale-data iphephile kulekhompyutha yomsebenzi kumbe esetshenziswa ngabanengi. Ukuze uvikeleke kakhulu, sebenzisa i-Tor Browser.
 - **Lungisa indawo ephephileyo yekhodi yakho yokulandelela,** njenge-password manager kumbe incwadi evulwa nguwe kuphela.
+- **Ulimi lwakho:** amakhasi okubika akhona nge-English, chiShona, isiNdebele, Português, Français le-Español. Avuleka ngolimi lwebhrawuza yakho nxa i-PitoVault ilalo; ukuze uluntshintshe, sebenzisa imenyu yolimi phezulu ekhasini. Okukhethileyo kuhlala kukhona kuze kuphele ukuvakatsha kwakho. Inguqulo zesiShona lesiNdebele zisalungiswa, njalo lokho kutshiwo esikrinini.
 - **Ukuphuma masinyane:** ifomu lilenkinobho ethi **Quick exit** [Phuma masinyane]. Ikusa kuwebhusayithi evamileyo njalo isusa ifomu emlandweni webhrawuza, ngakho inkinobho ye-Back ayibuyeli efomini.
 
 ## Isinyathelo 1: Khetha uhlobo lodaba {#step-1-choose-a-category}

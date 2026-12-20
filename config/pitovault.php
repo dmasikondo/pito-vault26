@@ -208,4 +208,26 @@ return [
         'subject' => env('PITOVAULT_PUSH_SUBJECT', 'mailto:'.env('PITOVAULT_ADMIN_EMAIL', 'admin@example.com')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Website languages
+    |--------------------------------------------------------------------------
+    |
+    | The languages visitors can choose for the reporting pages, by code, with
+    | their name written in that language. Translations live in lang/. A draft
+    | translation has not yet been checked by a native speaker, and pages in
+    | it say so. Visitors start in their browser's language when it is listed
+    | here, and in APP_LOCALE otherwise.
+    |
+    */
+
+    'locales' => [
+        'en' => ['name' => 'English', 'draft' => false],
+        'sn' => ['name' => 'chiShona', 'draft' => true],
+        'nd' => ['name' => 'isiNdebele', 'draft' => true],
+        'pt' => ['name' => 'Português', 'draft' => false],
+        'fr' => ['name' => 'Français', 'draft' => false],
+        'es' => ['name' => 'Español', 'draft' => false],
+    ],
+
 ];

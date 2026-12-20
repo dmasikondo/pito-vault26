@@ -5,7 +5,7 @@ lang: pt
 
 # Ajuda PitoVault
 
-**Idioma:** [English](../index.md) · [chiShona](../sn/index.md) · [isiNdebele](../nd/index.md) · [Français](../fr/index.md) · Português
+**Idioma:** [English](../index.md) · [chiShona](../sn/index.md) · [isiNdebele](../nd/index.md) · [Français](../fr/index.md) · Português · [Español](../es/index.md)
 
 > *Traduzido do inglês.* Só o guia para quem faz denúncias está traduzido. Os guias para a equipa, os administradores e a informática estão em [inglês](../index.md).
 

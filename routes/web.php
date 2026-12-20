@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\HelpController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Report\ReportController;
 use App\Http\Controllers\Staff\LatestPushController;
 use App\Http\Controllers\Staff\MetricsExportController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Staff\ReportAttachmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::post('language', [LanguageController::class, 'update'])->middleware('throttle:30,1')->name('language.update');
 
 // Cached by the service worker (public/sw.js) and shown when the device is offline.
 // offline/home is a copy of the homepage without the tracking form or session tokens.

@@ -146,8 +146,8 @@ class ReportController extends Controller
             ...StoreReportRequest::attachmentRules(),
         ], [
             ...(new StoreReportRequest)->messages(),
-            'message.required' => 'Write a message before sending.',
-            'message.max' => 'Your message can be at most :max characters.',
+            'message.required' => __('Write a message before sending.'),
+            'message.max' => __('Your message can be at most :max characters.'),
         ]);
 
         if ($validator->fails()) {
@@ -173,7 +173,7 @@ class ReportController extends Controller
 
         if ($message === null) {
             return $this->messageRefused($request, $report->refresh(), new MessageBag([
-                'message' => 'This case has just been finished, so your message was not sent. If you have something to add, submit a new report.',
+                'message' => __('This case has just been finished, so your message was not sent. If you have something to add, submit a new report.'),
             ]), 409);
         }
 
@@ -197,7 +197,7 @@ class ReportController extends Controller
         $report = PublicFormLimits::hasValidProof($request) ? $this->findByToken($request) : null;
 
         if ($report === null) {
-            return response()->json(['errors' => ['token' => ['Your report could not be found.']]], 404)
+            return response()->json(['errors' => ['token' => [__('Your report could not be found.')]]], 404)
                 ->header('Cache-Control', 'no-store, private');
         }
 
@@ -225,13 +225,13 @@ class ReportController extends Controller
     private function unknownToken(Request $request): RedirectResponse|JsonResponse
     {
         if ($request->expectsJson()) {
-            return response()->json(['errors' => ['message' => ['Your report could not be found, so your message was not sent.']]], 404);
+            return response()->json(['errors' => ['message' => [__('Your report could not be found, so your message was not sent.')]]], 404);
         }
 
         // Only the token is kept to refill the form, never a message typed with it.
         return redirect()->back(fallback: route('report.track'))
             ->withInput($request->only('token'))
-            ->withErrors(['token' => 'No report found with that tracking token. Please check and try again.']);
+            ->withErrors(['token' => __('No report found with that tracking token. Please check and try again.')]);
     }
 
     private function messageRefused(Request $request, Report $report, MessageBag $errors, int $status): Response|JsonResponse
