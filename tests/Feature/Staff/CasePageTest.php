@@ -8,10 +8,12 @@ use App\Enums\ReportStatusEnum;
 use App\Enums\RoleEnum;
 use App\Models\Report;
 use App\Models\ReportActivity;
+use App\Models\ReportMessage;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -54,6 +56,40 @@ class CasePageTest extends TestCase
             ->assertSee('data-step="received" data-step-state="done"', false)
             ->assertSee('data-step="under_review" data-step-state="skipped"', false)
             ->assertSee('data-step="closed" data-step-state="closed"', false);
+    }
+
+    public function test_the_description_offers_help_translating_it_to_english(): void
+    {
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $report = Report::factory()->assignedTo($investigator)->create(['status' => ReportStatusEnum::INVESTIGATING]);
+        $before = [DB::table('reports')->where('id', $report->id)->first(), DB::table('integrity_seals')->count()];
+
+        $this->actingAs($investigator)
+            ->get(route('staff.reports.show', $report))
+            ->assertOk()
+            ->assertSee('data-translate-link', false)
+            ->assertSeeInOrder(['Translate to English', 'Translate with Chrome', 'On a computer:', 'Translate selection to English', 'On a phone:', 'Translate here'])
+            ->assertSee("Chrome's Translate uses Google Translate, so the page text is sent to Google.")
+            ->assertDontSee('googleapis.com', false);
+
+        $this->assertEquals($before, [DB::table('reports')->where('id', $report->id)->first(), DB::table('integrity_seals')->count()]);
+    }
+
+    public function test_reporter_messages_offer_help_translating_them_but_staff_messages_do_not(): void
+    {
+        $investigator = User::factory()->withRole(RoleEnum::INVESTIGATOR)->create();
+        $report = Report::factory()->assignedTo($investigator)->create(['status' => ReportStatusEnum::INVESTIGATING]);
+        ReportMessage::factory()->for($report)->create(['body' => 'Le directeur a signé la facture.']);
+        ReportMessage::factory()->for($report)->fromStaff($investigator)->create(['body' => 'Which invoice was it?']);
+
+        $this->actingAs($investigator);
+
+        // One link beside the description, one beside the reporter's message, none beside the staff reply.
+        $html = Livewire::test('pages::staff.reports.show', ['report' => $report])
+            ->assertSee('Le directeur a signé la facture.')
+            ->html();
+
+        $this->assertSame(2, substr_count($html, 'data-translate-link'));
     }
 
     public function test_details_show_icons_for_the_category_and_an_anonymous_reporter(): void

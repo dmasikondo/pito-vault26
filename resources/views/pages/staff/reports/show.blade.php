@@ -1034,8 +1034,11 @@ new #[Title('Report')] class extends Component {
 
                     <flux:separator class="my-4" />
 
-                    <h3 class="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"><x-detail-label icon="document-text">{{ __('Full description') }}</x-detail-label></h3>
-                    <x-formatted-text :text="$report->body" class="mt-2 max-w-prose text-sm leading-relaxed text-zinc-800 dark:text-zinc-200" />
+                    <x-staff.translatable-text :text="$report->body" class="mt-2 max-w-prose text-sm leading-relaxed text-zinc-800 dark:text-zinc-200">
+                        <x-slot:heading>
+                            <h3 class="text-xs font-semibold tracking-wider text-zinc-500 uppercase dark:text-zinc-400"><x-detail-label icon="document-text">{{ __('Full description') }}</x-detail-label></h3>
+                        </x-slot:heading>
+                    </x-staff.translatable-text>
                 </flux:card>
             </section>
 
@@ -1108,14 +1111,18 @@ new #[Title('Report')] class extends Component {
                                         'bg-zinc-100 dark:bg-zinc-700' => $item->from_reporter,
                                         'bg-brand-50 dark:bg-brand-950/50' => ! $item->from_reporter,
                                     ])>
-                                        <div class="text-xs font-semibold">
-                                            @if ($item->from_reporter)
-                                                {{ __('Reporter') }}
-                                            @else
+                                        @if ($item->from_reporter)
+                                            <x-staff.translatable-text :text="$item->body" class="mt-1 text-sm text-zinc-800 dark:text-zinc-100">
+                                                <x-slot:heading>
+                                                    <div class="text-xs font-semibold">{{ __('Reporter') }}</div>
+                                                </x-slot:heading>
+                                            </x-staff.translatable-text>
+                                        @else
+                                            <div class="text-xs font-semibold">
                                                 <x-staff.user-link :user="$item->user" :fallback="__('Former staff member')" />
-                                            @endif
-                                        </div>
-                                        <x-formatted-text :text="$item->body" class="mt-1 text-sm text-zinc-800 dark:text-zinc-100" />
+                                            </div>
+                                            <x-formatted-text :text="$item->body" class="mt-1 text-sm text-zinc-800 dark:text-zinc-100" />
+                                        @endif
                                         @foreach ($report->attachments as $attachment)
                                             @if ($attachment->report_message_id === $item->id)
                                                 <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

@@ -1,6 +1,7 @@
 import './evidence-files';
 import './rich-text';
 import './sidebar';
+import './text-translator';
 
 /**
  * Register the service worker that shows an offline page, caches static

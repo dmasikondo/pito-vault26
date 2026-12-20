@@ -61,7 +61,7 @@ On a computer, select the panel button at the top of the sidebar to shrink it to
 
 | Tab | What's there |
 | --- | --- |
-| **Overview** | What the reporter wrote, decrypted for you: when it was received, incident date, department, place, person or office involved, contact method, and the full description. |
+| **Overview** | What the reporter wrote, decrypted for you: when it was received, incident date, department, place, person or office involved, contact method, and the full description. If the description is in another language, select **Translate to English** beside it for how to use Chrome's Translate, which sends the page text to Google. In Chrome 138 or later on a computer (161 or later on Android), **Translate here** translates Portuguese, French or Spanish on your device without sending it anywhere. chiShona and isiNdebele need Chrome's Translate. The translation is never saved. |
 | **Evidence** | Files sent with the report or later with a message, with **Preview** and **Download** buttons and a fingerprint for each. **Preview** shows a photo or PDF on the page without saving it to your device. |
 | **Messages** | Your conversation with the reporter. **They see everything written here.** An amber dot on the tab means the reporter is waiting for a reply. See [Messages with the reporter](#messages-with-the-reporter). |
 | **Case log** | Every note, status change, assignment and priority change, with who made it and when, grouped by day. Use the buttons above it to show only notes, status changes, assignments or priority changes. The end of the log says whether everything still matches its seal. **Internal only: never shown to the reporter.** |
@@ -111,6 +111,7 @@ Use **Write to the reporter** to ask for a detail or say what happens next. It h
 
 - **The reporter sees everything in this box.** Keep findings and names in the case log. Select **Send to reporter**, then **Send** in the box that asks you to confirm, because messages can't be changed or deleted.
 - New messages appear on the case page within a few seconds, without reloading. A reporter who has their tracking page open sees your message the same way.
+- Each of the reporter's messages has **Translate to English** beside it, which works the same way as on the description (see the **Overview** row above). Your replies are sent exactly as you write them.
 - Files the reporter sends with a message show under it, with **Preview** and **Download**.
 - The reporter sees **Case handler**, never your name. Colleagues who can open the case see who wrote each message.
 - Anyone who can open the case can write: the assigned investigator, their supervisor and administrators.
