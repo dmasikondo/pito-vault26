@@ -94,6 +94,11 @@
                 <flux:sidebar.item icon="book-open-text" :href="config('pitovault.docs_url')" target="_blank">
                     {{ __('Documentation') }}
                 </flux:sidebar.item>
+                @if ($helpBackupUrl = \App\Support\HelpSite::backupUrl())
+                    <flux:sidebar.item icon="lifebuoy" :href="$helpBackupUrl" target="_blank">
+                        {{ __('Documentation (backup copy)') }}
+                    </flux:sidebar.item>
+                @endif
 
                 @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:sidebar.item icon="chat-bubble-left-right" :href="route('help.ask')" target="_blank">

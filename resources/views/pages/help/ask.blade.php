@@ -129,7 +129,7 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
     <h1 class="text-2xl font-semibold tracking-tight">Ask a question</h1>
     <p class="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
         Ask how to use PitoVault: how to report, how to track a report, or how cases are handled. Answers come from the
-        <a href="{{ config('pitovault.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>.
+        <a href="{{ config('pitovault.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>@if ($helpBackupUrl = \App\Support\HelpSite::backupUrl()) (or the <a href="{{ $helpBackupUrl }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300">backup copy</a> if they don't open)@endif.
     </p>
 
     <div class="mt-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-800 dark:bg-amber-950/30" data-ai-notice>
@@ -162,7 +162,7 @@ new #[Layout('layouts::public')] #[Title('Ask a question')] class extends Compon
         @if ($unavailable)
             <p class="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-900" role="alert">
                 The assistant isn't available right now. Please try again later, or read the
-                <a href="{{ config('pitovault.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>.
+                <a href="{{ config('pitovault.docs_url') }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300" rel="noopener" target="_blank">help guides</a>@if ($helpBackupUrl = \App\Support\HelpSite::backupUrl()) (or the <a href="{{ $helpBackupUrl }}" class="font-medium text-brand-700 hover:underline dark:text-brand-300">backup copy</a> if they don't open)@endif.
             </p>
         @endif
     </div>

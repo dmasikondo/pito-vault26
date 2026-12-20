@@ -239,3 +239,97 @@ select:focus[data-flux-control] {
 [x-cloak] {
     display: none !important;
 }
+
+/* Help guides rendered from docs/ Markdown (resources/views/help/show.blade.php). */
+@layer components {
+    .help-guide {
+        @apply text-base leading-7 text-zinc-700 dark:text-zinc-300;
+    }
+
+    .help-guide > :first-child {
+        @apply mt-0;
+    }
+
+    .help-guide h1 {
+        @apply mb-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-white;
+    }
+
+    .help-guide h2 {
+        @apply mt-10 mb-3 scroll-mt-24 border-b border-zinc-200 pb-2 text-2xl font-semibold tracking-tight text-zinc-900 dark:border-zinc-800 dark:text-white;
+    }
+
+    .help-guide h3 {
+        @apply mt-8 mb-2 scroll-mt-24 text-lg font-semibold text-zinc-900 dark:text-white;
+    }
+
+    .help-guide h4 {
+        @apply mt-6 mb-2 scroll-mt-24 font-semibold text-zinc-900 dark:text-white;
+    }
+
+    .help-guide p,
+    .help-guide ul,
+    .help-guide ol,
+    .help-guide blockquote,
+    .help-guide pre,
+    .help-guide table {
+        @apply my-4;
+    }
+
+    .help-guide ul {
+        @apply list-disc pl-6;
+    }
+
+    .help-guide ol {
+        @apply list-decimal pl-6;
+    }
+
+    .help-guide li {
+        @apply my-1;
+    }
+
+    .help-guide a {
+        @apply font-medium text-brand-700 underline underline-offset-2 hover:text-brand-800 dark:text-brand-300 dark:hover:text-brand-200;
+    }
+
+    .help-guide strong {
+        @apply font-semibold text-zinc-900 dark:text-white;
+    }
+
+    .help-guide blockquote {
+        @apply rounded-r-lg border-l-4 border-brand-500 bg-brand-50 px-4 py-2 dark:bg-brand-950/40;
+    }
+
+    .help-guide code,
+    .help-guide kbd {
+        @apply rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-sm text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200;
+    }
+
+    .help-guide pre {
+        @apply overflow-x-auto rounded-lg bg-zinc-900 p-4 text-sm text-zinc-100;
+    }
+
+    .help-guide pre code {
+        @apply bg-transparent p-0 text-inherit;
+    }
+
+    .help-guide table {
+        @apply block w-full overflow-x-auto text-sm;
+    }
+
+    .help-guide th,
+    .help-guide td {
+        @apply border border-zinc-200 px-3 py-2 text-left align-top dark:border-zinc-700;
+    }
+
+    .help-guide th {
+        @apply bg-zinc-50 font-semibold text-zinc-900 dark:bg-zinc-800 dark:text-white;
+    }
+
+    .help-guide img {
+        @apply my-6 h-auto max-w-full rounded-lg border border-zinc-200 dark:border-zinc-700;
+    }
+
+    .help-guide hr {
+        @apply my-8 border-zinc-200 dark:border-zinc-800;
+    }
+}

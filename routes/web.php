@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\HelpController;
 use App\Http\Controllers\Report\ReportController;
 use App\Http\Controllers\Staff\LatestPushController;
 use App\Http\Controllers\Staff\MetricsExportController;
@@ -31,6 +32,10 @@ Route::prefix('report')->name('report.')->group(function () {
 
 // ── Authenticated staff area ──────────────────────────────────────────────────
 Route::livewire('help/ask', 'pages::help.ask')->name('help.ask');
+
+// ── Help guides from docs/ (served here because some networks block GitHub Pages) ──
+Route::get('help/assets/{path}', [HelpController::class, 'asset'])->where('path', '(img|screenshots)/[A-Za-z0-9_-]+\\.(png|svg)')->name('help.asset');
+Route::get('help/{page?}', [HelpController::class, 'show'])->where('page', '[a-z0-9-]+(/[a-z0-9-]+)?')->name('help.show');
 
 Route::middleware(['auth', 'verified', 'active', 'second-factor'])->group(function () {
     Route::livewire('dashboard', 'pages::dashboard')->name('dashboard');
