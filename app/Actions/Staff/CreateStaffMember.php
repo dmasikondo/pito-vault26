@@ -3,6 +3,7 @@
 namespace App\Actions\Staff;
 
 use App\Enums\RoleEnum;
+use App\Models\StaffActivity;
 use App\Models\User;
 use App\Notifications\StaffInvitationNotification;
 use Illuminate\Support\Facades\DB;
@@ -44,6 +45,26 @@ class CreateStaffMember
         $this->sendInvitation($user);
 
         return $user;
+    }
+
+    /**
+     * Send a fresh set-password link to someone who has not used their
+     * invitation yet, and note it in the account history. The account itself
+     * is not touched, and a new link replaces any earlier one.
+     *
+     * Authorization is the caller's responsibility.
+     */
+    public function resendInvitation(User $user, User $actor): void
+    {
+        $this->sendInvitation($user);
+
+        StaffActivity::create([
+            'user_id' => $user->id,
+            'actor_id' => $actor->id,
+            'field' => 'invitation',
+            'from_value' => null,
+            'to_value' => 'Sent again',
+        ]);
     }
 
     public function sendInvitation(User $user, bool $afterEmailChange = false): void

@@ -47,6 +47,22 @@
         </form>
     </div>
 
+    <ul class="mt-6 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-700 dark:bg-zinc-900" aria-label="With your token you can">
+        @foreach ([
+            ['list-bullet', 'See where your case is', 'Each stage, with when it was reached.'],
+            ['chat-bubble-left-right', 'Read and reply', 'Answer questions and send more evidence, without saying who you are.'],
+            ['finger-print', 'Check your receipt', 'Confirm your report has not been changed.'],
+        ] as [$icon, $title, $text])
+            <li class="flex items-start gap-3 px-4 py-3">
+                <flux:icon :name="$icon" class="mt-0.5 size-5 shrink-0 text-blue-600 dark:text-blue-400" />
+                <div>
+                    <p class="text-sm font-medium text-zinc-800 dark:text-zinc-200">{{ $title }}</p>
+                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{{ $text }}</p>
+                </div>
+            </li>
+        @endforeach
+    </ul>
+
     <div class="mt-6 flex items-start gap-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 p-4">
         <flux:icon.information-circle class="mt-0.5 size-5 shrink-0 text-zinc-400" />
         <p class="text-xs text-zinc-500 dark:text-zinc-400">

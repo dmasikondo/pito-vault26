@@ -6,6 +6,7 @@ use App\Enums\MetricDimensionEnum;
 use App\Http\Controllers\Controller;
 use App\Models\Report;
 use App\Support\Metrics\CaseMetrics;
+use App\Support\Metrics\MetricDirection;
 use App\Support\Metrics\MetricsScope;
 use App\Support\Metrics\Period;
 use Illuminate\Http\Request;
@@ -25,7 +26,8 @@ class MetricsExportController extends Controller
     {
         Gate::authorize('viewAny', Report::class);
 
-        $period = Period::fromInput((string) $request->query('period', Period::DEFAULT_PRESET), $request->query('from'), $request->query('to'));
+        $period = Period::fromInput((string) $request->query('period', Period::DEFAULT_PRESET), $request->query('from'), $request->query('to'))
+            ->groupedBy($request->query('group'));
         $scope = new MetricsScope($request->user(), $period);
 
         $allowed = match ($section) {
@@ -36,12 +38,12 @@ class MetricsExportController extends Controller
 
         abort_unless($allowed, 403);
 
-        $rows = match ($section) {
+        $rows = [...$this->aboutRows($scope), ...match ($section) {
             'overview' => $this->overviewRows($scope->caseMetrics()),
             'reports' => $this->reportRows($scope->caseMetrics()),
             'teams', 'members' => $this->groupRows($section === 'teams' ? $scope->teamRows() : $scope->memberRows()),
             'staff' => $this->staffRows($scope),
-        };
+        }];
 
         $filename = Str::slug(config('app.name')."-metrics-{$section}-{$period->from->format('Y-m-d')}-to-{$period->to->format('Y-m-d')}").'.csv';
 
@@ -49,11 +51,41 @@ class MetricsExportController extends Controller
             $output = fopen('php://output', 'w');
 
             foreach ($rows as $row) {
-                fputcsv($output, $row);
+                fputcsv($output, array_map($this->safeCell(...), $row));
             }
 
             fclose($output);
         }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8', 'Cache-Control' => 'no-store, private']);
+    }
+
+    /**
+     * What the file covers, so a saved copy explains itself.
+     *
+     * @return array<int, array<int, string>>
+     */
+    private function aboutRows(MetricsScope $scope): array
+    {
+        return [
+            [__('Scope'), $scope->title()],
+            [__('Period'), $scope->period->label(), $scope->period->from->format('Y-m-d'), $scope->period->to->format('Y-m-d')],
+            [__('Compared with'), $scope->period->previous()->label(), $scope->period->previous()->from->format('Y-m-d'), $scope->period->previous()->to->format('Y-m-d')],
+            [__('Exported'), now()->format('Y-m-d H:i T')],
+            [],
+        ];
+    }
+
+    /**
+     * Text a spreadsheet would run as a formula (starting with =, +, -, @, tab
+     * or carriage return) is prefixed with an apostrophe. Numbers are left as
+     * they are, so negative changes stay numbers.
+     */
+    private function safeCell(string|int|float|null $value): string|int|float|null
+    {
+        if (is_string($value) && $value !== '' && str_contains("=+-@\t\r", $value[0])) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     /**
@@ -69,11 +101,22 @@ class MetricsExportController extends Controller
             'days_to_pick_up' => __('Median days to pick up'),
         ];
 
-        $rows = [[__('Measure'), $metrics->period->label(), $metrics->period->previous()->label(), __('Change')]];
+        $rows = [[__('Measure'), $metrics->period->label(), $metrics->period->previous()->label(), __('Change'), __('Change unit'), __('Outcome')]];
 
         foreach ($labels as $metric => $label) {
             $comparison = $metrics->compare($metric);
-            $rows[] = [$label, $comparison['current'], $comparison['previous'], $comparison['change']];
+            $rows[] = [
+                $label,
+                $comparison['current'],
+                $comparison['previous'],
+                $comparison['change'],
+                match ($metric) {
+                    'resolution_rate' => __('percentage points'),
+                    'days_to_resolve', 'days_to_pick_up' => __('days'),
+                    default => __('count'),
+                },
+                MetricDirection::outcome($metric, $comparison['current'], $comparison['previous']),
+            ];
         }
 
         $snapshot = $metrics->snapshot();
@@ -85,7 +128,11 @@ class MetricsExportController extends Controller
 
         $trend = $metrics->trend();
         $rows[] = [];
-        $rows[] = [__('Starting'), __('New reports'), __('Resolved or closed')];
+        $rows[] = [match ($metrics->period->granularity()) {
+            'day' => __('Day'),
+            'week' => __('Week starting'),
+            default => __('Month starting'),
+        }, __('New reports'), __('Resolved or closed')];
 
         foreach (array_keys($trend['labels']) as $index => $bucket) {
             $rows[] = [$bucket, $trend['received'][$index], $trend['finished'][$index]];
@@ -99,11 +146,12 @@ class MetricsExportController extends Controller
      */
     private function reportRows(CaseMetrics $metrics): array
     {
-        $rows = [[__('Breakdown'), __('Value'), __('New reports')]];
+        $rows = [[__('Breakdown'), __('Value'), __('New reports'), __('Share of new reports (%)')]];
+        $total = $metrics->received();
 
         foreach (MetricDimensionEnum::cases() as $dimension) {
             foreach ($metrics->breakdown($dimension) as $row) {
-                $rows[] = [$dimension->label(), $row['label'], $row['count']];
+                $rows[] = [$dimension->label(), $row['label'], $row['count'], $total > 0 ? (int) round($row['count'] / $total * 100) : null];
             }
         }
 

@@ -12,6 +12,7 @@ use Database\Seeders\DemoStaffSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -56,26 +57,77 @@ class TeamManagementTest extends TestCase
 
     // ── Assigning ─────────────────────────────────────────────────────────
 
-    public function test_admin_assigns_moves_and_removes_an_investigator(): void
+    public function test_admin_assigns_moves_and_removes_an_investigator_with_history(): void
     {
-        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
-        $first = $this->supervisor();
-        $second = $this->supervisor();
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+        $this->actingAs($admin);
+        $first = $this->supervisor(['first_name' => 'Chipo', 'last_name' => 'Mutasa']);
+        $second = $this->supervisor(['first_name' => 'Farai', 'last_name' => 'Ndlovu']);
         $investigator = $this->investigator();
+        $case = Report::factory()->assignedTo($investigator)->create();
 
         $page = Livewire::test('pages::staff.teams.index')
-            ->set("selectedSupervisor.{$investigator->id}", (string) $first->id)
-            ->call('assign', $investigator->id)
+            ->set("selectedSupervisor.{$investigator->uuid}", $first->uuid)
+            ->call('assign', $investigator->uuid)
             ->assertHasNoErrors();
         $this->assertSame($first->id, $investigator->fresh()->supervisor_id);
 
-        $page->set("selectedSupervisor.{$investigator->id}", (string) $second->id)
-            ->call('assign', $investigator->id)
-            ->assertHasNoErrors();
+        $page->call('confirmMove', $investigator->uuid)
+            ->assertSet('memberUuid', $investigator->uuid)
+            ->assertSee('Move '.$investigator->full_name.' to another team')
+            ->assertSee('1 → 0')
+            ->assertSee('0 → 1 investigators')
+            ->set('moveTo', $second->uuid)
+            ->call('performMove')
+            ->assertHasNoErrors()
+            ->assertSet('memberUuid', '');
         $this->assertSame($second->id, $investigator->fresh()->supervisor_id);
 
-        $page->call('unassign', $investigator->id);
-        $this->assertNull($investigator->fresh()->supervisor_id);
+        $page->call('confirmRemoval', $investigator->uuid)
+            ->assertSee('Remove '.$investigator->full_name.' from Farai Ndlovu\'s team?')
+            ->call('performRemoval');
+
+        $investigator->refresh();
+        $this->assertNull($investigator->supervisor_id);
+        $this->assertTrue($investigator->is_active);
+        $this->assertSame($investigator->id, $case->fresh()->assigned_to);
+
+        foreach ([[null, 'Chipo Mutasa'], ['Chipo Mutasa', 'Farai Ndlovu'], ['Farai Ndlovu', null]] as [$from, $to]) {
+            $this->assertDatabaseHas('staff_activities', [
+                'user_id' => $investigator->id,
+                'actor_id' => $admin->id,
+                'field' => 'supervisor',
+                'from_value' => $from,
+                'to_value' => $to,
+            ]);
+        }
+    }
+
+    public function test_a_move_needs_another_team_to_be_chosen(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+        $current = $this->supervisor();
+        $this->supervisor();
+        $investigator = $this->investigator(['supervisor_id' => $current->id]);
+
+        Livewire::test('pages::staff.teams.index')
+            ->call('confirmMove', $investigator->uuid)
+            ->call('performMove')
+            ->assertHasErrors(['moveTo' => 'required'])
+            ->set('moveTo', $current->uuid)
+            ->call('performMove')
+            ->assertHasErrors(['moveTo' => 'in']);
+
+        $this->assertSame($current->id, $investigator->fresh()->supervisor_id);
+    }
+
+    public function test_the_investigator_waiting_for_confirmation_cannot_be_changed_from_the_browser(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+
+        $this->expectException(CannotUpdateLockedPropertyException::class);
+
+        Livewire::test('pages::staff.teams.index')->set('memberUuid', $this->investigator()->uuid);
     }
 
     public function test_investigators_can_only_join_an_active_supervisor(): void
@@ -87,26 +139,55 @@ class TeamManagementTest extends TestCase
 
         foreach ([$inactiveSupervisor, $otherInvestigator] as $target) {
             Livewire::test('pages::staff.teams.index')
-                ->set("selectedSupervisor.{$investigator->id}", (string) $target->id)
-                ->call('assign', $investigator->id)
-                ->assertHasErrors("selectedSupervisor.{$investigator->id}");
+                ->set("selectedSupervisor.{$investigator->uuid}", $target->uuid)
+                ->call('assign', $investigator->uuid)
+                ->assertHasErrors("selectedSupervisor.{$investigator->uuid}");
         }
 
         $this->assertNull($investigator->fresh()->supervisor_id);
+        $this->assertDatabaseMissing('staff_activities', ['user_id' => $investigator->id]);
     }
 
-    public function test_only_investigators_can_be_placed_in_a_team(): void
+    public function test_only_investigators_can_be_placed_in_a_team_and_numeric_ids_are_not_accepted(): void
     {
         $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
         $supervisor = $this->supervisor();
         $otherSupervisor = $this->supervisor();
+        $investigator = $this->investigator();
 
         Livewire::test('pages::staff.teams.index')
-            ->set("selectedSupervisor.{$otherSupervisor->id}", (string) $supervisor->id)
-            ->call('assign', $otherSupervisor->id)
+            ->set("selectedSupervisor.{$otherSupervisor->uuid}", $supervisor->uuid)
+            ->call('assign', $otherSupervisor->uuid)
             ->assertNotFound();
 
+        foreach ([(string) $investigator->id, 'not-a-uuid'] as $identifier) {
+            Livewire::test('pages::staff.teams.index')->call('confirmRemoval', $identifier)->assertNotFound();
+        }
+
         $this->assertNull($otherSupervisor->fresh()->supervisor_id);
+    }
+
+    public function test_removing_someone_without_a_team_is_explained(): void
+    {
+        $this->actingAs(User::factory()->withRole(RoleEnum::ADMIN)->create());
+        $this->supervisor();
+        $investigator = $this->investigator();
+
+        Livewire::test('pages::staff.teams.index')
+            ->call('confirmRemoval', $investigator->uuid)
+            ->assertSet('memberUuid', '')
+            ->assertSet('teamError', $investigator->full_name.' is not in a team.');
+    }
+
+    public function test_supervisors_cannot_change_teams(): void
+    {
+        $supervisor = $this->supervisor();
+        $investigator = $this->investigator(['supervisor_id' => $supervisor->id]);
+        $this->actingAs($supervisor);
+
+        Livewire::test('pages::staff.teams.index')->assertForbidden();
+
+        $this->assertSame($supervisor->id, $investigator->fresh()->supervisor_id);
     }
 
     // ── Balance ───────────────────────────────────────────────────────────
@@ -141,6 +222,42 @@ class TeamManagementTest extends TestCase
         $this->assertSame(TeamBalance::BALANCED, $uneven->statusFor(4));
 
         $this->assertSame(TeamBalance::BALANCED, (new TeamBalance(5, 0))->statusFor(5));
+    }
+
+    public function test_supervisor_options_say_where_each_team_stands(): void
+    {
+        $balance = new TeamBalance(investigatorCount: 12, supervisorCount: 3);
+        $supervisor = User::factory()->make(['first_name' => 'Chipo', 'last_name' => 'Mutasa']);
+
+        foreach ([3 => 'Below fair share', 4 => 'At fair share', 5 => 'Above fair share'] as $size => $position) {
+            $supervisor->team_count = $size;
+            $this->assertSame("Chipo Mutasa — {$size} investigators · {$position}", $balance->optionLabel($supervisor));
+        }
+
+        $this->assertSame('Too many (+2)', $balance->statusLabel(6));
+        $this->assertSame('Too few (−1)', $balance->statusLabel(3));
+        $this->assertSame('Balanced', $balance->statusLabel(4));
+    }
+
+    public function test_signals_flag_stale_cases_and_heavy_caseloads_but_not_plain_counts(): void
+    {
+        $busy = $this->supervisor(['first_name' => 'Busy']);
+        $calm = $this->supervisor(['first_name' => 'Calm']);
+        $this->investigator(['supervisor_id' => $busy->id]);
+        $this->investigator(['supervisor_id' => $calm->id]);
+        $this->investigator(['supervisor_id' => $calm->id]);
+        Report::factory()->assignedTo($busy)->count(4)->create(['created_at' => now()->subDays(30)]);
+        Report::factory()->assignedTo($calm)->create();
+
+        $supervisors = User::withRole(RoleEnum::SUPERVISOR)->withCount(['team' => fn ($query) => $query->active()->withRole(RoleEnum::INVESTIGATOR)])->get();
+        $metrics = new TeamCaseMetrics($supervisors);
+        $balance = new TeamBalance(investigatorCount: 3, supervisorCount: 2);
+
+        $busySignals = collect($metrics->signals($supervisors->firstWhere('id', $busy->id), $balance))->pluck('tone', 'key')->all();
+        $calmSignals = collect($metrics->signals($supervisors->firstWhere('id', $calm->id), $balance))->pluck('tone', 'key')->all();
+
+        $this->assertSame(['stale' => 'warning', 'caseload' => 'warning'], $busySignals);
+        $this->assertSame([], $calmSignals);
     }
 
     // ── Case metrics ──────────────────────────────────────────────────────

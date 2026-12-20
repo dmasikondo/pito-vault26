@@ -453,6 +453,18 @@ class Report extends Model
         return $query->whereNull('assigned_to');
     }
 
+    /**
+     * Cases held by a supervisor's team: the supervisor's own cases and those of
+     * investigators currently in their team (the rule behind TeamCaseMetrics::TEAM_OF).
+     */
+    public function scopeAssignedToTeam(Builder $query, User $supervisor): Builder
+    {
+        return $query->whereIn('reports.assigned_to', User::query()
+            ->select('id')
+            ->whereKey($supervisor->id)
+            ->orWhere('supervisor_id', $supervisor->id));
+    }
+
     public function scopeForCategory($query, ReportCategoryEnum $category)
     {
         return $query->where('category', $category->value);

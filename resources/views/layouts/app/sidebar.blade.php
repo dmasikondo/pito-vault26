@@ -4,14 +4,23 @@
         @include('partials.head')
     </head>
     <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 print:hidden dark:border-zinc-700 dark:bg-zinc-900">
+        <flux:sidebar
+            sticky
+            collapsible
+            id="app-sidebar"
+            data-label-expand="{{ __('Expand sidebar') }}"
+            data-label-collapse="{{ __('Collapse sidebar') }}"
+            data-label-open="{{ __('Open menu') }}"
+            data-label-close="{{ __('Close menu') }}"
+            class="overflow-x-hidden border-e border-zinc-200 bg-zinc-50 print:hidden dark:border-zinc-700 dark:bg-zinc-900"
+        >
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
-                <flux:sidebar.collapse class="lg:hidden" />
+                <flux:sidebar.collapse />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
+                <x-sidebar-section :heading="__('Platform')">
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
@@ -24,11 +33,11 @@
                     >
                         {{ __('Notifications') }}
                     </flux:sidebar.item>
-                </flux:sidebar.group>
+                </x-sidebar-section>
 
                 {{-- Case handling and staff management, shown per permission --}}
                 @auth
-                <flux:sidebar.group :heading="__('Cases')" class="grid">
+                <x-sidebar-section :heading="__('Cases')">
                     @can('viewAny', App\Models\Report::class)
                         <flux:sidebar.item
                             icon="clipboard-document-list"
@@ -80,7 +89,7 @@
                             {{ __('Integrity') }}
                         </flux:sidebar.item>
                     @endcan
-                </flux:sidebar.group>
+                </x-sidebar-section>
                 @endauth
             </flux:sidebar.nav>
 
@@ -94,6 +103,11 @@
                 <flux:sidebar.item icon="book-open-text" :href="config('pitovault.docs_url')" target="_blank">
                     {{ __('Documentation') }}
                 </flux:sidebar.item>
+                @if ($helpBackupUrl = \App\Support\HelpSite::backupUrl())
+                    <flux:sidebar.item icon="lifebuoy" :href="$helpBackupUrl" target="_blank">
+                        {{ __('Documentation (backup copy)') }}
+                    </flux:sidebar.item>
+                @endif
 
                 @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:sidebar.item icon="chat-bubble-left-right" :href="route('help.ask')" target="_blank">
@@ -107,7 +121,13 @@
 
         <!-- Mobile User Menu -->
         <flux:header class="lg:hidden print:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+            <flux:sidebar.toggle
+                class="lg:hidden"
+                icon="bars-2"
+                inset="left"
+                aria-controls="app-sidebar"
+                aria-expanded="false"
+            />
 
             <flux:spacer />
 

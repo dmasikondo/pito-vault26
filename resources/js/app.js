@@ -1,3 +1,7 @@
+import './evidence-files';
+import './rich-text';
+import './sidebar';
+
 /**
  * Register the service worker that shows an offline page, caches static
  * files and shows staff push notifications (see public/sw.js). Browsers

@@ -5,11 +5,12 @@ namespace App\Console\Commands;
 use App\Enums\RoleEnum;
 use App\Models\User;
 use App\Notifications\IntegrityCheckNotification;
-use App\Support\Integrity\IntegrityChain;
 use App\Support\Integrity\IntegrityCheckHistory;
+use App\Support\Integrity\IntegrityCheckRunner;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Notification;
 
 #[Signature('pitovault:verify-integrity
@@ -21,13 +22,27 @@ class VerifyIntegrity extends Command
     /**
      * Execute the console command. Exits with a failure code when any
      * problem is found, so a scheduler or monitor can react to it. The
-     * result is also shown on the staff Integrity page.
+     * result is also shown on the staff Integrity page, and a run that
+     * fails to complete is noted there before the error is reported.
      */
-    public function handle(IntegrityChain $chain, IntegrityCheckHistory $history): int
+    public function handle(IntegrityCheckRunner $runner): int
     {
         $filesChecked = (bool) $this->option('files');
-        $result = $chain->verify(checkFiles: $filesChecked);
-        $problems = array_map(IntegrityCheckHistory::describe(...), $history->record($result, $filesChecked)['problems']);
+        $admins = $this->option('notify')
+            ? User::query()
+                ->active()
+                ->whereHas('roles', fn ($roles) => $roles->whereIn('name', [RoleEnum::SUPERADMIN->value, RoleEnum::ADMIN->value]))
+                ->get()
+            : new Collection;
+
+        ['result' => $result, 'check' => $check] = $runner->run(
+            checkFiles: $filesChecked,
+            checkedBy: null,
+            source: IntegrityCheckHistory::SOURCE_COMMAND,
+            notified: (bool) $this->option('notify'),
+            notifiedCount: $admins->count(),
+        );
+        $problems = array_map(IntegrityCheckHistory::describe(...), $check['problems']);
 
         if ($result->passed()) {
             $this->info("All {$result->sealsChecked} seals check out. Every sealed record is unchanged.");
@@ -44,11 +59,6 @@ class VerifyIntegrity extends Command
         }
 
         if ($this->option('notify')) {
-            $admins = User::query()
-                ->active()
-                ->whereHas('roles', fn ($roles) => $roles->whereIn('name', [RoleEnum::SUPERADMIN->value, RoleEnum::ADMIN->value]))
-                ->get();
-
             Notification::send($admins, new IntegrityCheckNotification(
                 sealsChecked: $result->sealsChecked,
                 latestSequence: $result->latestSeal?->sequence,

@@ -25,6 +25,9 @@
                 window.location.replace(@js(config('pitovault.quick_exit_url')));
             },
             escapePressed() {
+                // The first Esc closes an open file preview.
+                if (document.querySelector('dialog[open]')) return;
+
                 const now = Date.now();
                 if (now - this.lastEscape < 800) this.quickExit();
                 this.lastEscape = now;

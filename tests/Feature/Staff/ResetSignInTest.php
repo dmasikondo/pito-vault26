@@ -27,7 +27,7 @@ class ResetSignInTest extends TestCase
 
     private function staff(RoleEnum $role): User
     {
-        $user = User::factory()->withTwoFactor()->withRole($role)->create();
+        $user = User::factory()->withTwoFactor()->withRole($role)->create(['last_login_at' => now()->subDay()]);
         $user->passkeys()->create(['name' => 'Phone', 'credential_id' => "credential-{$user->id}", 'credential' => []]);
 
         return $user;
@@ -42,7 +42,9 @@ class ResetSignInTest extends TestCase
 
         Livewire::actingAs($admin)->test('pages::staff.users.show', ['user' => $investigator])
             ->assertSee('Reset sign-in')
-            ->call('resetSignIn', $investigator->uuid)
+            ->call('confirmAccountAction', 'reset', $investigator->uuid)
+            ->assertSee('Reset sign-in for '.$investigator->full_name.'?')
+            ->call('performAccountAction')
             ->assertSee('Set up → Reset');
 
         $investigator->refresh();
@@ -67,8 +69,9 @@ class ResetSignInTest extends TestCase
         ] as [$actor, $target]) {
             Livewire::actingAs($actor)->test('pages::staff.users.show', ['user' => $target])
                 ->assertDontSee('Reset sign-in')
-                ->call('resetSignIn', $target->uuid)
-                ->assertForbidden();
+                ->call('confirmAccountAction', 'reset', $target->uuid)
+                ->assertSet('accountAction', '')
+                ->assertSet('accountActionError', 'You do not have permission to do this.');
         }
 
         Notification::assertNothingSent();
@@ -79,7 +82,8 @@ class ResetSignInTest extends TestCase
         $admin = $this->staff(RoleEnum::ADMIN);
 
         Livewire::actingAs($this->staff(RoleEnum::SUPERADMIN))->test('pages::staff.users.show', ['user' => $admin])
-            ->call('resetSignIn', $admin->uuid)
+            ->call('confirmAccountAction', 'reset', $admin->uuid)
+            ->call('performAccountAction')
             ->assertOk();
 
         $this->assertFalse($admin->fresh()->hasSecondFactor());

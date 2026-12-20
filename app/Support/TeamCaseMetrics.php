@@ -110,6 +110,60 @@ class TeamCaseMetrics
     }
 
     /**
+     * Conditions worth an administrator's attention for one team. Only metrics
+     * with a meaningful direction are flagged: any stale case, more open cases
+     * per investigator than the average team, team size away from the fair
+     * share, and a resolution rate above or below the average. Plain counts
+     * (total, open, resolved) are never flagged on their own.
+     *
+     * @return list<array{key: string, tone: 'warning'|'attention'|'positive', icon: string, label: string, scope: ?CaseScopeEnum}>
+     */
+    public function signals(User $supervisor, TeamBalance $balance): array
+    {
+        $team = $this->forTeam($supervisor);
+        $teamSize = (int) $supervisor->team_count;
+        $signals = [];
+
+        if ($balance->statusFor($teamSize) === TeamBalance::TOO_MANY) {
+            $signals[] = ['key' => 'size', 'tone' => 'warning', 'icon' => 'user-plus', 'scope' => null,
+                'label' => __(':count investigators, above the fair share of :fair', ['count' => $teamSize, 'fair' => $balance->fairShareLabel()])];
+        } elseif ($balance->statusFor($teamSize) === TeamBalance::TOO_FEW) {
+            $signals[] = ['key' => 'size', 'tone' => 'attention', 'icon' => 'user-minus', 'scope' => null,
+                'label' => trans_choice('{0} No investigators yet, below the fair share of :fair|{1} :count investigator, below the fair share of :fair|[2,*] :count investigators, below the fair share of :fair', $teamSize, ['count' => $teamSize, 'fair' => $balance->fairShareLabel()])];
+        }
+
+        if ($team['stale'] > 0) {
+            $signals[] = ['key' => 'stale', 'tone' => 'warning', 'icon' => 'clock', 'scope' => CaseScopeEnum::STALE,
+                'label' => trans_choice(':count case with no update in :days days|:count cases with no update in :days days', $team['stale'], ['count' => $team['stale'], 'days' => (int) config('pitovault.stale_case_days')])];
+        }
+
+        if ($this->canCompare() && $this->standing('open_per_investigator', $team['open_per_investigator']) === MetricDirection::WORSE) {
+            $signals[] = ['key' => 'caseload', 'tone' => 'warning', 'icon' => 'scale', 'scope' => CaseScopeEnum::OPEN,
+                'label' => __(':value open cases per investigator, above the average of :average', [
+                    'value' => self::format($team['open_per_investigator']),
+                    'average' => self::format($this->average('open_per_investigator')),
+                ])];
+        }
+
+        if ($this->canCompare()) {
+            $standing = $this->standing('finish_rate', $team['finish_rate']);
+
+            if ($standing !== MetricDirection::NEUTRAL) {
+                $rates = ['rate' => $team['finish_rate'], 'average' => self::format($this->average('finish_rate'))];
+                $isBetter = $standing === MetricDirection::BETTER;
+
+                $signals[] = ['key' => 'finish_rate', 'tone' => $isBetter ? 'positive' : 'attention',
+                    'icon' => $isBetter ? 'arrow-up' : 'arrow-down', 'scope' => CaseScopeEnum::FINISHED,
+                    'label' => $isBetter
+                        ? __('Resolution rate :rate%, above the average of :average%', $rates)
+                        : __('Resolution rate :rate%, below the average of :average%', $rates)];
+            }
+        }
+
+        return $signals;
+    }
+
+    /**
      * Whether there is more than one team, so comparisons mean something.
      */
     public function canCompare(): bool

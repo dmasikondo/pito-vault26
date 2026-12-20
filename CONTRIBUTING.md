@@ -22,7 +22,7 @@ Demo staff accounts (password `password`) are seeded automatically in the `local
 
 ## Keeping the documentation current
 
-The help site in [`docs/`](docs/) is published to GitHub Pages and linked from the app. People rely on it to report safely and to handle cases correctly, so outdated instructions can do real harm.
+The help site in [`docs/`](docs/) is published to GitHub Pages and also served by the app itself at `/help` (some mobile networks block GitHub Pages). The app's help links go to GitHub Pages, with a backup link to `/help` beside them. People rely on it to report safely and to handle cases correctly, so outdated instructions can do real harm.
 
 **If your change alters something users see or do, update the matching `docs/` page in the same pull request.** This includes:
 

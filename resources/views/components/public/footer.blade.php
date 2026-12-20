@@ -10,6 +10,9 @@
             <a href="{{ route('report.track') }}" class="hover:text-white">Track a report</a>
             <a href="{{ route('login') }}" class="hover:text-white">Staff login</a>
             <a href="{{ config('pitovault.docs_url') }}" class="hover:text-white" rel="noopener" target="_blank">Help</a>
+            @if ($helpBackupUrl = \App\Support\HelpSite::backupUrl())
+                <a href="{{ $helpBackupUrl }}" class="hover:text-white">Help (backup copy)</a>
+            @endif
             @if (config('pitovault.ai.help_assistant_enabled'))
                 <a href="{{ route('help.ask') }}" class="hover:text-white">Ask a question</a>
             @endif

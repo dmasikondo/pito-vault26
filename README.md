@@ -4,7 +4,7 @@
 
 PitoVault lets anyone report wrongdoing **without an account and without giving their name**, and gives the institution a structured, accountable way to investigate. Reports and evidence are encrypted, and every record is sealed in a blockchain-inspired hash chain, so changes made behind the application's back can be detected.
 
-📚 **User guides and FAQ:** [dmasikondo.github.io/pito-vault26](https://dmasikondo.github.io/pito-vault26/) for reporters, case handlers, administrators and IT staff. The reporter guide is also available in chiShona, isiNdebele, French and Portuguese.
+📚 **User guides and FAQ:** [dmasikondo.github.io/pito-vault26](https://dmasikondo.github.io/pito-vault26/) for reporters, case handlers, administrators and IT staff. Each installation also serves the same guides at `/help` and links them as a backup copy, for networks that block GitHub Pages. The reporter guide is also available in chiShona, isiNdebele, French and Portuguese.
 
 | Reporting | Handling a case |
 | --- | --- |
@@ -365,7 +365,7 @@ The main PitoVault settings in `.env`. The [operations guide](docs/operations.md
 | `PITOVAULT_OUTSIDE_CONTACT` | Independent body shown to reporters | hidden |
 | `PITOVAULT_QUICK_EXIT_URL` | Where **Quick exit** goes | Google |
 | `PITOVAULT_STALE_CASE_DAYS` | Days without a status change before a case is marked stale | `14` |
-| `PITOVAULT_DOCS_URL` | Help site linked from the app | this project's help site |
+| `PITOVAULT_DOCS_URL` | Help site linked from the app | this project's help site, with the app's own copy at `/help` linked as a backup |
 | `PITOVAULT_PUSH_PUBLIC_KEY`, `PITOVAULT_PUSH_PRIVATE_KEY` | Staff push notifications | off |
 | `PITOVAULT_AI_HELP_ENABLED` | AI help assistant. Also needs a provider key, such as `GROQ_API_KEY`. | `false` |
 

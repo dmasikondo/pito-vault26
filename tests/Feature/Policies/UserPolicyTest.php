@@ -111,6 +111,18 @@ class UserPolicyTest extends TestCase
         $this->assertFalse($admin->can('resendInvitation', User::factory()->withRole(RoleEnum::ADMIN)->create()));
     }
 
+    public function test_invitations_are_only_resent_to_other_accounts_still_waiting_for_their_first_sign_in(): void
+    {
+        $superadmin = User::factory()->withRole(RoleEnum::SUPERADMIN)->create();
+        $admin = User::factory()->withRole(RoleEnum::ADMIN)->create();
+
+        $this->assertTrue($superadmin->can('resendInvitation', $admin));
+        $this->assertFalse($superadmin->can('resendInvitation', $superadmin));
+        $this->assertFalse($admin->can('resendInvitation', $admin));
+        $this->assertFalse($superadmin->can('resendInvitation', User::factory()->withRole(RoleEnum::INVESTIGATOR)->create(['last_login_at' => now()])));
+        $this->assertFalse($superadmin->can('resendInvitation', User::factory()->withRole(RoleEnum::INVESTIGATOR)->inactive()->create()));
+    }
+
     public function test_supervisor_can_view_only_investigators_in_their_own_team(): void
     {
         $supervisor = User::factory()->withRole(RoleEnum::SUPERVISOR)->create();

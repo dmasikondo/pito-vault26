@@ -42,7 +42,7 @@ class PublicFormLimits
      */
     private static function lookingUpToken(Request $request): Limit|Unlimited
     {
-        if ($request->routeIs('report.submitted') ? $request->hasValidRelativeSignature() : self::hasProof($request)) {
+        if ($request->routeIs('report.submitted') ? $request->hasValidRelativeSignature() : self::hasValidProof($request)) {
             return Limit::none();
         }
 
@@ -66,7 +66,10 @@ class PublicFormLimits
         return hash_hmac('sha256', 'tracking-page:'.$token, (string) config('app.key'));
     }
 
-    private static function hasProof(Request $request): bool
+    /**
+     * Whether the request carries a token and the proof that its tracking page placed beside it.
+     */
+    public static function hasValidProof(Request $request): bool
     {
         $token = $request->input('token');
         $proof = $request->input('proof');

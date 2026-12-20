@@ -3,6 +3,7 @@
 namespace App\Support\Integrity;
 
 use App\Actions\Reports\ReadReportAttachment;
+use App\Enums\IntegrityProblemKindEnum;
 use App\Enums\IntegrityRecordTypeEnum;
 use App\Models\IntegritySeal;
 use App\Models\Report;
@@ -123,11 +124,11 @@ class IntegrityChain
                 if ($seal->sequence !== $expectedSequence) {
                     $problems[] = new IntegrityProblem($seal->sequence - 1 === $expectedSequence
                         ? "Seal #{$expectedSequence} is missing."
-                        : "Seals #{$expectedSequence} to #".($seal->sequence - 1).' are missing.', $seal->sequence);
+                        : "Seals #{$expectedSequence} to #".($seal->sequence - 1).' are missing.', $seal->sequence, kind: IntegrityProblemKindEnum::SEALS_MISSING);
                 }
 
                 if ($seal->previous_hash !== $previousHash) {
-                    $problems[] = new IntegrityProblem("Seal #{$seal->sequence} does not link to the seal before it.", $seal->sequence, $seal->report_id);
+                    $problems[] = new IntegrityProblem("Seal #{$seal->sequence} does not link to the seal before it.", $seal->sequence, $seal->report_id, IntegrityProblemKindEnum::LINK_BROKEN, $seal->record_type);
                 }
 
                 array_push($problems, ...$this->checkSeal($seal, $records[$seal->record_type->value][$seal->record_id] ?? null, $checkFiles));
@@ -142,12 +143,12 @@ class IntegrityChain
         $head = DB::table(self::HEAD_TABLE)->where('id', 1)->first();
 
         if ($head === null || (int) $head->sequence !== ($latestSeal?->sequence ?? 0) || $head->hash !== ($latestSeal?->hash ?? self::GENESIS_HASH)) {
-            $problems[] = new IntegrityProblem('The last seal does not match the recorded end of the chain, so seals may have been removed from the end.');
+            $problems[] = new IntegrityProblem('The last seal does not match the recorded end of the chain, so seals may have been removed from the end.', kind: IntegrityProblemKindEnum::CHAIN_END);
         }
 
         foreach (IntegrityRecordTypeEnum::cases() as $type) {
             foreach ($this->unsealedQuery($type)->toBase()->get(['id', $type === IntegrityRecordTypeEnum::REPORT ? 'id as report_id' : 'report_id']) as $row) {
-                $problems[] = new IntegrityProblem("{$type->label()} #{$row->id} has no seal, so it was added outside the application.", reportId: (int) $row->report_id);
+                $problems[] = new IntegrityProblem("{$type->label()} #{$row->id} has no seal, so it was added outside the application.", reportId: (int) $row->report_id, kind: IntegrityProblemKindEnum::RECORD_UNSEALED, recordType: $type);
             }
         }
 
@@ -171,7 +172,7 @@ class IntegrityChain
             $expectedPrevious = $seal->sequence === 1 ? self::GENESIS_HASH : ($neighbours[$seal->sequence - 1] ?? null);
 
             if ($seal->previous_hash !== $expectedPrevious) {
-                $problems[] = new IntegrityProblem("Seal #{$seal->sequence} does not link to the seal before it.", $seal->sequence, $report->id);
+                $problems[] = new IntegrityProblem("Seal #{$seal->sequence} does not link to the seal before it.", $seal->sequence, $report->id, IntegrityProblemKindEnum::LINK_BROKEN, $seal->record_type);
             }
 
             array_push($problems, ...$this->checkSeal($seal, $records[$seal->record_type->value][$seal->record_id] ?? null, checkFiles: false));
@@ -189,7 +190,7 @@ class IntegrityChain
 
         foreach ($unsealed as $type => $ids) {
             foreach ($ids as $id) {
-                $problems[] = new IntegrityProblem(IntegrityRecordTypeEnum::from($type)->label()." #{$id} has no seal, so it was added outside the application.", reportId: $report->id);
+                $problems[] = new IntegrityProblem(IntegrityRecordTypeEnum::from($type)->label()." #{$id} has no seal, so it was added outside the application.", reportId: $report->id, kind: IntegrityProblemKindEnum::RECORD_UNSEALED, recordType: IntegrityRecordTypeEnum::from($type));
             }
         }
 
@@ -295,17 +296,17 @@ class IntegrityChain
         $label = $seal->record_type->label();
 
         if (! hash_equals($seal->hash, $this->hashFor($seal))) {
-            $problems[] = new IntegrityProblem("Seal #{$seal->sequence} has been altered.", $seal->sequence, $seal->report_id);
+            $problems[] = new IntegrityProblem("Seal #{$seal->sequence} has been altered.", $seal->sequence, $seal->report_id, IntegrityProblemKindEnum::SEAL_ALTERED, $seal->record_type);
         }
 
         if ($record === null) {
-            $problems[] = new IntegrityProblem("The {$this->lower($label)} sealed in #{$seal->sequence} has been deleted.", $seal->sequence, $seal->report_id);
+            $problems[] = new IntegrityProblem("The {$this->lower($label)} sealed in #{$seal->sequence} has been deleted.", $seal->sequence, $seal->report_id, IntegrityProblemKindEnum::RECORD_DELETED, $seal->record_type);
 
             return $problems;
         }
 
         if (! hash_equals($seal->content_hash, $this->contentHash($record))) {
-            $problems[] = new IntegrityProblem("The {$this->lower($label)} sealed in #{$seal->sequence} has been changed since it was sealed.", $seal->sequence, $seal->report_id);
+            $problems[] = new IntegrityProblem("The {$this->lower($label)} sealed in #{$seal->sequence} has been changed since it was sealed.", $seal->sequence, $seal->report_id, IntegrityProblemKindEnum::RECORD_CHANGED, $seal->record_type);
         }
 
         if ($checkFiles && $record instanceof ReportAttachment) {
@@ -316,7 +317,7 @@ class IntegrityChain
             }
 
             if (! $matches) {
-                $problems[] = new IntegrityProblem("The evidence file sealed in #{$seal->sequence} is missing or does not match its fingerprint.", $seal->sequence, $seal->report_id);
+                $problems[] = new IntegrityProblem("The evidence file sealed in #{$seal->sequence} is missing or does not match its fingerprint.", $seal->sequence, $seal->report_id, IntegrityProblemKindEnum::FILE_MISMATCH, $seal->record_type);
             }
         }
 

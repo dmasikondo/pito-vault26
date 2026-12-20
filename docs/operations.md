@@ -122,7 +122,7 @@ Error logs can also contain visitors' addresses. Keep them for as short a time a
 | `PITOVAULT_QUICK_EXIT_URL` | Where the report form's **Quick exit** button goes (default: Google). |
 | `PITOVAULT_STALE_CASE_DAYS` | Days without a status change before a case is marked stale (default 14). |
 | `PITOVAULT_OUTSIDE_CONTACT` | An independent body reporters can contact instead, shown on the report form and tracking page when set. See [Your organisation](organisation.md#reporting-outside-the-organisation). |
-| `PITOVAULT_DOCS_URL` | Where the staff sidebar's **Documentation** link and the public footer's **Help** link go (default: this help site). |
+| `PITOVAULT_DOCS_URL` | Where the staff sidebar's **Documentation** link and the public footer's **Help** link go (default: this help site on GitHub Pages). A **backup copy** link to the same guides, served by the app at `/help`, is shown beside it for networks that block GitHub Pages. Set it to `/help` to link only the built-in copy. |
 | `PITOVAULT_AI_HELP_ENABLED` | Set to `true` to turn on the **Ask a question** assistant at `/help/ask`, linked from the public footer and the staff sidebar (default: off). Visitors can ask 10 questions a minute, up to 500 characters each. |
 | `PITOVAULT_AI_PROVIDER` | The AI service that answers: `groq` (default, has a free tier), `anthropic`, `gemini`, `mistral`, `openai` or `openrouter`. |
 | `GROQ_API_KEY` | Free API key from console.groq.com, needed when the provider is `groq`. For another provider, set its key instead, e.g. `ANTHROPIC_API_KEY`. |

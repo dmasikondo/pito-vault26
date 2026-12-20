@@ -34,67 +34,100 @@
     if ($isClosed) {
         $steps[] = ['status' => ReportStatusEnum::CLOSED, 'state' => 'current', 'at' => $statusChangedAt];
     }
+
+    $statusIcon = match ($report->status) {
+        ReportStatusEnum::SUBMITTED => 'paper-airplane',
+        ReportStatusEnum::RECEIVED => 'inbox-arrow-down',
+        ReportStatusEnum::UNDER_REVIEW => 'magnifying-glass',
+        ReportStatusEnum::INVESTIGATING => 'document-magnifying-glass',
+        ReportStatusEnum::RESOLVED => 'check-circle',
+        ReportStatusEnum::CLOSED => 'archive-box',
+    };
+
+    $statusTint = match ($report->status->color()) {
+        'blue' => 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+        'amber' => 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
+        'violet' => 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300',
+        'green' => 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300',
+        default => 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300',
+    };
+
+    // A case handler wrote last and the case is still open: the reporter has something to read.
+    $replyWaiting = $report->isOpen() && $messages->isNotEmpty() && ! $messages->last()->from_reporter;
 @endphp
 
 <div class="mx-auto max-w-2xl px-4 pb-28 pt-10">
 
-    {{-- Header --}}
-    <div class="mb-8">
-        <div class="mb-3 flex items-center gap-2">
-            <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">Report status</h1>
-            <x-report.tracking-badge :report="$report" class="ml-1" />
-        </div>
-        <p class="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-400">Your tracking token</p>
-        <x-report.token-copy :token="$report->tracking_token" size="sm" />
-        <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Keep this token safe. It's the only way to check your report. Anyone who has it can read and send messages here.</p>
+    {{-- Where the case stands --}}
+    <div class="mb-6">
+        <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Report status</p>
+        <h1 class="mt-1 text-2xl font-bold text-zinc-900 dark:text-white">{{ $report->status->label() }}</h1>
+    </div>
 
-        @if ($receipt)
-            <p class="mb-1.5 mt-5 text-xs font-semibold uppercase tracking-wider text-zinc-400">Receipt code</p>
-            <x-report.token-copy :token="$receipt->receiptCode()" label="receipt code" size="sm" />
-            @if ($integrity->passed())
-                <p class="mt-2 flex items-start gap-1.5 text-xs text-green-700 dark:text-green-400" data-integrity="passed">
-                    <flux:icon.check-badge variant="micro" class="mt-px size-4 shrink-0" />
-                    <span>Your report matches its seal and has not been changed since you submitted it. This code should match the one you saved.</span>
-                </p>
+    <div class="mb-6 rounded-2xl border border-zinc-200 bg-white p-5 card-stack dark:border-zinc-700 dark:bg-zinc-900 sm:p-6" data-status-summary>
+        <div class="flex items-start gap-4">
+            <span class="flex size-12 shrink-0 items-center justify-center rounded-full {{ $statusTint }}">
+                <flux:icon :name="$statusIcon" class="size-6" />
+            </span>
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-report.tracking-badge :report="$report" />
+                    <span class="text-xs text-zinc-500 dark:text-zinc-400">
+                        since <time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->format('d M Y, H:i T') }}">{{ $statusChangedAt->diffForHumans() }}</time>
+                    </span>
+                </div>
+                <p class="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{{ $report->status->reporterDescription() }}</p>
+            </div>
+        </div>
+
+        {{-- A compact view of the steps; the full progress with dates is further down. --}}
+        <div class="mt-5 flex gap-1.5" aria-hidden="true">
+            @foreach ($steps as $step)
+                <span @class([
+                    'h-1.5 flex-1 rounded-full',
+                    'bg-green-500' => $step['state'] === 'done',
+                    'bg-blue-600' => $step['state'] === 'current' && $step['status'] !== ReportStatusEnum::CLOSED,
+                    'bg-zinc-500' => $step['state'] === 'current' && $step['status'] === ReportStatusEnum::CLOSED,
+                    'bg-zinc-200 dark:bg-zinc-700' => in_array($step['state'], ['future', 'skipped'], true),
+                ])></span>
+            @endforeach
+        </div>
+        <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+            @if ($isClosed)
+                This case is closed.
             @else
-                <p class="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400" data-integrity="failed" role="alert">
-                    <flux:icon.exclamation-triangle variant="micro" class="mt-px size-4 shrink-0" />
-                    <span>We could not confirm that your report is unchanged since you submitted it. Our administrators run this check every day and are alerted to problems.</span>
-                </p>
+                Step {{ $currentIdx + 1 }} of {{ count($timeline) }}
             @endif
-        @endif
+        </p>
     </div>
 
-    {{-- Report meta card --}}
-    <div class="mb-8 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 card-stack divide-y divide-zinc-100 dark:divide-zinc-800 overflow-hidden">
-        <div class="flex items-center gap-4 px-5 py-3.5">
-            <span class="w-32 shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-400">Category</span>
-            <span class="text-sm text-zinc-700 dark:text-zinc-300 font-medium">{{ $report->category->label() }}</span>
-        </div>
-        <div class="flex items-center gap-4 px-5 py-3.5 bg-zinc-50 dark:bg-zinc-800/50">
-            <span class="w-32 shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-400">Subject</span>
-            <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $report->subject }}</span>
-        </div>
-        @if ($report->organisation_involved)
-        <div class="flex items-center gap-4 px-5 py-3.5">
-            <span class="w-32 shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-400">Person or office involved</span>
-            <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $report->organisation_involved }}</span>
-        </div>
-        @endif
-        <div class="flex items-center gap-4 px-5 py-3.5 bg-zinc-50 dark:bg-zinc-800/50">
-            <span class="w-32 shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-400">Submitted</span>
-            <span class="text-sm text-zinc-700 dark:text-zinc-300">{{ $report->created_at->format('d M Y, H:i T') }}</span>
-        </div>
-        <div class="flex items-center gap-4 px-5 py-3.5">
-            <span class="w-32 shrink-0 text-xs font-semibold uppercase tracking-wider text-zinc-400">Status last changed</span>
-            <time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->format('d M Y, H:i T') }}" class="text-sm text-zinc-700 dark:text-zinc-300">{{ $statusChangedAt->diffForHumans() }}</time>
-        </div>
-    </div>
+    @if ($replyWaiting)
+        <a href="#messages" class="mb-6 flex items-center gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900 transition hover:border-blue-300 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-100" data-reply-waiting>
+            <flux:icon.chat-bubble-left-right class="size-5 shrink-0" />
+            <span class="flex-1"><span class="font-semibold">The case handler has written to you.</span> Read their message and reply below.</span>
+            <flux:icon.arrow-down variant="micro" class="size-4 shrink-0" />
+        </a>
+    @endif
+
+    {{-- Jump to a section --}}
+    <nav aria-label="On this page" class="mb-8 flex flex-wrap gap-2 text-xs">
+        @foreach ([
+            ['#messages', 'chat-bubble-left-right', 'Messages'.($messages->isNotEmpty() ? ' ('.$messages->count().')' : '')],
+            ['#progress', 'list-bullet', 'Progress'],
+            ['#your-report', 'document-text', 'Your report'],
+            ['#keep-safe', 'key', 'Token and receipt'],
+        ] as [$href, $icon, $label])
+            <a href="{{ $href }}" class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-zinc-600 dark:hover:bg-zinc-800">
+                <flux:icon :name="$icon" variant="micro" class="size-4 text-zinc-400" />
+                {{ $label }}
+            </a>
+        @endforeach
+    </nav>
 
     <x-report.conversation :report="$report" :messages="$messages" :draft="$draft" :sent="$messageSent" :errors="$errors" />
 
     {{-- Status timeline --}}
-    <h2 class="mb-4 text-base font-semibold text-zinc-800 dark:text-zinc-200">Progress</h2>
+    <h2 id="progress" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">Progress</h2>
 
     <div class="mb-8 rounded-2xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 card-stack p-6">
         <ol class="relative space-y-6 before:absolute before:left-[1.1875rem] before:top-2 before:h-[calc(100%-1rem)] before:w-px before:bg-zinc-200 dark:before:bg-zinc-700">
@@ -154,6 +187,59 @@
                 </li>
             @endforeach
         </ol>
+    </div>
+
+    {{-- What the reporter sent --}}
+    <h2 id="your-report" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">Your report</h2>
+
+    <dl class="mb-8 divide-y divide-zinc-100 overflow-hidden rounded-2xl border border-zinc-200 bg-white card-stack dark:divide-zinc-800 dark:border-zinc-700 dark:bg-zinc-900">
+        @foreach (array_filter([
+            ['icon' => $report->category->icon(), 'label' => 'Category', 'value' => $report->category->label()],
+            ['icon' => 'document-text', 'label' => 'Subject', 'value' => $report->subject],
+            $report->organisation_involved ? ['icon' => 'user-circle', 'label' => 'Person or office involved', 'value' => $report->organisation_involved] : null,
+        ]) as $row)
+            <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
+                <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label :icon="$row['icon']">{{ $row['label'] }}</x-detail-label></dt>
+                <dd class="text-sm text-zinc-700 break-words dark:text-zinc-300">{{ $row['value'] }}</dd>
+            </div>
+        @endforeach
+        <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="paper-airplane">Submitted</x-detail-label></dt>
+            <dd><x-timestamp :at="$report->created_at" format="d M Y, H:i T" class="text-sm text-zinc-700 dark:text-zinc-300" /></dd>
+        </div>
+        <div class="grid gap-1 px-5 py-3.5 sm:grid-cols-[13rem_1fr] sm:gap-4">
+            <dt class="text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="clock">Status last changed</x-detail-label></dt>
+            <dd><time datetime="{{ $statusChangedAt->toIso8601String() }}" title="{{ $statusChangedAt->format('d M Y, H:i T') }}" class="text-sm text-zinc-700 dark:text-zinc-300">{{ $statusChangedAt->diffForHumans() }}</time></dd>
+        </div>
+    </dl>
+
+    {{-- The two codes the reporter needs to keep --}}
+    <h2 id="keep-safe" class="mb-4 scroll-mt-20 text-base font-semibold text-zinc-800 dark:text-zinc-200">Token and receipt</h2>
+
+    <div class="mb-8 grid gap-4 {{ $receipt ? 'sm:grid-cols-2' : '' }}">
+        <div class="rounded-2xl border border-zinc-200 bg-white p-5 card-stack dark:border-zinc-700 dark:bg-zinc-900">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="key">Your tracking token</x-detail-label></p>
+            <x-report.token-copy :token="$report->tracking_token" size="sm" />
+            <p class="mt-2 text-xs text-zinc-500 dark:text-zinc-400">Keep this token safe. It's the only way to check your report. Anyone who has it can read and send messages here.</p>
+        </div>
+
+        @if ($receipt)
+            <div class="rounded-2xl border border-zinc-200 bg-white p-5 card-stack dark:border-zinc-700 dark:bg-zinc-900">
+                <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400"><x-detail-label icon="finger-print">Receipt code</x-detail-label></p>
+                <x-report.token-copy :token="$receipt->receiptCode()" label="receipt code" size="sm" />
+                @if ($integrity->passed())
+                    <p class="mt-2 flex items-start gap-1.5 text-xs text-green-700 dark:text-green-400" data-integrity="passed">
+                        <flux:icon.check-badge variant="micro" class="mt-px size-4 shrink-0" />
+                        <span>Your report matches its seal and has not been changed since you submitted it. This code should match the one you saved.</span>
+                    </p>
+                @else
+                    <p class="mt-2 flex items-start gap-1.5 text-xs text-amber-700 dark:text-amber-400" data-integrity="failed" role="alert">
+                        <flux:icon.exclamation-triangle variant="micro" class="mt-px size-4 shrink-0" />
+                        <span>We could not confirm that your report is unchanged since you submitted it. Our administrators run this check every day and are alerted to problems.</span>
+                    </p>
+                @endif
+            </div>
+        @endif
     </div>
 
     {{-- Privacy reminder --}}

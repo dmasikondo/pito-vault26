@@ -4,6 +4,8 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\RoleEnum;
+use App\Enums\StaffAccountStatusEnum;
+use App\Support\PersonName;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -369,6 +371,19 @@ class User extends Authenticatable implements PasskeyUser
 
     // ── State helpers ─────────────────────────────────────────────────────
 
+    /**
+     * Invited but has never signed in, so the set-password invitation may be sent again.
+     */
+    public function hasPendingInvitation(): bool
+    {
+        return $this->is_active && $this->last_login_at === null;
+    }
+
+    public function accountStatus(): StaffAccountStatusEnum
+    {
+        return StaffAccountStatusEnum::for($this);
+    }
+
     public function recordLogin(): void
     {
         $this->update(['last_login_at' => now()]);
@@ -386,6 +401,26 @@ class User extends Authenticatable implements PasskeyUser
     {
         $this->update(['is_active' => false]);
         $this->pushSubscriptions()->delete();
+    }
+
+    /**
+     * Names are capitalised when saved and when read, so accounts saved
+     * before this rule display the same way (see PersonName).
+     */
+    protected function firstName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => PersonName::format($value),
+            set: fn (?string $value): ?string => PersonName::format($value),
+        );
+    }
+
+    protected function lastName(): Attribute
+    {
+        return Attribute::make(
+            get: fn (?string $value): ?string => PersonName::format($value),
+            set: fn (?string $value): ?string => PersonName::format($value),
+        );
     }
 
     protected function fullName(): Attribute

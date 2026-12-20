@@ -12,16 +12,19 @@ use App\Models\Department;
 use App\Models\Report;
 use App\Models\ReportMessage;
 use App\Support\Integrity\IntegrityChain;
+use App\Support\PublicFormLimits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Throwable;
 
@@ -178,7 +181,36 @@ class ReportController extends Controller
             RateLimiter::hit($limitKey, 3600);
         }
 
-        return $request->expectsJson() ? response()->json(['sent' => true]) : $this->statusPage($report, messageSent: true);
+        // A fresh id lets the page send another message without reloading.
+        return $request->expectsJson()
+            ? response()->json(['sent' => true, 'submission_id' => (string) Str::uuid()])
+            : $this->statusPage($report, messageSent: true);
+    }
+
+    /**
+     * Polled by an open tracking page so new messages appear without reloading.
+     * Only answers a page that already showed this report: the proof it holds
+     * shows the token was entered correctly, so this can't be used to guess tokens.
+     */
+    public function latestMessages(Request $request): JsonResponse
+    {
+        $report = PublicFormLimits::hasValidProof($request) ? $this->findByToken($request) : null;
+
+        if ($report === null) {
+            return response()->json(['errors' => ['token' => ['Your report could not be found.']]], 404)
+                ->header('Cache-Control', 'no-store, private');
+        }
+
+        $latestId = (int) $report->messages()->reorder()->max('id');
+        $data = ['latest_id' => $latestId, 'open' => $report->isOpen()];
+
+        if ($latestId > $request->integer('after')) {
+            $data['html'] = Blade::render('<x-report.message-list :messages="$messages" />', [
+                'messages' => $report->messages()->withCount('attachments')->get(),
+            ]);
+        }
+
+        return response()->json($data)->header('Cache-Control', 'no-store, private');
     }
 
     private function findByToken(Request $request): ?Report

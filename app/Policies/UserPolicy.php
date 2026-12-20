@@ -10,11 +10,12 @@ class UserPolicy
     /**
      * Superadmins bypass most policy checks automatically.
      * Deactivate and delete still run their own checks so a superadmin
-     * cannot lock themselves out of the system.
+     * cannot lock themselves out of the system, and resending an invitation
+     * keeps its account-state rules for everyone.
      */
     public function before(User $authUser, string $ability): ?bool
     {
-        if ($authUser->isSuperAdmin() && ! in_array($ability, ['deactivate', 'delete', 'editStaffAccount', 'changeRole'], strict: true)) {
+        if ($authUser->isSuperAdmin() && ! in_array($ability, ['deactivate', 'delete', 'editStaffAccount', 'changeRole', 'resendInvitation'], strict: true)) {
             return true;
         }
 
@@ -74,10 +75,16 @@ class UserPolicy
 
     /**
      * Re-send the set-password invitation to an account the user could
-     * have created.
+     * have created. Only for someone else's active account that has never
+     * been signed in to; once the invitation is used, a lost password goes
+     * through Reset sign-in or the normal password reset instead.
      */
     public function resendInvitation(User $authUser, User $targetUser): bool
     {
+        if ($authUser->id === $targetUser->id || ! $targetUser->hasPendingInvitation()) {
+            return false;
+        }
+
         return $targetUser->roles->contains(
             fn ($role): bool => $authUser->canCreateRole($role->name)
         );

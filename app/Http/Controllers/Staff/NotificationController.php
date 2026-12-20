@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
 use App\Models\Report;
+use App\Notifications\ReportMessageReceivedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
@@ -12,8 +13,9 @@ class NotificationController extends Controller
 {
     /**
      * Open a notification from the bell list or its email: mark it read, then
-     * go to the case it is about. Unknown notifications, other people's, and
-     * cases that are gone or no longer visible lead back to the dashboard.
+     * go to the case it is about. A message notification opens the case on its
+     * Messages tab. Unknown notifications, other people's, and cases that are
+     * gone or no longer visible lead back to the dashboard.
      */
     public function show(Request $request, string $notification): RedirectResponse
     {
@@ -31,7 +33,9 @@ class NotificationController extends Controller
             return redirect()->route('dashboard');
         }
 
-        return redirect()->route('staff.reports.show', $report);
+        $caseUrl = route('staff.reports.show', $report);
+
+        return redirect()->to($notification->type === ReportMessageReceivedNotification::class ? $caseUrl.'#messages' : $caseUrl);
     }
 
     /**

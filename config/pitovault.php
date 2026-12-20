@@ -132,8 +132,11 @@ return [
     | Help site
     |--------------------------------------------------------------------------
     |
-    | The user guides and FAQ linked from the staff sidebar. Point this at
-    | your own copy if you publish adapted documentation.
+    | The user guides and FAQ linked from the staff sidebar and the public
+    | footer. The app also serves the guides in docs/ itself at /help, and
+    | links to that copy as a backup, because some mobile networks block
+    | GitHub Pages. Point this at your own copy if you publish adapted
+    | documentation, or at /help to use only the built-in copy.
     |
     */
 

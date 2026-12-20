@@ -40,7 +40,9 @@ class DashboardTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('href="https://help.example.org/"', false);
+            ->assertSee('href="https://help.example.org/"', false)
+            ->assertSee('href="'.route('help.show').'"', false)
+            ->assertSee('Documentation (backup copy)');
     }
 
     public function test_admin_switches_automatic_assignment_off_and_on(): void

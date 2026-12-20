@@ -56,6 +56,15 @@ class ResetStaffSignIn
             'remember_token' => Str::random(60),
         ])->save();
 
+        $this->endSessions($user);
+    }
+
+    /**
+     * Sign the person out on every device where sessions are kept in the database.
+     * With other session drivers EnsureUserIsActive or the changed password does it on their next request.
+     */
+    public function endSessions(User $user): void
+    {
         if (config('session.driver') === 'database') {
             DB::connection(config('session.connection'))
                 ->table(config('session.table', 'sessions'))

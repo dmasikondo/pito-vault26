@@ -39,6 +39,17 @@
                         :label="__('Documentation')"
                     />
                 </flux:tooltip>
+                @if ($helpBackupUrl = \App\Support\HelpSite::backupUrl())
+                    <flux:tooltip :content="__('Documentation (backup copy)')" position="bottom">
+                        <flux:navbar.item
+                            class="h-10 max-lg:hidden [&>div>svg]:size-5"
+                            icon="lifebuoy"
+                            :href="$helpBackupUrl"
+                            target="_blank"
+                            :label="__('Documentation (backup copy)')"
+                        />
+                    </flux:tooltip>
+                @endif
                 @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:tooltip :content="__('Ask a question')" position="bottom">
                         <flux:navbar.item
@@ -79,6 +90,11 @@
                 <flux:sidebar.item icon="book-open-text" :href="config('pitovault.docs_url')" target="_blank">
                     {{ __('Documentation') }}
                 </flux:sidebar.item>
+                @if ($helpBackupUrl = \App\Support\HelpSite::backupUrl())
+                    <flux:sidebar.item icon="lifebuoy" :href="$helpBackupUrl" target="_blank">
+                        {{ __('Documentation (backup copy)') }}
+                    </flux:sidebar.item>
+                @endif
                 @if (config('pitovault.ai.help_assistant_enabled'))
                     <flux:sidebar.item icon="chat-bubble-left-right" :href="route('help.ask')" target="_blank">
                         {{ __('Ask a question') }}

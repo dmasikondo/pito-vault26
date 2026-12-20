@@ -76,6 +76,11 @@ class ReportAttachment extends Model
         return str_starts_with($this->mime_type, 'image/');
     }
 
+    public function isPdf(): bool
+    {
+        return $this->mime_type === 'application/pdf';
+    }
+
     /**
      * A neutral name such as "evidence-1.pdf", used for downloads.
      */
