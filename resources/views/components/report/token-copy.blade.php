@@ -7,10 +7,11 @@
     Falls back to selecting the code when the clipboard is not available
     (e.g. Tor Browser's strict settings).
 --}}
-@props(['token', 'size' => 'lg', 'label' => 'tracking token'])
+@props(['token', 'size' => 'lg', 'label' => null])
 
 @php
     $isSmall = $size === 'sm';
+    $copyLabel = __('Copy :code', ['code' => $label ?? __('tracking token')]);
 @endphp
 
 <div {{ $attributes->class('flex flex-col gap-1.5') }} x-data="{ copied: false }">
@@ -25,8 +26,8 @@
         >{{ $token }}</code>
         <button
             type="button"
-            title="Copy {{ $label }}"
-            aria-label="Copy {{ $label }}"
+            title="{{ $copyLabel }}"
+            aria-label="{{ $copyLabel }}"
             @class([
                 'flex shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 transition-colors hover:border-blue-300 hover:text-blue-600 dark:border-zinc-700 dark:bg-zinc-800 dark:hover:border-blue-700 dark:hover:text-blue-400',
                 'size-11' => ! $isSmall,
@@ -47,5 +48,5 @@
             <flux:icon.clipboard-document-check @class(['text-green-500', 'size-5' => ! $isSmall, 'size-4' => $isSmall]) x-show="copied" style="display: none" />
         </button>
     </div>
-    <p x-show="copied" style="display: none" class="text-xs font-medium text-green-600 dark:text-green-400" role="status">Copied to clipboard.</p>
+    <p x-show="copied" style="display: none" class="text-xs font-medium text-green-600 dark:text-green-400" role="status">{{ __('Copied to clipboard.') }}</p>
 </div>

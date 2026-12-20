@@ -32,7 +32,18 @@
         ...evidenceFiles({
             maxFiles: {{ $maxFiles }},
             maxBytes: {{ (int) config('pitovault.attachments.max_kilobytes') * 1024 }},
+            messages: @js(\App\Support\EvidenceMessages::all()),
         }),
+        t: @js([
+            'newMessage' => __('New message from the case handler.'),
+            'newMessages' => __(':count new messages from the case handler.'),
+            'listAnd' => __(':items and :last'),
+            'identityWarning' => __('Your message seems to include :list. Details like this could identify you. Remove them unless you are happy to be identified.'),
+            'tooLarge' => __('Your files are too large to send. Each file must be 2 MB or smaller.'),
+            'expired' => __('This page has expired, so your message was not sent. Copy your message, then track your report again.'),
+            'failed' => __('Something went wrong and your message was not sent. Please try again.'),
+            'offline' => __('Your message was not sent. Check your connection and try again. Keep this page open so you don\'t lose what you wrote.'),
+        ]),
         {{-- Checked in the browser only, as on the report form. --}}
         identityPatterns: @js(\App\Support\IdentifyingDetails::patterns()),
 
@@ -88,7 +99,7 @@
             this.latestId = latestId;
 
             if (fromCaseHandler) {
-                this.announcement = fromCaseHandler === 1 ? 'New message from the case handler.' : `${fromCaseHandler} new messages from the case handler.`;
+                this.announcement = fromCaseHandler === 1 ? this.t.newMessage : this.t.newMessages.replace(':count', fromCaseHandler);
             }
         },
         identityWarning() {
@@ -97,9 +108,9 @@
                 .map(([label]) => label);
             if (!found.length) return '';
 
-            const list = found.length === 1 ? found[0] : found.slice(0, -1).join(', ') + ' and ' + found[found.length - 1];
+            const list = found.length === 1 ? found[0] : this.t.listAnd.replace(':items', found.slice(0, -1).join(', ')).replace(':last', found[found.length - 1]);
 
-            return `Your message seems to include ${list}. Details like this could identify you. Remove them unless you are happy to be identified.`;
+            return this.t.identityWarning.replace(':list', list);
         },
         async send(form) {
             if (this.sending || !this.open) return;
@@ -130,13 +141,13 @@
                 }
 
                 this.problems = result.errors ? [...new Set(Object.values(result.errors).flat())] : [({
-                    413: 'Your files are too large to send. Each file must be 2 MB or smaller.',
-                    419: 'This page has expired, so your message was not sent. Copy your message, then track your report again.',
-                })[response.status] ?? 'Something went wrong and your message was not sent. Please try again.'];
+                    413: this.t.tooLarge,
+                    419: this.t.expired,
+                })[response.status] ?? this.t.failed];
 
                 if (response.status === 409) this.open = false;
             } catch (error) {
-                this.problems = ['Your message was not sent. Check your connection and try again. Keep this page open so you don\'t lose what you wrote.'];
+                this.problems = [this.t.offline];
             }
 
             this.sending = false;
@@ -144,14 +155,14 @@
     }"
 >
     <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="messages-title" class="text-base font-semibold text-zinc-800 dark:text-zinc-200">Messages</h2>
+        <h2 id="messages-title" class="text-base font-semibold text-zinc-800 dark:text-zinc-200">{{ __('Messages') }}</h2>
 
         <form id="refresh-messages" method="POST" action="{{ route('report.track.submit') }}#messages">
             @csrf
             <input type="hidden" name="token" value="{{ $report->tracking_token }}" />
             <input type="hidden" name="proof" value="{{ $proof }}" />
             <input type="hidden" name="sent" value="0" />
-            <flux:button type="submit" variant="ghost" size="sm" icon="arrow-path">Check for new messages</flux:button>
+            <flux:button type="submit" variant="ghost" size="sm" icon="arrow-path">{{ __('Check for new messages') }}</flux:button>
         </form>
     </div>
 
@@ -165,7 +176,7 @@
             class="mb-5 flex items-start gap-2 rounded-lg bg-green-50 p-3 text-sm text-green-800 dark:bg-green-950/40 dark:text-green-200"
         >
             <flux:icon.check-circle variant="micro" class="mt-0.5 size-4 shrink-0" />
-            Your message was sent. Replies appear here while this page is open. Otherwise, come back with your tracking token to read them.
+            {{ __('Your message was sent. Replies appear here while this page is open. Otherwise, come back with your tracking token to read them.') }}
         </p>
 
         <div x-ref="messageList">
@@ -186,10 +197,10 @@
                 <input type="hidden" name="submission_id" value="{{ Str::uuid() }}" />
 
                 <p x-show="!open" style="display: none" role="alert" class="mb-4 rounded-lg bg-zinc-50 p-3 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                    This case has just been finished, so no more messages can be sent. If you have something to add, submit a new report and mention this one's subject and date.
+                    {{ __('This case has just been finished, so no more messages can be sent. If you have something to add, submit a new report and mention this one\'s subject and date.') }}
                 </p>
 
-                <label for="message" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Write a message</label>
+                <label for="message" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ __('Write a message') }}</label>
                 <x-rich-text
                     id="message"
                     name="message"
@@ -199,17 +210,17 @@
                     required
                     :maxlength="$maxLength"
                     describedby="message-help"
-                    placeholder="Answer a question, or add something you left out"
+                    placeholder="{{ __('Answer a question, or add something you left out') }}"
                 />
                 <p id="message-help" class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                    Don't include your name or anything that only you would know. Messages are encrypted, and can't be changed once sent.
+                    {{ __('Don\'t include your name or anything that only you would know. Messages are encrypted, and can\'t be changed once sent.') }}
                 </p>
                 <p x-show="identityWarning()" x-text="identityWarning()" style="display: none" role="status" class="mt-2 rounded-lg bg-gold-50 p-3 text-xs text-gold-900 dark:bg-gold-900/30 dark:text-gold-100"></p>
 
-                <label for="message-files" class="mb-1.5 mt-4 block text-sm font-medium text-zinc-700 dark:text-zinc-300">Add evidence <span class="font-normal text-zinc-500 dark:text-zinc-400">(optional, up to {{ $maxFiles }} files)</span></label>
+                <label for="message-files" class="mb-1.5 mt-4 block text-sm font-medium text-zinc-700 dark:text-zinc-300">{{ __('Add evidence') }} <span class="font-normal text-zinc-500 dark:text-zinc-400">{{ __('(optional, up to :count files)', ['count' => $maxFiles]) }}</span></label>
                 <x-report.evidence-picker id="message-files" disabled="sending" aria-describedby="message-files-help">
                     <p id="message-files-help" class="mt-1.5 text-xs text-zinc-500 dark:text-zinc-400">
-                        Photos (JPG, PNG, WEBP) or PDFs, 2 MB each. Hidden photo details such as GPS location are removed. PDFs are not changed, so check them for an author's name first.
+                        {{ __('Photos (JPG, PNG, WEBP) or PDFs, 2 MB each. Hidden photo details such as GPS location are removed. PDFs are not changed, so check them for an author\'s name first.') }}
                     </p>
                 </x-report.evidence-picker>
 
@@ -218,7 +229,7 @@
                         @foreach (array_unique($errors->all()) as $problem)
                             <p>{{ $problem }}</p>
                         @endforeach
-                        <p class="text-xs">If you chose files, choose them again. They are not kept when there is a problem.</p>
+                        <p class="text-xs">{{ __('If you chose files, choose them again. They are not kept when there is a problem.') }}</p>
                     </div>
                 @endif
                 <div role="alert" class="mt-3 space-y-1 text-sm text-red-600 dark:text-red-400">
@@ -226,7 +237,7 @@
                 </div>
 
                 <flux:button type="submit" variant="primary" class="mt-4 w-full sm:w-auto" icon="paper-airplane" x-bind:disabled="sending || !open">
-                    <span x-text="sending ? 'Sending…' : 'Send message'">Send message</span>
+                    <span x-text="sending ? @js(__('Sending…')) : @js(__('Send message'))">{{ __('Send message') }}</span>
                 </flux:button>
             </form>
         @else
@@ -237,7 +248,7 @@
                         <p class="mb-3 whitespace-pre-line break-words rounded-lg bg-zinc-50 p-3 dark:bg-zinc-800">{{ $draft }}</p>
                     @endif
                 @enderror
-                <p>This case is finished, so no more messages can be sent. If you have something to add, submit a new report and mention this one's subject and date.</p>
+                <p>{{ __('This case is finished, so no more messages can be sent. If you have something to add, submit a new report and mention this one\'s subject and date.') }}</p>
             </div>
         @endif
     </div>

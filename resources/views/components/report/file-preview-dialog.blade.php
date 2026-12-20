@@ -83,29 +83,28 @@
                         <span x-text="previewing.note"></span>
                     </p>
                 </div>
-                <flux:button type="button" variant="ghost" size="sm" icon="x-mark" x-on:click="close()" aria-label="Close preview" />
+                <flux:button type="button" variant="ghost" size="sm" icon="x-mark" x-on:click="close()" aria-label="{{ __('Close preview') }}" />
             </div>
 
             <div class="min-h-0 flex-1 overflow-auto bg-zinc-100 dark:bg-zinc-950">
                 <p x-show="loading" class="flex items-center justify-center gap-2 p-10 text-sm text-zinc-500 dark:text-zinc-400" role="status">
                     <flux:icon.loading class="size-5" />
-                    Opening the file…
+                    {{ __('Opening the file…') }}
                 </p>
                 <p x-show="failed" class="p-10 text-center text-sm text-red-600 dark:text-red-400" role="alert">
-                    The file could not be opened. Check your connection and try again.
+                    {{ __('The file could not be opened. Check your connection and try again.') }}
                 </p>
                 <template x-if="url && previewing.isImage">
-                    <img :src="url" :alt="'Preview of ' + previewing.name" class="mx-auto max-h-[75vh] w-auto object-contain" />
+                    <img :src="url" :alt="@js(__('Preview of :name')).replace(':name', previewing.name)" class="mx-auto max-h-[75vh] w-auto object-contain" />
                 </template>
                 <template x-if="url && previewing.isPdf">
-                    <iframe :src="url" :title="'Preview of ' + previewing.name" class="h-[75vh] w-full border-0 bg-white"></iframe>
+                    <iframe :src="url" :title="@js(__('Preview of :name')).replace(':name', previewing.name)" class="h-[75vh] w-full border-0 bg-white"></iframe>
                 </template>
             </div>
 
             <div x-show="url && previewing.isPdf" class="border-t border-zinc-200 px-4 py-2.5 text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
-                PDF not showing?
-                <a :href="url" target="_blank" rel="noopener" class="font-medium text-brand-700 hover:underline dark:text-brand-300">Open it in a new tab</a>.
-                It is not uploaded or saved.
+                {{ __('PDF not showing?') }}
+                {!! __(':link. It is not uploaded or saved.', ['link' => '<a :href="url" target="_blank" rel="noopener" class="font-medium text-brand-700 hover:underline dark:text-brand-300">'.e(__('Open it in a new tab')).'</a>']) !!}
             </div>
         </div>
     </template>

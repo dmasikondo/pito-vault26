@@ -7,9 +7,9 @@ lang: pt
 
 # Fazer uma denúncia
 
-**Idioma:** [English](../reporting.md) · [chiShona](../sn/reporting.md) · [isiNdebele](../nd/reporting.md) · [Français](../fr/reporting.md) · Português
+**Idioma:** [English](../reporting.md) · [chiShona](../sn/reporting.md) · [isiNdebele](../nd/reporting.md) · [Français](../fr/reporting.md) · Português · [Español](../es/reporting.md)
 
-> *Traduzido do inglês. Em caso de dúvida, prevalece a [versão em inglês](../reporting.md).* A aplicação aparece em inglês, por isso os textos do ecrã são indicados **em inglês**, com a tradução entre parênteses retos.
+> *Traduzido do inglês. Em caso de dúvida, prevalece a [versão em inglês](../reporting.md).* As páginas para denunciar podem aparecer em português: escolha **Português** no menu de idioma no topo da página. Os textos do ecrã deste guia são indicados **em inglês**, com a tradução entre parênteses retos, que pode ser um pouco diferente do texto mostrado em português.
 
 Este guia é para qualquer pessoa que queira denunciar uma irregularidade. Não precisa de conta e nunca lhe pedem o nome.
 
@@ -21,6 +21,7 @@ Este guia é para qualquer pessoa que queira denunciar uma irregularidade. Não 
 
 - **Use um dispositivo e uma rede de confiança.** Um telemóvel pessoal com dados móveis é mais seguro do que um computador partilhado ou do trabalho na rede do escritório. Para a máxima proteção, use o navegador Tor. Veja [Privacidade e segurança](../privacy-security.md#should-i-use-tor) (em inglês).
 - **Tenha um lugar seguro para o código de acompanhamento,** como um gestor de palavras-passe ou uma nota que só você consegue abrir.
+- **O seu idioma:** as páginas para denunciar existem em English, chiShona, isiNdebele, Português, Français e Español. Abrem no idioma do seu navegador, se o PitoVault o tiver; para mudar, use o menu de idioma no topo da página. A sua escolha mantém-se durante toda a visita. As versões em chiShona e isiNdebele são rascunhos e indicam-no no ecrã.
 - **Saída rápida:** o formulário tem um botão **Quick exit** [Saída rápida]. Leva-o para um site comum e substitui o formulário no histórico do navegador, por isso o botão Voltar não regressa ao formulário.
 
 ## Passo 1: escolher uma categoria {#step-1-choose-a-category}

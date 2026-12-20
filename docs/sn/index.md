@@ -5,7 +5,7 @@ lang: sn
 
 # Rubatsiro rwePitoVault
 
-**Mutauro:** [English](../index.md) · chiShona · [isiNdebele](../nd/index.md) · [Français](../fr/index.md) · [Português](../pt/index.md)
+**Mutauro:** [English](../index.md) · chiShona · [isiNdebele](../nd/index.md) · [Français](../fr/index.md) · [Português](../pt/index.md) · [Español](../es/index.md)
 
 > ⚠️ **Shanduro iri kugadzirwa: ndapota, ngaiongororwe nemutauri wechiShona asati aivimba nayo.**
 > *Draft translation: please have a native speaker review before relying on it.* Gwaro revanomhan'ara chete ndiro rakashandurwa. Magwaro evashandi, vatungamiri neveIT ari [muChirungu](../index.md).

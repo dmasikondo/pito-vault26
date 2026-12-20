@@ -59,19 +59,19 @@ class StoreReportRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category.required' => 'Please select a report category.',
-            'department_id.exists' => 'Please choose a department from the list.',
-            'subject.required' => 'A brief subject line is required.',
-            'subject.min' => 'The subject must be at least 10 characters.',
-            'body.required' => 'Please describe the incident.',
-            'body.min' => 'Please provide more detail (at least 50 characters).',
-            'incident_year.in' => 'Please choose a year from the list.',
-            'incident_month.between' => 'Please choose a month from the list.',
-            'incident_month.prohibited' => 'Choose a year before choosing a month.',
-            'attachments.max' => 'You can attach at most :max files.',
-            'attachments.*.mimes' => 'Each file must be a photo (JPG, PNG or WEBP) or a PDF.',
-            'attachments.*.mimetypes' => 'Each file must be a photo (JPG, PNG or WEBP) or a PDF.',
-            'attachments.*.max' => 'Each file must be 2 MB or smaller.',
+            'category.required' => __('Please select a report category.'),
+            'department_id.exists' => __('Please choose a department from the list.'),
+            'subject.required' => __('A brief subject line is required.'),
+            'subject.min' => __('The subject must be at least 10 characters.'),
+            'body.required' => __('Please describe the incident.'),
+            'body.min' => __('Please provide more detail (at least 50 characters).'),
+            'incident_year.in' => __('Please choose a year from the list.'),
+            'incident_month.between' => __('Please choose a month from the list.'),
+            'incident_month.prohibited' => __('Choose a year before choosing a month.'),
+            'attachments.max' => __('You can attach at most :max files.'),
+            'attachments.*.mimes' => __('Each file must be a photo (JPG, PNG or WEBP) or a PDF.'),
+            'attachments.*.mimetypes' => __('Each file must be a photo (JPG, PNG or WEBP) or a PDF.'),
+            'attachments.*.max' => __('Each file must be 2 MB or smaller.'),
         ];
     }
 
@@ -87,7 +87,7 @@ class StoreReportRequest extends FormRequest
                 $now = Date::now();
 
                 if ($year === $now->year && $month > $now->month) {
-                    $validator->errors()->add('incident_month', "The incident date can't be in the future.");
+                    $validator->errors()->add('incident_month', __('The incident date can\'t be in the future.'));
                 }
             },
         ];
@@ -110,6 +110,8 @@ class StoreReportRequest extends FormRequest
      * The approximate incident date as stored on the report, e.g. "March 2026",
      * "2025", "Before 2017" or "March 2026 (ongoing)". Only a month and year
      * are asked for, never a day, so the date is harder to trace to a reporter.
+     * It is stored in English whatever language the reporter used, because
+     * staff read it.
      */
     public function incidentDate(): ?string
     {
@@ -137,7 +139,7 @@ class StoreReportRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'attachments.*' => 'attachment',
+            'attachments.*' => __('attachment'),
         ];
     }
 }

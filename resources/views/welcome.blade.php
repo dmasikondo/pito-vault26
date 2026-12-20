@@ -10,19 +10,16 @@
             <div class="lg:col-span-7">
                 <p class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/70 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-700 dark:border-brand-800 dark:bg-brand-950/50 dark:text-brand-300">
                     <flux:icon.eye-slash variant="micro" class="size-3.5" />
-                    Anonymous whistleblowing
+                    {{ __('Anonymous whistleblowing') }}
                 </p>
 
                 <h1 id="hero-heading" class="mt-5 text-4xl font-bold tracking-tight text-zinc-900 sm:text-5xl dark:text-white">
                     PitoVault
-                    <span class="block text-brand-700 dark:text-brand-300">Speak up about wrongdoing, safely.</span>
+                    <span class="block text-brand-700 dark:text-brand-300">{{ __('Speak up about wrongdoing, safely.') }}</span>
                 </h1>
 
                 <p class="mt-5 max-w-xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-300">
-                    Corruption, fraud and abuse of power thrive when people are afraid to speak.
-                    PitoVault gives you a secure way to report what you have seen to authorised
-                    investigators without creating an account or giving your name, and to follow
-                    what happens next.
+                    {{ __('Corruption, fraud and abuse of power thrive when people are afraid to speak. PitoVault gives you a secure way to report what you have seen to authorised investigators without creating an account or giving your name, and to follow what happens next.') }}
                 </p>
 
             </div>
@@ -42,12 +39,12 @@
                     <span class="flex size-12 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25">
                         <flux:icon.document-plus class="size-6" />
                     </span>
-                    <h2 class="mt-5 text-2xl font-bold">Submit a report</h2>
+                    <h2 class="mt-5 text-2xl font-bold">{{ __('Submit a report') }}</h2>
                     <p class="mt-2 max-w-xs text-sm leading-relaxed text-brand-50">
-                        Tell us what happened in three short steps. You do not need to give your name.
+                        {{ __('Tell us what happened in three short steps. You do not need to give your name.') }}
                     </p>
                     <span class="mt-5 inline-flex items-center gap-2 rounded-lg bg-gold-300 px-4 py-2.5 text-sm font-semibold text-brand-950 transition group-hover:bg-gold-200">
-                        Start a report
+                        {{ __('Start a report') }}
                         <flux:icon.arrow-right variant="micro" class="size-4 transition group-hover:translate-x-0.5" />
                     </span>
                 </a>
@@ -59,19 +56,19 @@
                             <flux:icon.magnifying-glass class="size-6" />
                         </span>
                         <div>
-                            <h2 class="text-xl font-bold text-zinc-900 dark:text-white">Track a report</h2>
-                            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">Already reported something? Enter your tracking token to see its status and messages.</p>
+                            <h2 class="text-xl font-bold text-zinc-900 dark:text-white">{{ __('Track a report') }}</h2>
+                            <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Already reported something? Enter your tracking token to see its status and messages.') }}</p>
                         </div>
                     </div>
 
                     @if ($offlineCopy ?? false)
                         <p class="mt-5 rounded-lg bg-zinc-100 px-3.5 py-2.5 text-sm text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-                            Tracking needs an internet connection. Reconnect, then enter your token here.
+                            {{ __('Tracking needs an internet connection. Reconnect, then enter your token here.') }}
                         </p>
                     @else
                     <form method="POST" action="{{ route('report.track.submit') }}" class="mt-5" novalidate>
                         @csrf
-                        <label for="home-token" class="sr-only">Tracking token</label>
+                        <label for="home-token" class="sr-only">{{ __('Tracking token') }}</label>
                         <div class="flex flex-col gap-2 sm:flex-row">
                             <input
                                 id="home-token"
@@ -87,7 +84,7 @@
                                 @input="$el.value = $el.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '')"
                             />
                             <button type="submit" class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-brand-600 px-4 py-2.5 text-sm font-semibold text-brand-700 transition hover:bg-brand-600 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:border-gold-300 dark:text-gold-300 dark:hover:bg-gold-300 dark:hover:text-brand-950">
-                                Check status
+                                {{ __('Check status') }}
                             </button>
                         </div>
                         @error('token')
@@ -96,7 +93,7 @@
                     </form>
                     @endif
                     <a href="{{ route('report.track') }}" class="mt-3 inline-block text-sm font-medium text-brand-700 underline-offset-4 hover:underline dark:text-brand-300">
-                        Where do I find my token?
+                        {{ __('Where do I find my token?') }}
                     </a>
                 </div>
 
@@ -107,8 +104,8 @@
                         <flux:icon.lock-closed variant="mini" class="size-5" />
                     </span>
                     <span class="flex-1">
-                        <span class="block text-sm font-semibold text-zinc-900 dark:text-white">Staff login</span>
-                        <span class="block text-xs text-zinc-500 dark:text-zinc-400">For authorised investigators and administrators only</span>
+                        <span class="block text-sm font-semibold text-zinc-900 dark:text-white">{{ __('Staff login') }}</span>
+                        <span class="block text-xs text-zinc-500 dark:text-zinc-400">{{ __('For authorised investigators and administrators only') }}</span>
                     </span>
                     <flux:icon.arrow-right variant="micro" class="size-4 text-zinc-400 transition group-hover:translate-x-0.5 group-hover:text-brand-600" />
                 </a>
@@ -122,8 +119,8 @@
                             <flux:icon.user-minus variant="mini" class="size-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">No account, no name</p>
-                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">You never sign up or log in. Reports are not linked to a user account.</p>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('No account, no name') }}</p>
+                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('You never sign up or log in. Reports are not linked to a user account.') }}</p>
                         </div>
                     </li>
                     <li class="flex gap-3">
@@ -131,8 +128,8 @@
                             <flux:icon.key variant="mini" class="size-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">A private tracking token</p>
-                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">Only the person holding the token can check a report's progress.</p>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('A private tracking token') }}</p>
+                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Only the person holding the token can check a report\'s progress.') }}</p>
                         </div>
                     </li>
                     <li class="flex gap-3">
@@ -140,8 +137,8 @@
                             <flux:icon.eye-slash variant="mini" class="size-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">Your connection is not traced</p>
-                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">We do not record your internet address or device details, and you can reach us through the Tor Browser.</p>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('Your connection is not traced') }}</p>
+                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('We do not record your internet address or device details, and you can reach us through the Tor Browser.') }}</p>
                         </div>
                     </li>
                     <li class="flex gap-3">
@@ -149,8 +146,8 @@
                             <flux:icon.lock-closed variant="mini" class="size-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">Locked with strong encryption</p>
-                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">Your report is scrambled before it is saved, so only authorised investigators can read it.</p>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('Locked with strong encryption') }}</p>
+                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Your report is scrambled before it is saved, so only authorised investigators can read it.') }}</p>
                         </div>
                     </li>
                     <li class="flex gap-3">
@@ -158,8 +155,8 @@
                             <flux:icon.link variant="mini" class="size-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">Records that cannot be secretly changed</p>
-                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">A blockchain-inspired chain of digital seals shows if anyone alters or deletes a record.</p>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('Records that cannot be secretly changed') }}</p>
+                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('A blockchain-inspired chain of digital seals shows if anyone alters or deletes a record.') }}</p>
                         </div>
                     </li>
                     <li class="flex gap-3">
@@ -167,8 +164,8 @@
                             <flux:icon.code-bracket variant="mini" class="size-5" />
                         </span>
                         <div>
-                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">Open source</p>
-                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">Anyone can inspect how the platform works. There is no hidden "black box".</p>
+                            <p class="text-sm font-semibold text-zinc-900 dark:text-white">{{ __('Open source') }}</p>
+                            <p class="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{{ __('Anyone can inspect how the platform works. There is no hidden "black box".') }}</p>
                         </div>
                     </li>
                 </ul>
@@ -180,17 +177,17 @@
     <section aria-labelledby="how-heading" class="border-y border-zinc-200 bg-white py-16 dark:border-zinc-800 dark:bg-zinc-900 sm:py-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="max-w-2xl">
-                <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">How it works</p>
-                <h2 id="how-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">From your report to an investigation</h2>
-                <p class="mt-3 text-zinc-600 dark:text-zinc-400">Four simple steps. You stay in control of the only key to your report.</p>
+                <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">{{ __('How it works') }}</p>
+                <h2 id="how-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">{{ __('From your report to an investigation') }}</h2>
+                <p class="mt-3 text-zinc-600 dark:text-zinc-400">{{ __('Four simple steps. You stay in control of the only key to your report.') }}</p>
             </div>
 
             @php
                 $steps = [
-                    ['icon' => 'document-plus', 'title' => 'Submit your report', 'text' => 'Choose a category and describe what happened: who, what, when and where. You do not need to give your name.'],
-                    ['icon' => 'key', 'title' => 'Save your tracking token', 'text' => 'When you submit, you receive a unique token. Write it down or store it somewhere safe. It is the only way to follow up, and it cannot be recovered if lost.'],
-                    ['icon' => 'clipboard-document-check', 'title' => 'Review and investigation', 'text' => 'Authorised staff receive and review your report, and assign it to an investigator who looks into it.'],
-                    ['icon' => 'chart-bar', 'title' => 'Track the progress', 'text' => 'Enter your token at any time to see the current status of your report, and to answer questions without giving your name.'],
+                    ['icon' => 'document-plus', 'title' => __('Submit your report'), 'text' => __('Choose a category and describe what happened: who, what, when and where. You do not need to give your name.')],
+                    ['icon' => 'key', 'title' => __('Save your tracking token'), 'text' => __('When you submit, you receive a unique token. Write it down or store it somewhere safe. It is the only way to follow up, and it cannot be recovered if lost.')],
+                    ['icon' => 'clipboard-document-check', 'title' => __('Review and investigation'), 'text' => __('Authorised staff receive and review your report, and assign it to an investigator who looks into it.')],
+                    ['icon' => 'chart-bar', 'title' => __('Track the progress'), 'text' => __('Enter your token at any time to see the current status of your report, and to answer questions without giving your name.')],
                 ];
             @endphp
 
@@ -202,7 +199,7 @@
                             <flux:icon :name="$step['icon']" class="size-6 text-brand-600 dark:text-brand-400" aria-hidden="true" />
                         </div>
                         <h3 class="mt-4 font-semibold text-zinc-900 dark:text-white">
-                            <span class="sr-only">Step {{ $loop->iteration }}: </span>{{ $step['title'] }}
+                            <span class="sr-only">{{ __('Step :number:', ['number' => $loop->iteration]) }} </span>{{ $step['title'] }}
                         </h3>
                         <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{{ $step['text'] }}</p>
                     </li>
@@ -211,7 +208,7 @@
 
             {{-- Real status stages, taken from the application --}}
             <div class="mt-10 rounded-2xl bg-brand-50 p-5 dark:bg-brand-950/40 sm:p-6">
-                <p class="text-sm font-semibold text-brand-900 dark:text-brand-200">The stages you will see when tracking</p>
+                <p class="text-sm font-semibold text-brand-900 dark:text-brand-200">{{ __('The stages you will see when tracking') }}</p>
                 <ol class="mt-3 flex flex-wrap items-center gap-2" role="list">
                     @foreach (App\Enums\ReportStatusEnum::timeline() as $status)
                         <li class="flex items-center gap-2">
@@ -230,11 +227,10 @@
     <section aria-labelledby="categories-heading" class="py-16 sm:py-20">
         <div class="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center">
             <div class="lg:col-span-5">
-                <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">What you can report</p>
-                <h2 id="categories-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">If something is wrong, it is worth reporting</h2>
+                <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">{{ __('What you can report') }}</p>
+                <h2 id="categories-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">{{ __('If something is wrong, it is worth reporting') }}</h2>
                 <p class="mt-3 text-zinc-600 dark:text-zinc-400">
-                    You do not need proof or certainty to make a report. Describe what you know honestly,
-                    and investigators will assess it.
+                    {{ __('You do not need proof or certainty to make a report. Describe what you know honestly, and investigators will assess it.') }}
                 </p>
             </div>
             <ul class="grid gap-3 sm:grid-cols-2 lg:col-span-7" role="list">
@@ -252,11 +248,10 @@
     <section aria-labelledby="security-heading" class="border-t border-zinc-200 bg-white py-16 dark:border-zinc-800 dark:bg-zinc-900 sm:py-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="max-w-2xl">
-                <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">How we keep you safe</p>
-                <h2 id="security-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">The protections behind every report</h2>
+                <p class="text-sm font-semibold uppercase tracking-wider text-gold-700 dark:text-gold-300">{{ __('How we keep you safe') }}</p>
+                <h2 id="security-heading" class="mt-2 text-3xl font-bold tracking-tight text-zinc-900 dark:text-white">{{ __('The protections behind every report') }}</h2>
                 <p class="mt-3 text-zinc-600 dark:text-zinc-400">
-                    You do not need to understand technology to use PitoVault safely. Here is what each
-                    protection does, explained in everyday terms.
+                    {{ __('You do not need to understand technology to use PitoVault safely. Here is what each protection does, explained in everyday terms.') }}
                 </p>
             </div>
 
@@ -264,39 +259,39 @@
                 $protections = [
                     [
                         'icon' => 'globe-alt',
-                        'title' => 'Tor Browser support',
-                        'what' => 'PitoVault can be reached through the Tor Browser, a free web browser built to hide where you are connecting from.',
-                        'plain' => 'Think of posting a letter through several post offices, where each one only knows the office before and after it. By the time your report reaches us, nobody along the way, including us, can tell where it came from.',
+                        'title' => __('Tor Browser support'),
+                        'what' => __('PitoVault can be reached through the Tor Browser, a free web browser built to hide where you are connecting from.'),
+                        'plain' => __('Think of posting a letter through several post offices, where each one only knows the office before and after it. By the time your report reaches us, nobody along the way, including us, can tell where it came from.'),
                     ],
                     [
                         'icon' => 'finger-print',
-                        'title' => 'No IP address or fingerprint records',
-                        'what' => 'We do not store your IP address or a "fingerprint" of your browser.',
-                        'plain' => 'An IP address is like the return address of your internet connection. A browser fingerprint is a collection of small details, such as your screen size and settings, that can identify a device. We do not write down either, so there is no trail leading back to you.',
+                        'title' => __('No IP address or fingerprint records'),
+                        'what' => __('We do not store your IP address or a "fingerprint" of your browser.'),
+                        'plain' => __('An IP address is like the return address of your internet connection. A browser fingerprint is a collection of small details, such as your screen size and settings, that can identify a device. We do not write down either, so there is no trail leading back to you.'),
                     ],
                     [
                         'icon' => 'lock-closed',
-                        'title' => 'Military-grade encryption',
-                        'what' => 'Your report, your optional contact method and your evidence files are encrypted with AES-256 before they are saved.',
-                        'plain' => 'Encryption scrambles your words into meaningless characters, like locking them in a safe with a very long combination. Even if someone stole our database, they would see only gibberish. Each encrypted value also carries an HMAC-SHA256 signature that acts like a tamper seal: if anyone changes the scrambled data, it will refuse to unlock.',
+                        'title' => __('Military-grade encryption'),
+                        'what' => __('Your report, your optional contact method and your evidence files are encrypted with AES-256 before they are saved.'),
+                        'plain' => __('Encryption scrambles your words into meaningless characters, like locking them in a safe with a very long combination. Even if someone stole our database, they would see only gibberish. Each encrypted value also carries an HMAC-SHA256 signature that acts like a tamper seal: if anyone changes the scrambled data, it will refuse to unlock.'),
                     ],
                     [
                         'icon' => 'link',
-                        'title' => 'Blockchain-inspired integrity',
-                        'what' => 'Every action on a report is recorded in a chained, tamper-evident log protected by SHA-256 digital fingerprints.',
-                        'plain' => 'Each entry gets a unique digital seal that is calculated from its own contents and the seal of the entry before it, like links in a chain. If anyone secretly changes or deletes an old entry, its seal no longer matches and every link after it breaks, so tampering is immediately visible. It borrows this idea from blockchain, but it has nothing to do with cryptocurrency.',
+                        'title' => __('Blockchain-inspired integrity'),
+                        'what' => __('Every action on a report is recorded in a chained, tamper-evident log protected by SHA-256 digital fingerprints.'),
+                        'plain' => __('Each entry gets a unique digital seal that is calculated from its own contents and the seal of the entry before it, like links in a chain. If anyone secretly changes or deletes an old entry, its seal no longer matches and every link after it breaks, so tampering is immediately visible. It borrows this idea from blockchain, but it has nothing to do with cryptocurrency.'),
                     ],
                     [
                         'icon' => 'code-bracket',
-                        'title' => 'Open source',
-                        'what' => 'The complete source code of PitoVault is public.',
-                        'plain' => 'Anyone, including independent security experts, can inspect exactly how the platform works and confirm that it does what it says. There is no hidden "black box" you are asked to trust blindly.',
+                        'title' => __('Open source'),
+                        'what' => __('The complete source code of PitoVault is public.'),
+                        'plain' => __('Anyone, including independent security experts, can inspect exactly how the platform works and confirm that it does what it says. There is no hidden "black box" you are asked to trust blindly.'),
                     ],
                     [
                         'icon' => 'user-group',
-                        'title' => 'Strict staff access',
-                        'what' => 'Only authorised staff can open reports, and investigators only see the cases assigned to them.',
-                        'plain' => 'It works like a records room where each investigator is given keys only to their own files. Every time someone changes the status of your report, assigns it, adds a note or sends you a message, it is recorded in the chained log above.',
+                        'title' => __('Strict staff access'),
+                        'what' => __('Only authorised staff can open reports, and investigators only see the cases assigned to them.'),
+                        'plain' => __('It works like a records room where each investigator is given keys only to their own files. Every time someone changes the status of your report, assigns it, adds a note or sends you a message, it is recorded in the chained log above.'),
                     ],
                 ];
             @endphp
@@ -310,7 +305,7 @@
                         <h3 class="mt-4 font-semibold text-zinc-900 dark:text-white">{{ $protection['title'] }}</h3>
                         <p class="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{{ $protection['what'] }}</p>
                         <div class="mt-4 rounded-xl bg-white p-4 text-sm leading-relaxed text-zinc-600 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:ring-zinc-800">
-                            <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">In plain terms</p>
+                            <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-brand-700 dark:text-brand-300">{{ __('In plain terms') }}</p>
                             {{ $protection['plain'] }}
                         </div>
                     </article>
@@ -322,40 +317,39 @@
                 <div class="lg:col-span-2">
                     <h3 class="flex items-center gap-2 text-xl font-bold text-brand-900 dark:text-brand-100">
                         <flux:icon.globe-alt class="size-6 text-brand-600 dark:text-brand-400" aria-hidden="true" />
-                        Reporting through Tor, step by step
+                        {{ __('Reporting through Tor, step by step') }}
                     </h3>
                     <p class="mt-2 text-sm text-brand-900/80 dark:text-brand-200">
-                        Using Tor is optional, but it gives you the strongest protection, especially if you are
-                        worried that your internet connection is being watched.
+                        {{ __('Using Tor is optional, but it gives you the strongest protection, especially if you are worried that your internet connection is being watched.') }}
                     </p>
                 </div>
                 <ol class="space-y-4 text-sm text-brand-950 dark:text-brand-100 lg:col-span-3" role="list">
                     <li class="flex gap-3">
                         <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden="true">1</span>
                         <span>
-                            Download the free Tor Browser from its official website,
-                            <a href="https://www.torproject.org/download/" class="font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-300" rel="noopener noreferrer" target="_blank">torproject.org</a>.
-                            Only download it from there.
+                            {!! __('Download the free Tor Browser from its official website, :link. Only download it from there.', [
+                                'link' => '<a href="https://www.torproject.org/download/" class="font-semibold text-brand-700 underline underline-offset-2 dark:text-brand-300" rel="noopener noreferrer" target="_blank">torproject.org</a>',
+                            ]) !!}
                         </span>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden="true">2</span>
-                        <span>Open the Tor Browser and click <strong>Connect</strong>. It may take a moment to start.</span>
+                        <span>{!! __('Open the Tor Browser and click :button. It may take a moment to start.', ['button' => '<strong>'.e(__('Connect')).'</strong>']) !!}</span>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden="true">3</span>
                         <span>
                             @if (filled(config('pitovault.onion_url')))
-                                Type our private Tor address into the Tor Browser:
+                                {{ __('Type our private Tor address into the Tor Browser:') }}
                                 <code class="mt-1 block break-all rounded-lg bg-white px-3 py-2 font-mono text-xs text-brand-900 ring-1 ring-brand-200 dark:bg-brand-950 dark:text-brand-100 dark:ring-brand-800">{{ config('pitovault.onion_url') }}</code>
                             @else
-                                Visit PitoVault in the Tor Browser using the address published by your organisation.
+                                {{ __('Visit PitoVault in the Tor Browser using the address published by your organisation.') }}
                             @endif
                         </span>
                     </li>
                     <li class="flex gap-3">
                         <span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white" aria-hidden="true">4</span>
-                        <span>Submit or track your report exactly as you would in any other browser, then close the Tor Browser when you are done.</span>
+                        <span>{{ __('Submit or track your report exactly as you would in any other browser, then close the Tor Browser when you are done.') }}</span>
                     </li>
                 </ol>
             </div>
@@ -366,11 +360,10 @@
     <section aria-labelledby="privacy-heading" class="bg-brand-950 py-16 text-white sm:py-20">
         <div class="mx-auto max-w-6xl px-4 sm:px-6">
             <div class="max-w-2xl">
-                <p class="text-sm font-semibold uppercase tracking-wider text-gold-300">Your privacy</p>
-                <h2 id="privacy-heading" class="mt-2 text-3xl font-bold tracking-tight">Protecting your identity</h2>
+                <p class="text-sm font-semibold uppercase tracking-wider text-gold-300">{{ __('Your privacy') }}</p>
+                <h2 id="privacy-heading" class="mt-2 text-3xl font-bold tracking-tight">{{ __('Protecting your identity') }}</h2>
                 <p class="mt-3 text-brand-100">
-                    PitoVault is designed so you can report without revealing who you are. Your anonymity
-                    also depends on what you write and how you connect, so please read both lists below.
+                    {{ __('PitoVault is designed so you can report without revealing who you are. Your anonymity also depends on what you write and how you connect, so please read both lists below.') }}
                 </p>
             </div>
 
@@ -378,29 +371,29 @@
                 <div class="rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
                     <h3 class="flex items-center gap-2 font-semibold">
                         <flux:icon.shield-check variant="mini" class="size-5 text-gold-300" aria-hidden="true" />
-                        What PitoVault does
+                        {{ __('What PitoVault does') }}
                     </h3>
                     <ul class="mt-4 space-y-3 text-sm text-brand-100" role="list">
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Asks for no account, sign-in or name to submit or track a report.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Does not record your IP address or browser fingerprint, and works through the Tor Browser.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Encrypts your report and your optional contact method before storing them.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Seals every record in a tamper-evident chain, so any later change or deletion shows up.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Does not link your tracking token to your identity. Only the token holder can view a report's status and messages.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Restricts reports to authorised staff, and investigators only see the cases assigned to them.</li>
-                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Keeps staff notes about your case internal. They are never shown on the tracking page.</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Asks for no account, sign-in or name to submit or track a report.') }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Does not record your IP address or browser fingerprint, and works through the Tor Browser.') }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Encrypts your report and your optional contact method before storing them.') }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Seals every record in a tamper-evident chain, so any later change or deletion shows up.') }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Does not link your tracking token to your identity. Only the token holder can view a report\'s status and messages.') }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Restricts reports to authorised staff, and investigators only see the cases assigned to them.') }}</li>
+                        <li class="flex gap-2"><flux:icon.check variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Keeps staff notes about your case internal. They are never shown on the tracking page.') }}</li>
                     </ul>
                 </div>
 
                 <div class="rounded-2xl bg-gold-300/10 p-6 ring-1 ring-gold-300/30">
                     <h3 class="flex items-center gap-2 font-semibold">
                         <flux:icon.light-bulb variant="mini" class="size-5 text-gold-300" aria-hidden="true" />
-                        How you can protect yourself
+                        {{ __('How you can protect yourself') }}
                     </h3>
                     <ul class="mt-4 space-y-3 text-sm text-brand-100" role="list">
-                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Leave out details only you would know, such as your name, job title or exact role in events.</li>
-                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Use the Tor Browser on a personal device, and avoid your employer's network or computers.</li>
-                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />The contact method is optional. If you give one, use an account that is not linked to your real name.</li>
-                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />Keep your tracking token private. Anyone who has it can see your report's status and messages.</li>
+                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Leave out details only you would know, such as your name, job title or exact role in events.') }}</li>
+                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Use the Tor Browser on a personal device, and avoid your employer\'s network or computers.') }}</li>
+                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('The contact method is optional. If you give one, use an account that is not linked to your real name.') }}</li>
+                        <li class="flex gap-2"><flux:icon.arrow-right variant="micro" class="mt-0.5 size-4 shrink-0 text-gold-300" aria-hidden="true" />{{ __('Keep your tracking token private. Anyone who has it can see your report\'s status and messages.') }}</li>
                     </ul>
                 </div>
             </div>
@@ -408,11 +401,11 @@
             <div class="mt-10 flex flex-col gap-3 sm:flex-row">
                 <a href="{{ route('report.create') }}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-gold-300 px-5 py-3 text-sm font-semibold text-brand-950 transition hover:bg-gold-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">
                     <flux:icon.document-plus variant="micro" class="size-4" />
-                    Submit a report
+                    {{ __('Submit a report') }}
                 </a>
                 <a href="{{ route('report.track') }}" class="inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-300">
                     <flux:icon.magnifying-glass variant="micro" class="size-4" />
-                    Track a report
+                    {{ __('Track a report') }}
                 </a>
             </div>
         </div>

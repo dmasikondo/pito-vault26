@@ -1,4 +1,4 @@
-<x-layouts::public title="Track a report">
+<x-layouts::public title="{{ __('Track a report') }}">
 
 <div class="mx-auto max-w-lg px-4 py-16">
 
@@ -6,9 +6,9 @@
         <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/40">
             <flux:icon.magnifying-glass class="size-7 text-blue-600 dark:text-blue-400" />
         </div>
-        <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">Track your report</h1>
+        <h1 class="text-2xl font-bold text-zinc-900 dark:text-white">{{ __('Track your report') }}</h1>
         <p class="mt-2 text-zinc-500 dark:text-zinc-400">
-            Enter the tracking token you received when you submitted your report.
+            {{ __('Enter the tracking token you received when you submitted your report.') }}
         </p>
     </div>
 
@@ -18,7 +18,7 @@
 
             <div class="mb-5">
                 <label for="token" class="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                    Tracking token
+                    {{ __('Tracking token') }}
                 </label>
                 <input
                     id="token"
@@ -37,17 +37,17 @@
                 />
                 <x-report.field-error name="token" />
                 <p class="mt-1.5 text-xs text-zinc-400">
-                    Your token was shown on the confirmation page after submission. It looks like <code class="font-mono">AB12CD34-EF56GH78</code>.
+                    {!! __('Your token was shown on the confirmation page after submission. It looks like :example.', ['example' => '<code class="font-mono">AB12CD34-EF56GH78</code>']) !!}
                 </p>
             </div>
 
             <flux:button type="submit" variant="primary" class="w-full" icon="magnifying-glass">
-                Look up report
+                {{ __('Look up report') }}
             </flux:button>
         </form>
     </div>
 
-    <ul class="mt-6 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-700 dark:bg-zinc-900" aria-label="With your token you can">
+    <ul class="mt-6 divide-y divide-zinc-100 rounded-2xl border border-zinc-200 bg-white dark:divide-zinc-800 dark:border-zinc-700 dark:bg-zinc-900" aria-label="{{ __('With your token you can') }}">
         @foreach ([
             ['list-bullet', 'See where your case is', 'Each stage, with when it was reached.'],
             ['chat-bubble-left-right', 'Read and reply', 'Answer questions and send more evidence, without saying who you are.'],
@@ -66,8 +66,7 @@
     <div class="mt-6 flex items-start gap-3 rounded-xl bg-zinc-100 dark:bg-zinc-800/60 p-4">
         <flux:icon.information-circle class="mt-0.5 size-5 shrink-0 text-zinc-400" />
         <p class="text-xs text-zinc-500 dark:text-zinc-400">
-            Tracking tokens are not stored against your identity. We cannot look up your report on your behalf —
-            only the person who holds the token can view it.
+            {{ __('Tracking tokens are not stored against your identity. We cannot look up your report on your behalf — only the person who holds the token can view it.') }}
         </p>
     </div>
 

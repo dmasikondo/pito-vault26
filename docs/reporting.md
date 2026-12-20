@@ -6,7 +6,7 @@ title: Reporting a case
 
 # Reporting a case
 
-**Language:** English · [chiShona](sn/reporting.md) · [isiNdebele](nd/reporting.md) · [Français](fr/reporting.md) · [Português](pt/reporting.md)
+**Language:** English · [chiShona](sn/reporting.md) · [isiNdebele](nd/reporting.md) · [Français](fr/reporting.md) · [Português](pt/reporting.md) · [Español](es/reporting.md)
 
 This guide is for anyone who wants to report wrongdoing. You do not need an account, and you are never asked for your name.
 
@@ -18,6 +18,7 @@ This guide is for anyone who wants to report wrongdoing. You do not need an acco
 
 - **Use a device and network you trust.** A personal phone on mobile data is safer than a shared or work computer on the office network. For the strongest protection, use the Tor Browser. See [Privacy and security](privacy-security.md#should-i-use-tor).
 - **Have a safe place ready for your tracking token,** such as a password manager or a note only you can open. You will need it to check on your report.
+- **Your language:** the reporting pages are available in English, chiShona, isiNdebele, Português, Français and Español. They open in your browser's language when PitoVault has it. To change it, use the language menu at the top of the page. Your choice lasts for the rest of your visit. The chiShona and isiNdebele versions are drafts, and say so on screen.
 - **Quick exit:** the report form has a **Quick exit** button. It sends you to an ordinary website and replaces the form in your browser history, so the back button doesn't return to it.
 
 ## Step 1: Choose a category

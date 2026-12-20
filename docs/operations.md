@@ -112,6 +112,7 @@ Error logs can also contain visitors' addresses. Keep them for as short a time a
 | `PITOVAULT_ADMIN_EMAIL`, `PITOVAULT_ADMIN_PASSWORD` | The first super administrator, used by the seeder. |
 | `PITOVAULT_REQUIRE_SECOND_FACTOR` | Whether staff must set up an authenticator app or passkey before they can open the staff area (default: on, except when `APP_ENV=local`). Keep it on for a live site. |
 | `PITOVAULT_ONION_URL` | Tor address, shown on the home page when set. |
+| `APP_LOCALE` | The default language (default `en`). The staff area and staff emails always use it. The reporting pages open in a visitor's browser language when it is one of English, chiShona, isiNdebele, Português, Français or Español (listed under `locales` in `config/pitovault.php`), and visitors can choose another from the language menu. |
 | `PITOVAULT_REPORTS_PER_HOUR` | Reports one internet connection can send in an hour (default 20). Form mistakes don't count. Keep it generous, because an office or a mobile network can share one address. |
 | `PITOVAULT_SHARED_REPORTS_PER_HOUR` | The same for everyone on the Tor address together, because the server can't tell them apart (default 100). |
 | `PITOVAULT_WRONG_TOKENS` | Wrong tracking tokens one connection can enter in 10 minutes (default 20). Correct tokens never count. |

@@ -7,12 +7,12 @@ lang: sn
 
 # Kumhan'ara nyaya
 
-**Mutauro:** [English](../reporting.md) · chiShona · [isiNdebele](../nd/reporting.md) · [Français](../fr/reporting.md) · [Português](../pt/reporting.md)
+**Mutauro:** [English](../reporting.md) · chiShona · [isiNdebele](../nd/reporting.md) · [Français](../fr/reporting.md) · [Português](../pt/reporting.md) · [Español](../es/reporting.md)
 
 > ⚠️ **Shanduro iri kugadzirwa: ndapota, ngaiongororwe nemutauri wechiShona asati aivimba nayo.**
 > *Draft translation: please have a native speaker review before relying on it.* Kana paine kusanzwisisika, tevera [shanduro yeChirungu](../reporting.md).
 >
-> Purogiramu inoratidzwa neChirungu, saka mazwi ari pachiratidziri akanyorwa **neChirungu**, neshanduro yawo mumabhuraketi.
+> Mapeji ekumhan'ara anogona kuratidzwa nechiShona: sarudza **chiShona** pamenyu yemutauro pamusoro pepeji. Mazwi ari pachiratidziri akanyorwa pano **neChirungu**, neshanduro yawo mumabhuraketi, iyo ingasiyana zvishoma nezvinoratidzwa nechiShona.
 
 Gwaro iri nderemunhu wese anoda kumhan'ara huipi. Haudi akaundi, uye haumbobvunzwi zita rako.
 
@@ -24,6 +24,7 @@ Gwaro iri nderemunhu wese anoda kumhan'ara huipi. Haudi akaundi, uye haumbobvunz
 
 - **Shandisa mudziyo nenetiweki zvaunovimba nazvo.** Foni yako pachako ine data inochengeteka kupfuura kombiyuta yebasa kana inoshandiswa nevakawanda. Kuti uchengetedzeke zvakanyanya, shandisa Tor Browser.
 - **Gadzirira nzvimbo yakachengeteka yekodhi yako yekutevera,** senge password manager kana chinyorwa chinovhurwa newe chete.
+- **Mutauro wako:** mapeji ekumhan'ara aripo neEnglish, chiShona, isiNdebele, Português, Français neEspañol. Anovhurika nemutauro webhurawuza yako kana PitoVault inawo; kuti uchinje, shandisa menyu yemutauro pamusoro pepeji. Sarudzo yako inoramba iripo kusvikira wapedza kushanya kwako. Shanduro dzechiShona neisiNdebele dzichiri kugadzirwa, uye zvinotaurwa pachiratidziri.
 - **Kubuda nekukurumidza:** fomu ine bhatani rinonzi **Quick exit** [Buda nekukurumidza]. Rinokuendesa kuwebhusaiti yakajairika uye rinobvisa fomu munhoroondo yebhurawuza, saka bhatani reBack haridzokere kufomu.
 
 ## Danho 1: Sarudza rudzi rwenyaya {#step-1-choose-a-category}

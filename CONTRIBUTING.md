@@ -37,7 +37,9 @@ The help site in [`docs/`](docs/) is published to GitHub Pages and also served b
 
 **Demo data for screenshots:** on an empty local database, run `php artisan migrate --seed` and then `php artisan db:seed --class=DemoReportSeeder`. This adds the demo staff (password `password`), two supervisor teams and eight invented cases with a few weeks of history, the same data the current screenshots show. Screenshots are 1280 pixels wide, with numbered red markers where the guide refers to them.
 
-**Translations** (`docs/sn`, `docs/nd`, `docs/fr`, `docs/pt`) cover the reporter guide. If you change `docs/reporting.md` and can't update the translations yourself, say so in the pull request and open an issue labelled `translation`, so a speaker of that language can follow up. Don't let this hold up your change.
+**Translations** (`docs/sn`, `docs/nd`, `docs/fr`, `docs/pt`, `docs/es`) cover the reporter guide. If you change `docs/reporting.md` and can't update the translations yourself, say so in the pull request and open an issue labelled `translation`, so a speaker of that language can follow up. Don't let this hold up your change.
+
+**Website translations.** The reporting pages (home, submit, track, status and their components) are translated into the languages listed under `locales` in `config/pitovault.php`. Wrap every new piece of reporter-facing text in `__('English text')`, and add the same English text as a key to `lang/en.json` and to every other `lang/{locale}.json`. `tests/Unit/TranslationFilesTest.php` fails if a key is missing, empty or has different `:placeholders`. If you can't translate a new string, copy the English text into the other files and open a `translation` issue. Laravel's own validation messages for those forms are in `lang/{locale}/validation.php`. The chiShona and isiNdebele translations are marked `draft` in the config until a native speaker has reviewed them, and pages in those languages say so. The staff area is not translated yet and always uses `APP_LOCALE`.
 
 Before merging, check the links between pages still work, and that diagrams in `docs/assets/img/` still match the behaviour.
 

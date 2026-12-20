@@ -28,6 +28,7 @@ class HelpSite
         'nd' => 'nd',
         'fr' => 'fr',
         'pt' => 'pt',
+        'es' => 'es',
     ];
 
     /**

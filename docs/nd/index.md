@@ -5,7 +5,7 @@ lang: nd
 
 # Usizo lwePitoVault
 
-**Ulimi:** [English](../index.md) · [chiShona](../sn/index.md) · isiNdebele · [Français](../fr/index.md) · [Português](../pt/index.md)
+**Ulimi:** [English](../index.md) · [chiShona](../sn/index.md) · isiNdebele · [Français](../fr/index.md) · [Português](../pt/index.md) · [Español](../es/index.md)
 
 > ⚠️ **Lokhu kuyinguqulo esalungiswayo: sicela ihlolwe ngumuntu okhuluma isiNdebele ngaphambi kokuthi ithenjwe.**
 > *Draft translation: please have a native speaker review before relying on it.* Ngumhlahlandlela wababikayo kuphela ohunyushiweyo. Imihlahlandlela yabasebenzi, abaphathi labe-IT ingesiNgisi ([English](../index.md)).

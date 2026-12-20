@@ -7,6 +7,7 @@ use App\Enums\RoleEnum;
 use App\Enums\StaffAccountStatusEnum;
 use App\Support\PersonName;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -25,7 +26,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 
 #[Fillable(['first_name', 'last_name', 'email', 'department_id', 'supervisor_id', 'password', 'is_active', 'last_login_at'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable implements PasskeyUser
+class User extends Authenticatable implements HasLocalePreference, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
@@ -428,6 +429,16 @@ class User extends Authenticatable implements PasskeyUser
         return Attribute::make(
             get: fn () => $this->first_name.' '.$this->last_name,
         );
+    }
+
+    /**
+     * Staff notifications and emails are written in the app's default
+     * language, even when they are sent while a reporter is using the site in
+     * another language (for example on submitting a report).
+     */
+    public function preferredLocale(): string
+    {
+        return config('app.locale');
     }
 
     /**

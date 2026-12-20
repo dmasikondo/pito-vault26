@@ -7,9 +7,9 @@ lang: fr
 
 # Signaler un cas
 
-**Langue :** [English](../reporting.md) · [chiShona](../sn/reporting.md) · [isiNdebele](../nd/reporting.md) · Français · [Português](../pt/reporting.md)
+**Langue :** [English](../reporting.md) · [chiShona](../sn/reporting.md) · [isiNdebele](../nd/reporting.md) · Français · [Português](../pt/reporting.md) · [Español](../es/reporting.md)
 
-> *Traduit de l'anglais. En cas de doute, la [version anglaise](../reporting.md) fait foi.* L'application s'affiche en anglais : les libellés à l'écran sont donc donnés **en anglais**, suivis de leur traduction entre crochets.
+> *Traduit de l'anglais. En cas de doute, la [version anglaise](../reporting.md) fait foi.* Les pages pour signaler peuvent s'afficher en français : choisissez **Français** dans le menu de langue en haut de la page. Les libellés de ce guide sont donnés **en anglais**, suivis entre crochets de leur traduction, qui peut différer légèrement du texte affiché en français.
 
 Ce guide s'adresse à toute personne qui souhaite signaler un acte répréhensible. Vous n'avez pas besoin de compte et on ne vous demande jamais votre nom.
 
@@ -21,6 +21,7 @@ Ce guide s'adresse à toute personne qui souhaite signaler un acte répréhensib
 
 - **Utilisez un appareil et un réseau de confiance.** Un téléphone personnel sur les données mobiles est plus sûr qu'un ordinateur partagé ou professionnel sur le réseau du bureau. Pour une protection maximale, utilisez le navigateur Tor. Voir [Confidentialité et sécurité](../privacy-security.md#should-i-use-tor) (en anglais).
 - **Prévoyez un endroit sûr pour votre code de suivi,** par exemple un gestionnaire de mots de passe ou une note que vous seul·e pouvez ouvrir.
+- **Votre langue :** les pages pour signaler existent en English, chiShona, isiNdebele, Português, Français et Español. Elles s'ouvrent dans la langue de votre navigateur si PitoVault la propose ; pour en changer, utilisez le menu de langue en haut de la page. Votre choix est conservé pendant toute votre visite. Les versions chiShona et isiNdebele sont des ébauches, et l'indiquent à l'écran.
 - **Sortie rapide :** le formulaire comporte un bouton **Quick exit** [Sortie rapide]. Il vous envoie vers un site ordinaire et remplace le formulaire dans l'historique du navigateur, si bien que le bouton Retour n'y ramène pas.
 
 ## Étape 1 : choisir une catégorie {#step-1-choose-a-category}

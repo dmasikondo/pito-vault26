@@ -4,7 +4,7 @@ title: PitoVault Help
 
 # PitoVault Help
 
-**Language:** English · [chiShona](sn/index.md) · [isiNdebele](nd/index.md) · [Français](fr/index.md) · [Português](pt/index.md)
+**Language:** English · [chiShona](sn/index.md) · [isiNdebele](nd/index.md) · [Français](fr/index.md) · [Português](pt/index.md) · [Español](es/index.md)
 
 PitoVault lets anyone report wrongdoing anonymously and lets staff investigate those reports safely. This site explains how to use it.
 
