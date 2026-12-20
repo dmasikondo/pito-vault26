@@ -168,6 +168,32 @@
     background-color: color-mix(in oklab, var(--color-accent) 8%, transparent);
 }
 
+/*
+ * Collapsible staff sidebar (resources/js/sidebar.js). On desktop the width
+ * animates between the full sidebar and the icon rail; the grid column follows
+ * it, so the page content slides across too. Phones keep Flux's slide-in drawer.
+ */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    ui-sidebar[data-flux-sidebar] {
+        transition:
+            width 200ms ease,
+            padding 200ms ease;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ui-sidebar[data-flux-sidebar] {
+        transition: none !important;
+    }
+}
+
+[data-flux-sidebar-item]:focus-visible,
+[data-flux-sidebar-collapse] button:focus-visible,
+[data-flux-sidebar-toggle]:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+}
+
 [data-flux-field]:not(ui-radio, ui-checkbox) {
     @apply grid gap-2;
 }

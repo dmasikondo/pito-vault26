@@ -29,6 +29,8 @@ Setting up both is safest, so you have a spare. You get an email whenever one is
 
 If a case is reassigned away from you or your team while you have it open, the page tells you and returns you to the list.
 
+On a computer, select the panel button at the top of the sidebar to shrink it to icons and give the page more room. Point at an icon, or move to it with the Tab key, to see its name. PitoVault remembers your choice on that browser. On a phone or tablet the sidebar is hidden: select the menu button (☰) at the top left to open it. Tap outside it or press Escape to close it.
+
 ## Finding a case
 
 - **Case views** (the tabs at the top of the list) give quick counts and one-click filters.
